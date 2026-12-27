@@ -1,5 +1,21 @@
-import { composePartRef, h, useContext, type Child, type Props, type Context } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  h,
+  keyed,
+  useContext,
+  type Child,
+  type Props,
+  type Context,
+} from "meowjsx";
+import {
+  derived,
+  isSignal,
+  mapSignal,
+  signal,
+  unwrap,
+  type MaybeSignal,
+  type ReadableSignal,
+} from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { createPartScope } from "../internal/part-scope";
@@ -79,6 +95,74 @@ export interface TerminalSpan {
   text: string;
   color?: number;
   bold: boolean;
+}
+interface IndexedTerminalSpan extends TerminalSpan {
+  readonly index: number;
+}
+interface IndexedSpanRow {
+  readonly index: number;
+  readonly spans: readonly IndexedTerminalSpan[];
+}
+interface IndexedCustomRow {
+  readonly index: number;
+  readonly child: Child;
+}
+/** Cache parsed rows by source string and reuse unchanged rows and spans for local keyed updates. */
+function createTerminalSpanParser() {
+  let lastText: string | undefined;
+  let lastRows: readonly IndexedSpanRow[] = [];
+  return (text: string): readonly IndexedSpanRow[] => {
+    if (text === lastText) return lastRows;
+    lastText = text;
+    if (!text) {
+      lastRows = [];
+      return lastRows;
+    }
+    const parsed = terminalSpans(text);
+    let rowsChanged = parsed.length !== lastRows.length;
+    const next = parsed.map((spans, index) => {
+      const previous = lastRows[index];
+      let spansChanged = !previous || previous.spans.length !== spans.length;
+      const nextSpans = spans.map((span, spanIndex) => {
+        const prevSpan = previous?.spans[spanIndex];
+        if (
+          prevSpan &&
+          prevSpan.text === span.text &&
+          prevSpan.color === span.color &&
+          prevSpan.bold === span.bold
+        )
+          return prevSpan;
+        spansChanged = true;
+        return {
+          index: spanIndex,
+          text: span.text,
+          color: span.color,
+          bold: span.bold,
+        };
+      });
+      if (!spansChanged && previous) return previous;
+      rowsChanged = true;
+      return { index, spans: nextSpans };
+    });
+    if (!rowsChanged) return lastRows;
+    lastRows = next;
+    return next;
+  };
+}
+function createCustomRowIndexer() {
+  let lastRows: readonly IndexedCustomRow[] = [];
+  return (items: readonly Child[]): readonly IndexedCustomRow[] => {
+    let changed = items.length !== lastRows.length;
+    const next = items.map((child, index) => {
+      const previous = lastRows[index];
+      if (previous && Object.is(previous.child, child)) return previous;
+      changed = true;
+      return { index, child };
+    });
+    if (!changed) return lastRows;
+    lastRows = next;
+    return next;
+  };
 }
 /** Basic SGR styling only. Unknown controls remain literal; copying uses the original bytes. */
 export function terminalSpans(text: string): TerminalSpan[][] {
@@ -208,31 +292,70 @@ export function Terminal(
   const failed =
     !running && (Boolean(exitSignal) || (typeof exitCode === "number" && exitCode !== 0));
   const runState = running ? "running" : failed ? "error" : exitCode === 0 ? "success" : "warning";
-  const spanRows = derived(() => {
-    const current = unwrap(output);
-    return current ? terminalSpans(current) : [];
-  });
-  const rows = derived<readonly Child[]>(() =>
-    givenRows !== undefined
-      ? unwrap(givenRows)
-      : spanRows.value.map((row) =>
-          row.map((span) => (
-            <span
-              data-ansi-color={span.color}
-              data-ansi-bold={span.bold ? "true" : undefined}
-              ref={context.parts.span}
-            >
-              {span.text}
-            </span>
-          )),
-        ),
-  );
+  const parseOutput = createTerminalSpanParser();
+  const outputRows = isSignal<string>(output)
+    ? mapSignal(output, parseOutput)
+    : parseOutput(output);
   const hasBody = derived(
-    () => !running || spanRows.value.some((row) => row.some((span) => span.text.trim() !== "")),
+    () =>
+      !running ||
+      unwrap(outputRows).some((row) => row.spans.some((span) => span.text.trim() !== "")),
   );
-  const window = derived(() => terminalWindow(unwrap(rows).length, maxLines));
-  const renderRows = (items: readonly Child[]) =>
-    items.map((row) => <div ref={context.parts.line}>{row}</div>);
+  const createRowSections = <T extends { readonly index: number }>(
+    source: MaybeSignal<readonly T[]>,
+    renderRow: (row: ReadableSignal<T>) => Child,
+  ) => {
+    const empty: readonly T[] = [];
+    const isEmpty = derived(() => unwrap(source).length === 0);
+    const window = derived(() => terminalWindow(unwrap(source).length, maxLines));
+    const head = derived(() => {
+      const all = unwrap(source);
+      const win = window.value;
+      return win.hidden ? all.slice(0, win.head) : all;
+    });
+    const middle = derived(() => {
+      const all = unwrap(source);
+      const win = window.value;
+      return win.hidden ? all.slice(win.head, all.length - win.tail) : empty;
+    });
+    const tail = derived(() => {
+      const all = unwrap(source);
+      const win = window.value;
+      return win.hidden ? all.slice(all.length - win.tail) : empty;
+    });
+    return {
+      isEmpty,
+      window,
+      head: keyed(head, (row) => row.index, renderRow),
+      middle: keyed(middle, (row) => row.index, renderRow),
+      tail: keyed(tail, (row) => row.index, renderRow),
+    };
+  };
+  const sections =
+    givenRows !== undefined
+      ? createRowSections(
+          isSignal<readonly Child[]>(givenRows)
+            ? mapSignal(givenRows, createCustomRowIndexer())
+            : createCustomRowIndexer()(givenRows),
+          (row) => <div ref={context.parts.line}>{derived(() => row.value.child)}</div>,
+        )
+      : createRowSections(outputRows, (row) => (
+          <div ref={context.parts.line}>
+            {keyed(
+              derived(() => row.value.spans),
+              (span) => span.index,
+              (span) => (
+                <span
+                  data-ansi-color={derived(() => span.value.color)}
+                  data-ansi-bold={derived(() => (span.value.bold ? "true" : undefined))}
+                  ref={context.parts.span}
+                >
+                  {derived(() => span.value.text)}
+                </span>
+              ),
+            )}
+          </div>
+        ));
   const commandLines = (command?.endsWith("\n") ? command.slice(0, -1) : (command ?? "")).split(
     "\n",
   );
@@ -318,29 +441,21 @@ export function Terminal(
           ref={composePartRef(context.parts.body)}
         >
           <ScrollAreaContent>
-            {derived(() => {
-              const values = unwrap(rows);
-              return values.length === 0
-                ? words.value.empty
-                : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
-            })}
-            <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
+            {derived(() => (sections.isEmpty.value ? words.value.empty : null))}
+            {sections.head}
+            <details
+              hidden={derived(() => sections.window.value.hidden === 0)}
+              ref={context.parts.fold}
+            >
               <summary ref={context.parts.toggle}>
                 <span data-fold-closed>
-                  {derived(() => words.value.showMiddle(window.value.hidden))}
+                  {derived(() => words.value.showMiddle(sections.window.value.hidden))}
                 </span>
                 <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
               </summary>
-              {derived(() => {
-                const values = unwrap(rows);
-                return window.value.hidden
-                  ? renderRows(values.slice(window.value.head, values.length - window.value.tail))
-                  : null;
-              })}
+              {sections.middle}
             </details>
-            {derived(() =>
-              window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
-            )}
+            {sections.tail}
           </ScrollAreaContent>
         </ScrollAreaViewport>
         <span ref={context.parts.feedback}>{feedback}</span>

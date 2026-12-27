@@ -155,20 +155,18 @@ export function Counter({ step = 1 }: { step?: number }) {
 - Pass the Signal straight through (`{label}`, `busy={busy}`), not its `.value`; a `.value` read in
   setup is a snapshot that never updates.
 - Transform only when needed: use `derived(() => ...)` with `.value` reads for built-in signal
-  sources, and `mapSignal(source, fn)` for external/protocol-only `SignalLike` sources. Do not
-  write one signal from an effect to mirror another.
+  sources, and explicit adapters like `mapSignal(source, fn)` for external `SignalLike` sources.
+  Do not write one signal from an effect to mirror another.
 - Show and hide with the `hidden` attribute bound to a Signal; render stable lists with
   `keyed(items, key, render)` from `meowjsx`. Keep keys stable; `render` receives each item as a
-  per-row Signal (typed `ReadableSignal<T>`, backed by a built-in signal), so bind
-  `derived(() => item.value.title)` or `mapSignal(item, (row) => row.title)` instead of reading
-  `item.value.title` as a snapshot. A Signal whose value is a whole JSX subtree remounts that
-  subtree on every change and loses focus and drafts.
+  built-in per-row Signal (typed `ReadableSignal<T>`), so bind `derived(() => item.value.title)`
+  instead of reading `item.value.title` as a snapshot. A Signal whose value is a whole JSX subtree
+  remounts that subtree on every change and loses focus and drafts.
 - In event handlers read the current value: `count.value` or `unwrap(prop)`.
 - Keep dependency tracking separate from mount-scoped cleanup: `context.effect(fn)` and
   `context.onCleanup(fn)` (the component's second argument) manage side effects and manual
   subscriptions for the mount lifecycle; renderer Signal bindings unsubscribe on unmount.
-- For the authoritative binding contract, tracking vs cleanup rules, and non-promises (no
-  unconditional caching, per-frame batching, or automatic VNode diffing), read
+- For the full binding model and reactive details (caching, scheduling and list replacement), read
   `node_modules/meowjsx/README.md` (or
   [Binding model on GitHub](https://github.com/lidessen/meowland/blob/main/packages/meowjsx/README.md#binding-model)).
 - Props a component may receive live are typed `MaybeSignal<T>`; a component's docs say when a prop

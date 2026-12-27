@@ -74,6 +74,11 @@ With Bun 1.5.0, sharing the streaming paragraph logic across Reasoning and Markd
 `consumer:json-full` initial gzip size from 147219 bytes at `31d455a7` to 147467 at `d3c5cfcb`.
 Only this entry exceeded its limit. Adding 2% and rounding up to 500 bytes gives 150500.
 
+With Bun 1.5.0, `consumer:Button+core theme` grew from 60298 initial gzip bytes at `c04c8ef8`
+to 60774 at `6433ed91`. Its renderer now skips sibling scans for stable keys, limits moves to
+the changed range and handles synchronous list updates during cleanup. Only this consumer
+exceeded its limit. Adding 2% and rounding up to 500 bytes gives 62000.
+
 ### Size budget scopes and summary
 
 A normal check run ends with a summary that counts passed and over-budget entries separately for

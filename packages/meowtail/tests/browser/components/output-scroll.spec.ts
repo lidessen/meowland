@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 const bundle = Bun.build({
   entrypoints: [resolve(import.meta.dir, "output-scroll.fixture.tsx")],
   target: "browser",
+  format: "iife",
 });
 
 test("terminal follows streamed output until the reader scrolls away and copies all lines", async ({

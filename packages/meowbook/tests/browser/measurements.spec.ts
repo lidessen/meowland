@@ -57,7 +57,7 @@ test("category inspection reads arbitrary CSS outside the canvas without remount
   await input.click();
   await expect(input).toHaveAttribute("data-clicked", "true");
   await mode.selectOption("controls");
-  await page.getByRole("button", { name: "Reset sample", exact: true }).click();
+  await page.getByRole("button", { name: "Reload preview", exact: true }).click();
   await expect(measurements).toHaveAttribute("data-mode", "controls");
   await expect(input).toHaveValue("");
 });

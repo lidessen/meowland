@@ -344,7 +344,11 @@ export function Terminal(
   const body =
     givenRows !== undefined
       ? isSignal<readonly Child[]>(givenRows)
-        ? renderDynamic(givenRows, (rows) => rows, (row) => row)
+        ? renderDynamic(
+            givenRows,
+            (rows) => rows,
+            (row) => row,
+          )
         : renderStatic(givenRows, (child) => child)
       : isSignal<string>(output)
         ? renderDynamic(output, parseOutput, renderSpanRow, sameSpanRow, hasOutput)

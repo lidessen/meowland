@@ -300,9 +300,9 @@ Setup still runs once per mount with no implicit setup effect scope. Type a chan
 When transformation is needed, use `derived(() => ...)` with `.value` for built-in sources
 (including `keyed` row Signals) and `unwrap` for mixed or external `SignalLike` inputs. Bridge
 external inputs into `context.effect` through a derived Signal. Use `mapSignal` for explicit
-per-notification mapping and `keyed` for stable lists and register manual subscriptions with `context.onCleanup`. An event handler reads the
-live value with `unwrap` or `.value`. A setup-time `unwrap` reads once and does not make a plain
-variable reactive. See the [MeowJSX binding model](../meowjsx/README.md#binding-model).
+per-notification mapping and `keyed` for stable lists. Register manual subscriptions with
+`context.onCleanup`. Event handlers read the live value with `unwrap` or `.value`. A setup-time
+`unwrap` takes a snapshot. See the [MeowJSX binding model](../meowjsx/README.md#binding-model).
 
 ## Wiring
 

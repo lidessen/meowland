@@ -2,7 +2,12 @@ import { chromium } from "@playwright/test";
 import { resolve } from "node:path";
 
 const entry = resolve(import.meta.dir, "benchmark-bindings.fixture.tsx");
-const built = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife", minify: true });
+const built = await Bun.build({
+  entrypoints: [entry],
+  target: "browser",
+  format: "iife",
+  minify: true,
+});
 if (!built.success) throw new Error(built.logs.map((log) => log.message).join("\n"));
 const content = await built.outputs[0]!.text();
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;

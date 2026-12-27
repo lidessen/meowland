@@ -144,20 +144,22 @@ The English Welcome courseware's classroom state and browser acceptance are desc
 
 Protecting pandas is another standalone courseware; its entry and build/browser checks are described in the [pandas courseware README](../examples/protecting-pandas/README.md). Root typecheck also covers its work project; its browser config uses the dedicated port `13034` and user previews use `13014`, without reusing or overwriting Sunshine's work and server.
 
-## DOM update CPU benchmark
+## Binding performance
 
-After `bun run build`, run `bun run scripts/benchmark-bindings.ts` (uses built public `meowjsx`
-and `meowtail` entrypoints and existing Playwright Chromium; installs nothing). It prints JSON with
-OS, arch, Bun, and Chromium metadata plus median and p95 in `us/op` across 25 batches (5 warmup).
+`bun run check` tests the same change at 8 and 128 rows. In `binding-performance.test.ts`,
+mounting N rows takes N evaluations. A batch changing one row costs one evaluation, one attribute
+write and one text write. An unchanged result costs no writes. Unmount stops further work.
 
-Deterministic unit tests in `bun run check` (`reactive.test.ts`, `keyed.test.ts`,
-`terminal.test.tsx`, `task-list.test.tsx`, `markdown.test.tsx`) remain the regression gate; this
-script measures real CPU work invisible to counters for two fixed-delta comparisons at `8` vs `128`
-items/lines: `direct-binding` (attribute + text) and `terminal-last-line` (`maxLines={Infinity}`).
+In `terminal.test.tsx`, appending one entry must leave the earlier Terminal lines, Reasoning
+paragraphs and Markdown blocks in place and untouched. Parsing and list traversal may still grow
+with input length. To measure that cost, run `bun run build` and `bun run scripts/benchmark-bindings.ts`
+with Playwright Chromium installed.
 
-Timing wraps only `batch()`-flushed updates; mount, inputs, final DOM/node-reuse checks, and
-unmount sit outside timing. Scope is synchronous flushed DOM updates only—not layout, paint, or FPS.
-No CI timing gates exist; compare before/after commits on the same machine under similar load.
+The benchmark alternates equal-length values on the last row of a direct binding or an uncapped
+Terminal. It times synchronous updates through the DOM write, excluding setup, verification and
+teardown. After five warmup batches, it reports the median and p95 of 25 batch averages in
+microseconds per update. Compare runs on the same machine under similar load. Elapsed time is
+diagnostic only. Layout, paint and frame rate require a separate browser profile.
 
 ## CI and release validation
 

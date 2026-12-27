@@ -1,0 +1,311 @@
+import { expect, test } from "bun:test";
+import { createReactiveEffect } from "../../src/reactive";
+import { batch, derived, mapSignal, signal, unwrap } from "../../src/signal";
+import type { ReadableSignal } from "../../src/types";
+
+function observeSubscriptions<T>(source: ReadableSignal<T>) {
+  const subscribe = source.subscribe;
+  const active = new Set<() => void>();
+  source.subscribe = (listener) => {
+    const unsubscribe = subscribe.call(source, listener);
+    active.add(unsubscribe);
+    return () => {
+      active.delete(unsubscribe);
+      unsubscribe();
+    };
+  };
+  return active;
+}
+
+test("derived reuses reads when first attached and when reattached to unchanged sources", () => {
+  const left = signal(1);
+  const right = signal(2);
+  const leftSubscriptions = observeSubscriptions(left);
+  const rightSubscriptions = observeSubscriptions(right);
+  let reads = 0;
+  const sum = derived(() => {
+    reads++;
+    return left.value + right.value;
+  });
+  const values: number[] = [];
+  const notify = (value: number) => values.push(value);
+
+  expect(sum.value).toBe(3);
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
+  const stop = sum.subscribe(notify);
+  expect(reads).toBe(1);
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([1, 1]);
+  stop();
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
+
+  const stopAgain = sum.subscribe(notify);
+  expect(reads).toBe(1);
+  batch(() => right.set(4));
+  expect(values).toEqual([5]);
+  expect(reads).toBe(2);
+  stopAgain();
+
+  batch(() => left.set(3));
+  expect(reads).toBe(2);
+  const stopAfterChange = sum.subscribe(notify);
+  expect(reads).toBe(3);
+  expect(sum.value).toBe(7);
+  batch(() => right.set(5));
+  expect(values).toEqual([5, 8]);
+  expect(reads).toBe(4);
+  stopAfterChange();
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
+});
+
+test("derived refreshes a stale read before setting the initial notification baseline", () => {
+  const source = signal(1);
+  let reads = 0;
+  const value = derived(() => {
+    reads++;
+    return source.value;
+  });
+  const values: number[] = [];
+
+  expect(value.value).toBe(1);
+  const stop = batch(() => {
+    source.set(2);
+    const unsubscribe = value.subscribe((next) => values.push(next));
+    expect(reads).toBe(2);
+    expect(value.value).toBe(2);
+    expect(reads).toBe(2);
+    return unsubscribe;
+  });
+  expect(values).toEqual([]);
+  batch(() => source.set(3));
+  expect(values).toEqual([3]);
+  expect(reads).toBe(3);
+  stop();
+});
+
+test("a downstream derived wakes its cached chain and tracks conditional source switches", () => {
+  const condition = signal(true);
+  const left = signal(1);
+  const right = signal(10);
+  const leftSubscriptions = observeSubscriptions(left);
+  const rightSubscriptions = observeSubscriptions(right);
+  let innerReads = 0;
+  let outerReads = 0;
+  const inner = derived(() => {
+    innerReads++;
+    return condition.value ? left.value : right.value;
+  });
+  const outer = derived(() => {
+    outerReads++;
+    return inner.value + 1;
+  });
+  const values: number[] = [];
+  const notify = (value: number) => values.push(value);
+
+  expect(outer.value).toBe(2);
+  const stop = outer.subscribe(notify);
+  expect([innerReads, outerReads]).toEqual([1, 1]);
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([1, 0]);
+  stop();
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
+
+  const stopAgain = batch(() => {
+    condition.set(false);
+    return outer.subscribe(notify);
+  });
+  expect(values).toEqual([]);
+  expect([innerReads, outerReads]).toEqual([2, 2]);
+  expect(outer.value).toBe(11);
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 1]);
+
+  batch(() => left.set(2));
+  expect([innerReads, outerReads]).toEqual([2, 2]);
+  batch(() => right.set(20));
+  expect([innerReads, outerReads]).toEqual([3, 3]);
+  expect(values).toEqual([21]);
+  stopAgain();
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
+});
+
+test("effect reads and resubscriptions share each derived evaluation", () => {
+  const source = signal(1);
+  const subscriptions = observeSubscriptions(source);
+  let reads = 0;
+  const doubled = derived(() => {
+    reads++;
+    return source.value * 2;
+  });
+  const values: number[] = [];
+  const stop = createReactiveEffect(() => {
+    values.push(doubled.value);
+  });
+
+  expect(values).toEqual([2]);
+  expect(reads).toBe(1);
+  batch(() => source.set(2));
+  expect(values).toEqual([2, 4]);
+  expect(reads).toBe(2);
+  expect(subscriptions.size).toBe(1);
+  stop();
+  expect(subscriptions.size).toBe(0);
+});
+
+test("a chain with a mapped dependency refreshes on attach and deduplicates notifications", () => {
+  const source = signal(1);
+  let offset = 0;
+  const mapped = mapSignal(source, (value) => value + offset);
+  let innerReads = 0;
+  let outerReads = 0;
+  const inner = derived(() => {
+    innerReads++;
+    return mapped.value;
+  });
+  const outer = derived(() => {
+    outerReads++;
+    return inner.value;
+  });
+  const values: number[] = [];
+
+  expect(outer.value).toBe(1);
+  offset = 1;
+  const stop = outer.subscribe((value) => values.push(value));
+  expect([innerReads, outerReads]).toEqual([3, 2]);
+  offset = 0;
+  batch(() => source.set(2));
+  expect(values).toEqual([]);
+  batch(() => source.set(3));
+  expect(values).toEqual([3]);
+  stop();
+});
+
+test("mapSignal maps external notifications per subscriber while derived deduplicates", () => {
+  let current = 1;
+  const listeners = new Set<(value: number) => void>();
+  const external: ReadableSignal<number> = {
+    get value() {
+      return current;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+  let mappings = 0;
+  const mapped = mapSignal(external, (value) => {
+    mappings++;
+    return value % 2;
+  });
+  let reads = 0;
+  const parity = derived(() => {
+    reads++;
+    return mapped.value;
+  });
+  const values: number[] = [];
+  const explicit: number[] = [];
+
+  expect(parity.value).toBe(1);
+  current = 2;
+  const stop = parity.subscribe((value) => values.push(value));
+  const stopMapped = mapped.subscribe((value) => explicit.push(value));
+  expect(reads).toBe(2);
+  expect(mappings).toBe(2);
+  expect(listeners.size).toBe(2);
+
+  batch(() => {
+    for (const listener of listeners) listener(current);
+  });
+  expect(reads).toBe(3);
+  expect(mappings).toBe(5);
+  expect(values).toEqual([]);
+  expect(explicit).toEqual([0]);
+
+  batch(() => {
+    current = 3;
+    for (const listener of listeners) listener(current);
+  });
+  expect(values).toEqual([1]);
+  expect(explicit).toEqual([0, 1]);
+  stop();
+  stopMapped();
+  expect(listeners.size).toBe(0);
+});
+
+test("failed derived reads and first subscriptions retry without retaining dependencies", () => {
+  const source = signal(1);
+  const branch = signal(10);
+  const sourceSubscriptions = observeSubscriptions(source);
+  const branchSubscriptions = observeSubscriptions(branch);
+  let fail = false;
+  let reads = 0;
+  const computed = derived(() => {
+    reads++;
+    const value = source.value;
+    if (fail) throw new Error(String(branch.value));
+    return value * 2;
+  });
+  const values: number[] = [];
+  const notify = (value: number) => values.push(value);
+
+  expect(computed.value).toBe(2);
+  batch(() => source.set(2));
+  fail = true;
+  expect(() => computed.subscribe(notify)).toThrow("10");
+  expect(() => computed.value).toThrow("10");
+  expect(reads).toBe(3);
+  expect([sourceSubscriptions.size, branchSubscriptions.size]).toEqual([0, 0]);
+
+  fail = false;
+  expect(computed.value).toBe(4);
+  const stop = computed.subscribe(notify);
+  expect(reads).toBe(4);
+  batch(() => {
+    source.set(3);
+    fail = true;
+    expect(() => computed.value).toThrow("10");
+    expect([sourceSubscriptions.size, branchSubscriptions.size]).toEqual([1, 0]);
+    fail = false;
+  });
+  expect(reads).toBe(6);
+  expect(values).toEqual([6]);
+  stop();
+  expect([sourceSubscriptions.size, branchSubscriptions.size]).toEqual([0, 0]);
+});
+
+test("a failed upstream activation rolls back subscriptions already attached", () => {
+  const source = signal(1);
+  const subscriptions = observeSubscriptions(source);
+  const mapped = mapSignal(source, (value) => value);
+  let reads = 0;
+  const inner = derived(() => {
+    const value = mapped.value;
+    if (++reads === 2) throw new Error("upstream activation failed");
+    return value;
+  });
+  const outer = derived(() => source.value + inner.value);
+  const values: number[] = [];
+  const notify = (value: number) => values.push(value);
+
+  expect(() => outer.subscribe(notify)).toThrow("upstream activation failed");
+  expect(subscriptions.size).toBe(0);
+  const stop = outer.subscribe(notify);
+  expect(reads).toBe(4);
+  batch(() => source.set(2));
+  expect(values).toEqual([4]);
+  stop();
+  expect(subscriptions.size).toBe(0);
+});
+
+test("unwrap returns plain and nested values and terminates at the first repeated signal", () => {
+  const plain = {};
+  expect(unwrap(plain)).toBe(plain);
+  expect(unwrap(signal(plain))).toBe(plain);
+  expect(unwrap<unknown>(signal(signal(plain)))).toBe(plain);
+
+  const self = signal<unknown>(undefined);
+  self.value = self;
+  expect(unwrap(self)).toBe(self);
+
+  const first = signal<unknown>(undefined);
+  const second = signal<unknown>(first);
+  first.value = second;
+  expect(unwrap(first)).toBe(first);
+});

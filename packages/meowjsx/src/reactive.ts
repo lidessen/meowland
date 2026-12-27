@@ -16,7 +16,7 @@ type ReactiveEffectState = {
  */
 declare const queueMicrotask: (callback: () => void) => void;
 
-const versions = new WeakMap<ReadableSignal<unknown>, () => number>();
+const versions = new WeakMap<ReadableSignal<unknown>, () => number | undefined>();
 const pendingJobs = new Set<Job>();
 let flushScheduled = false;
 let batchDepth = 0;
@@ -172,11 +172,17 @@ export function isAsyncIterable<T = unknown>(value: unknown): value is AsyncIter
 }
 
 export function unwrap<T>(value: MaybeSignal<T>): T {
-  let current: unknown = value;
-  const seen = new Set<unknown>();
-  while (isSignal(current) && !seen.has(current)) {
+  if (!isSignal(value)) return value;
+  const first = value.value;
+  if (!isSignal(first)) return first as T;
+  const seen = new Set<ReadableSignal<unknown>>();
+  seen.add(value);
+  let current: ReadableSignal<unknown> = first;
+  while (!seen.has(current)) {
     seen.add(current);
-    current = current.value;
+    const next = current.value;
+    if (!isSignal(next)) return next as T;
+    current = next;
   }
   return current as T;
 }
@@ -204,7 +210,7 @@ export function mapSignal<T, M>(
  */
 export function derived<T>(read: () => T): ReadableSignal<T> {
   const listeners = new Set<(value: T) => void>();
-  const depVersions = new Map<ReadableSignal<unknown>, number>();
+  const depVersions = new Map<ReadableSignal<unknown>, number | undefined>();
   const subscriptions = new Map<ReadableSignal<unknown>, Cleanup>();
   let previous: T;
   let notified: T;
@@ -218,10 +224,39 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
     for (const cleanup of subscriptions.values()) cleanup();
     subscriptions.clear();
   };
-  const isFresh = (): boolean =>
-    ready &&
-    allVersioned &&
-    [...depVersions].every(([dep, value]) => versions.get(dep)?.() === value);
+  const isFresh = (): boolean => {
+    if (!ready || !allVersioned) return false;
+    for (const [dep, value] of depVersions) {
+      if (versions.get(dep)?.() !== value) return false;
+    }
+    return true;
+  };
+
+  const syncSubscriptions = (
+    dependencies:
+      | ReadonlySet<ReadableSignal<unknown>>
+      | ReadonlyMap<ReadableSignal<unknown>, unknown>,
+  ): void => {
+    const added: ReadableSignal<unknown>[] = [];
+    try {
+      for (const dep of dependencies.keys()) {
+        if (subscriptions.has(dep)) continue;
+        subscriptions.set(dep, dep.subscribe(onDepChange));
+        added.push(dep);
+      }
+    } catch (error) {
+      for (const dep of added) {
+        subscriptions.get(dep)?.();
+        subscriptions.delete(dep);
+      }
+      throw error;
+    }
+    for (const [dep, cleanup] of subscriptions) {
+      if (dependencies.has(dep)) continue;
+      cleanup();
+      subscriptions.delete(dep);
+    }
+  };
 
   const flushRefresh = (): void => {
     scheduledRefresh = false;
@@ -239,6 +274,7 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
   };
   const evaluate = (): void => {
     if (computing) throw new Error("derived read is cyclic");
+    allVersioned = false;
     const dependencies = new Set<ReadableSignal<unknown>>();
     const previousEffect = activeEffect;
     activeEffect = { dependencies, subscriptions: [], stopped: false, scheduled: false };
@@ -250,29 +286,20 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       activeEffect = previousEffect;
       computing = false;
     }
+    depVersions.clear();
+    let versioned = true;
+    for (const dep of dependencies) {
+      const depVersion = versions.get(dep)?.();
+      depVersions.set(dep, depVersion);
+      if (depVersion === undefined) versioned = false;
+    }
+    if (listeners.size > 0) syncSubscriptions(dependencies);
     if (!ready || !Object.is(previous, next)) {
       previous = next;
       version += 1;
     }
-    depVersions.clear();
-    allVersioned = true;
-    for (const dep of dependencies) {
-      const getVersion = versions.get(dep);
-      if (getVersion) depVersions.set(dep, getVersion());
-      else allVersioned = false;
-    }
     ready = true;
-    if (listeners.size > 0) {
-      for (const [dep, cleanup] of subscriptions) {
-        if (!dependencies.has(dep)) {
-          cleanup();
-          subscriptions.delete(dep);
-        }
-      }
-      for (const dep of dependencies) {
-        if (!subscriptions.has(dep)) subscriptions.set(dep, dep.subscribe(onDepChange));
-      }
-    }
+    allVersioned = versioned;
   };
   const computed: ReadableSignal<T> = {
     get value(): T {
@@ -286,13 +313,14 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       listeners.add(listener);
       try {
         if (start) {
-          evaluate();
+          if (isFresh()) syncSubscriptions(depVersions);
+          else evaluate();
           notified = previous;
         }
       } catch (error) {
         listeners.delete(listener);
         detach();
-        ready = false;
+        allVersioned = false;
         throw error;
       }
       return () => {
@@ -302,8 +330,10 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
     },
   };
   versions.set(computed, () => {
+    // A version is reusable only when the entire dependency chain is versioned.
+    if (!allVersioned) return undefined;
     if (!isFresh()) evaluate();
-    return version;
+    return allVersioned ? version : undefined;
   });
   return computed;
 }

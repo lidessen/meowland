@@ -475,12 +475,12 @@ for an explicit source, or subscribe directly and register the unsubscribe funct
 `derived(read)` is a read-only signal. `read` runs again when any tracked built-in signal it read
 changes, and subscribers are always notified only when `Object.is` reports a new value. This holds
 whether or not dependencies are cacheable. Version-based caching of `read` applies only when all
-dependencies are versioned built-in signals (`signal` or `derived`). Reading an unversioned source
-such as `mapSignal` disables caching so `read` re-evaluates on each read or refresh. Subscribers
-still get `Object.is` deduplication. Normal built-in signal updates schedule on microtasks, not per
-frame. Calling `batch(fn)` defers notifications and flushes synchronously when the outermost `batch`
-returns. `read` must not write signals. Cyclic reads throw. A computation is not stored by writing
-another signal from `effect`.
+dependencies are versioned throughout the chain. The first subscriber reuses a cached evaluation
+when those dependencies are unchanged. A tracked unversioned source such as `mapSignal` disables
+caching, so `read` re-evaluates on each read, refresh or first subscription. Normal built-in signal
+updates schedule on microtasks, not per frame. Calling `batch(fn)` defers notifications and flushes
+synchronously when the outermost `batch` returns. `read` must not write signals. Cyclic reads throw.
+A computation is not stored by writing another signal from `effect`.
 
 ## Keyed dynamic lists
 

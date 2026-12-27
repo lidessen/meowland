@@ -7,14 +7,7 @@ import {
   type Props,
   type Context,
 } from "meowjsx";
-import {
-  derived,
-  isSignal,
-  signal,
-  unwrap,
-  type MaybeSignal,
-  type ReadableSignal,
-} from "meowjsx/signal";
+import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { createPartScope } from "../internal/part-scope";
@@ -180,19 +173,20 @@ export function Terminal(
   const busy = signal(false);
   const copyFailed = signal(false);
   const announcements = createAnnouncements(context.runtime);
-  const words = derived(() => ({
-    content: "Output content",
-    copy: "Copy",
-    copied: "Copied",
-    copyFailed: "Copy failed; select the text manually.",
-    empty: running ? "Waiting for output" : commandMode ? "No output" : "No content",
-    showMiddle: (hidden: number) => `Show the ${hidden} hidden middle lines`,
-    hideMiddle: "Hide the middle lines",
-    ...unwrap(labels),
-    ...(commandMode && running && unwrap(labels)?.waiting
-      ? { empty: unwrap(labels)!.waiting! }
-      : {}),
-  }));
+  const words = derived(() => {
+    const overrides = unwrap(labels);
+    return {
+      content: "Output content",
+      copy: "Copy",
+      copied: "Copied",
+      copyFailed: "Copy failed; select the text manually.",
+      empty: running ? "Waiting for output" : commandMode ? "No output" : "No content",
+      showMiddle: (hidden: number) => `Show the ${hidden} hidden middle lines`,
+      hideMiddle: "Hide the middle lines",
+      ...overrides,
+      ...(commandMode && running && overrides?.waiting ? { empty: overrides.waiting } : {}),
+    };
+  });
   let disposed = false;
   context.onCleanup(() => {
     disposed = true;
@@ -235,130 +229,91 @@ export function Terminal(
     !running && (Boolean(exitSignal) || (typeof exitCode === "number" && exitCode !== 0));
   const runState = running ? "running" : failed ? "error" : exitCode === 0 ? "success" : "warning";
   const parseOutput = (text: string) => (text ? terminalSpans(text) : []);
-  const hasOutput = (rows: readonly (readonly TerminalSpan[])[]) =>
-    rows.some((row) => row.some((span) => span.text.trim() !== ""));
-  const renderLine = (content: Child) => <div ref={context.parts.line}>{content}</div>;
-  const renderStaticSpan = (span: TerminalSpan) => (
+  const hasVisibleSpan = (row: readonly TerminalSpan[]) =>
+    row.some((span) => span.text.trim() !== "");
+  const projectValue = <T, R>(value: MaybeSignal<T>, read: (item: T) => R): MaybeSignal<R> =>
+    isSignal<T>(value) ? derived(() => read(unwrap(value))) : read(value);
+  const renderSpan = (span: MaybeSignal<TerminalSpan>) => (
     <span
-      data-ansi-color={span.color}
-      data-ansi-bold={span.bold ? "true" : undefined}
+      data-ansi-color={projectValue(span, (value) => value.color)}
+      data-ansi-bold={projectValue(span, (value) => (value.bold ? "true" : undefined))}
       ref={context.parts.span}
     >
-      {span.text}
+      {projectValue(span, (value) => value.text)}
     </span>
   );
-  const renderDynamic = <Input extends string | readonly Child[], Row>(
-    source: ReadableSignal<Input>,
-    readRows: (input: Input) => readonly Row[],
-    renderItem: (row: ReadableSignal<Row>) => Child,
-    sameRow: (previous: Row, next: Row) => boolean = Object.is,
-    hasContent?: (rows: readonly Row[]) => boolean,
-  ) => {
-    type Entry = { index: number; row: Row };
-    let previous:
-      | {
-          input: Input;
-          entries: readonly Entry[];
-          window: ReturnType<typeof sliceWindow<Entry>>;
-          hasBody: boolean;
-        }
-      | undefined;
-    const display = derived(() => {
-      const input = unwrap(source);
-      // External signals can be read repeatedly and may emit an edited array in place.
-      if (
-        previous &&
-        Object.is(previous.input, input) &&
-        (typeof input === "string" ||
-          (previous.entries.length === input.length &&
-            previous.entries.every((entry, index) => Object.is(entry.row, input[index]))))
-      )
-        return previous;
-      const rows = readRows(input);
-      const entries = rows.map((row, index) => {
-        const entry = previous?.entries[index];
-        return entry && sameRow(entry.row, row) ? entry : { index, row };
-      });
-      return (previous = {
-        input,
-        entries,
-        window: sliceWindow(entries, maxLines),
-        hasBody: !running || (hasContent?.(rows) ?? false),
-      });
-    });
-    const section = (part: "head" | "middle" | "tail") =>
-      keyed(
-        derived(() => display.value.window[part]),
-        (entry) => entry.index,
-        (entry) => renderLine(renderItem(derived(() => entry.value.row))),
-      );
-    return {
-      empty: derived(() => (display.value.entries.length === 0 ? words.value.empty : null)),
-      head: section("head"),
-      middle: section("middle"),
-      tail: section("tail"),
-      hidden: derived(() => display.value.window.hidden === 0),
-      showMiddle: derived(() => words.value.showMiddle(display.value.window.hidden)),
-      hasBody: derived(() => display.value.hasBody),
-    };
-  };
-  const renderStatic = <Row,>(
-    rows: readonly Row[],
-    renderItem: (row: Row) => Child,
-    hasContent?: (rows: readonly Row[]) => boolean,
-  ) => {
-    const parts = sliceWindow(rows, maxLines);
-    return {
-      empty: rows.length === 0 ? derived(() => words.value.empty) : null,
-      head: parts.head.map((row) => renderLine(renderItem(row))),
-      middle: parts.middle.map((row) => renderLine(renderItem(row))),
-      tail: parts.tail.map((row) => renderLine(renderItem(row))),
-      hidden: parts.hidden === 0,
-      showMiddle: derived(() => words.value.showMiddle(parts.hidden)),
-      hasBody: !running || (hasContent?.(rows) ?? false),
-    };
-  };
-  const renderSpanRow = (row: ReadableSignal<readonly TerminalSpan[]>) =>
-    keyed(
-      derived(() => row.value.map((span, index) => ({ index, span }))),
-      (entry) => entry.index,
-      (entry) => {
-        const span = derived(() => entry.value.span);
-        return (
-          <span
-            data-ansi-color={derived(() => span.value.color)}
-            data-ansi-bold={derived(() => (span.value.bold ? "true" : undefined))}
-            ref={context.parts.span}
-          >
-            {derived(() => span.value.text)}
-          </span>
-        );
-      },
-    );
   const sameSpanRow = (previous: readonly TerminalSpan[], next: readonly TerminalSpan[]) =>
     previous.length === next.length &&
     previous.every((span, index) => {
       const other = next[index]!;
       return span.text === other.text && span.color === other.color && span.bold === other.bold;
     });
-  const body =
-    givenRows !== undefined
-      ? isSignal<readonly Child[]>(givenRows)
-        ? renderDynamic(
-            givenRows,
-            (rows) => rows,
-            (row) => row,
+  type Entry = { index: number; row: Child | readonly TerminalSpan[] };
+  type View = {
+    input: string | readonly Child[];
+    entries: readonly Entry[];
+    window: ReturnType<typeof sliceWindow<Entry>>;
+  };
+  const custom = givenRows !== undefined;
+  let previous: View | undefined;
+  const view = projectValue<string | readonly Child[], View>(
+    custom ? givenRows : output,
+    (input) => {
+      const isText = typeof input === "string";
+      // External signals can be read repeatedly and may emit an edited array in place.
+      if (
+        previous &&
+        Object.is(previous.input, input) &&
+        (isText ||
+          (previous.entries.length === input.length &&
+            previous.entries.every((entry, index) => Object.is(entry.row, input[index]))))
+      )
+        return previous;
+      const rows: readonly Entry["row"][] = isText ? parseOutput(input) : input;
+      const entries = rows.map((row, index) => {
+        const entry = previous?.entries[index];
+        return entry &&
+          (isText
+            ? sameSpanRow(entry.row as readonly TerminalSpan[], row as readonly TerminalSpan[])
+            : Object.is(entry.row, row))
+          ? entry
+          : { index, row };
+      });
+      return (previous = { input, entries, window: sliceWindow(entries, maxLines) });
+    },
+  );
+  const renderLine = (row: MaybeSignal<Entry["row"]>) => (
+    <div ref={context.parts.line}>
+      {custom
+        ? (row as MaybeSignal<Child>)
+        : isSignal<readonly TerminalSpan[]>(row)
+          ? keyed(
+              derived(() => row.value.map((span, index) => ({ index, span }))),
+              (entry) => entry.index,
+              (entry) => renderSpan(derived(() => entry.value.span)),
+            )
+          : (row as readonly TerminalSpan[]).map(renderSpan)}
+    </div>
+  );
+  const section = (part: "head" | "middle" | "tail") =>
+    isSignal<View>(view)
+      ? keyed(
+          derived(() => view.value.window[part]),
+          (entry) => entry.index,
+          (entry) => renderLine(derived(() => entry.value.row)),
+        )
+      : view.window[part].map((entry) => renderLine(entry.row));
+  const terminalBody = commandMode
+    ? !running
+      ? "true"
+      : custom
+        ? projectValue(output, (text) => String(parseOutput(text).some(hasVisibleSpan)))
+        : projectValue(view, (value) =>
+            String(
+              value.entries.some((entry) => hasVisibleSpan(entry.row as readonly TerminalSpan[])),
+            ),
           )
-        : renderStatic(givenRows, (child) => child)
-      : isSignal<string>(output)
-        ? renderDynamic(output, parseOutput, renderSpanRow, sameSpanRow, hasOutput)
-        : renderStatic(parseOutput(output), (row) => row.map(renderStaticSpan), hasOutput);
-  const hasBody =
-    commandMode && running && givenRows !== undefined
-      ? isSignal<string>(output)
-        ? derived(() => hasOutput(parseOutput(unwrap(output))))
-        : hasOutput(parseOutput(output))
-      : body.hasBody;
+    : undefined;
   const commandLines = (command?.endsWith("\n") ? command.slice(0, -1) : (command ?? "")).split(
     "\n",
   );
@@ -429,13 +384,7 @@ export function Terminal(
       {...props}
       data-output-wrap={wrap ? "true" : undefined}
       data-host-edge={hostEdge}
-      data-terminal-body={
-        commandMode
-          ? typeof hasBody === "boolean"
-            ? String(hasBody)
-            : derived(() => String(hasBody.value))
-          : undefined
-      }
+      data-terminal-body={terminalBody}
       stickToEnd={stickToEnd}
       render={(bindings) => <section {...bindings} />}
       ref={[composePartRef(context.parts.root), announcements.attach, ref]}
@@ -448,16 +397,25 @@ export function Terminal(
           ref={composePartRef(context.parts.body)}
         >
           <ScrollAreaContent>
-            {body.empty}
-            {body.head}
-            <details hidden={body.hidden} ref={context.parts.fold}>
+            {isSignal<View>(view)
+              ? derived(() => (view.value.entries.length === 0 ? words.value.empty : null))
+              : view.entries.length === 0
+                ? derived(() => words.value.empty)
+                : null}
+            {section("head")}
+            <details
+              hidden={projectValue(view, (value) => value.window.hidden === 0)}
+              ref={context.parts.fold}
+            >
               <summary ref={context.parts.toggle}>
-                <span data-fold-closed>{body.showMiddle}</span>
+                <span data-fold-closed>
+                  {derived(() => words.value.showMiddle(unwrap(view).window.hidden))}
+                </span>
                 <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
               </summary>
-              {body.middle}
+              {section("middle")}
             </details>
-            {body.tail}
+            {section("tail")}
           </ScrollAreaContent>
         </ScrollAreaViewport>
         <span ref={context.parts.feedback}>{feedback}</span>

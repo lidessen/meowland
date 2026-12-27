@@ -324,8 +324,12 @@ test.each([8, 128])("terminal edits the last line without traversing %i rows", a
   await Promise.resolve();
   output.value += " edited";
   await Promise.resolve();
+  output.value = output.value.replace("Line 0", "First line");
+  await Promise.resolve();
   const [previous, last] = texts().slice(-2);
-  expect(previous === edited.at(-1) && previous?.nodeValue === `Line ${size - 1} edited`).toBe(true);
+  expect(previous === edited.at(-1) && previous?.nodeValue === `Line ${size - 1} edited`).toBe(
+    true,
+  );
   expect(last?.nodeValue).toBe("New line edited");
   view.unmount();
 });

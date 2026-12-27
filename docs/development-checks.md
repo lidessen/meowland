@@ -151,8 +151,9 @@ mounting N rows takes N evaluations. A batch changing one row costs one evaluati
 write and one text write. An unchanged result costs no writes. Unmount stops further work.
 
 In `terminal.test.tsx`, appending one entry must leave the earlier Terminal lines, Reasoning
-paragraphs and Markdown blocks in place and untouched. Parsing and list traversal may still grow
-with input length. To measure that cost, run `bun run build` and `bun run scripts/benchmark-bindings.ts`
+paragraphs and Markdown blocks in place and untouched. Editing a plain last line in Terminal costs
+one text write and at most one sibling lookup. Comparing the prefix still depends on its length.
+Measure update time with `bun run build` and `bun run scripts/benchmark-bindings.ts`
 with Playwright Chromium installed.
 
 The benchmark alternates equal-length values on the last row of a direct binding or an uncapped

@@ -287,7 +287,7 @@ export function Terminal(
             previous.entries.every((entry, index) => Object.is(entry.row, input[index]))))
       )
         return previous;
-      // Plain tail-line edits preserve the window reference; changes to prior text or control sequences fall back to the full parse.
+      // Reuse the window for plain last-line edits. Reparse if the history or styling changes.
       if (
         previous &&
         isText &&
@@ -306,14 +306,16 @@ export function Terminal(
         }
       }
       const rows: readonly Entry["row"][] = isText ? parseOutput(input) : input;
-      const tail = isText ? readTail(input, rows as readonly (readonly TerminalSpan[])[]) : undefined;
+      const tail = isText
+        ? readTail(input, rows as readonly (readonly TerminalSpan[])[])
+        : undefined;
       const entries = rows.map((row, index): Entry => {
         const entry = previous?.entries[index];
         if (!isText) return entry && Object.is(entry.row, row) ? entry : { index, row };
         const live = tail?.index === index;
-        const prior = (
-          previous?.tail?.index === index ? previous.tail.row : entry?.row
-        ) as readonly TerminalSpan[] | undefined;
+        const prior = (previous?.tail?.index === index ? previous.tail.row : entry?.row) as
+          | readonly TerminalSpan[]
+          | undefined;
         const current = row as readonly TerminalSpan[];
         const nextRow = prior && sameSpanRow(prior, current) ? prior : current;
         if (entry && Boolean(entry.live) === live && nextRow === entry.row) return entry;

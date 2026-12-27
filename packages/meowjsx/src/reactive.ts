@@ -328,12 +328,16 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       }
       depVersions.clear();
       let versioned = true;
+      let sameSubscriptions = subscriptions.size === dependencies.size;
       for (const dep of dependencies) {
         const depVersion = versions.get(dep)?.();
         depVersions.set(dep, depVersion);
         if (depVersion === undefined) versioned = false;
+        sameSubscriptions &&= subscriptions.has(dep);
       }
-      if (listeners.size > 0) syncSubscriptions(dependencies, collector.readValues);
+      if (listeners.size > 0 && !sameSubscriptions) {
+        syncSubscriptions(dependencies, collector.readValues);
+      }
       if (!ready || !Object.is(previous, next)) {
         previous = next;
         version += 1;

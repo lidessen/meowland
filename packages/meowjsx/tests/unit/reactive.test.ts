@@ -130,11 +130,22 @@ test("a downstream derived wakes its cached chain and tracks conditional source 
   expect(outer.value).toBe(11);
   expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 1]);
 
-  batch(() => left.set(2));
+  batch(() => left.set(20));
   expect([innerReads, outerReads]).toEqual([2, 2]);
   batch(() => right.set(20));
   expect([innerReads, outerReads]).toEqual([3, 3]);
   expect(values).toEqual([21]);
+
+  batch(() => condition.set(true));
+  expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([1, 0]);
+  expect([innerReads, outerReads]).toEqual([4, 3]);
+  expect(values).toEqual([21]);
+  batch(() => right.set(30));
+  expect([innerReads, outerReads]).toEqual([4, 3]);
+  expect(values).toEqual([21]);
+  batch(() => left.set(40));
+  expect([innerReads, outerReads]).toEqual([5, 4]);
+  expect(values).toEqual([21, 41]);
   stopAgain();
   expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
 });

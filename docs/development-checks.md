@@ -61,13 +61,13 @@ At commit `221be21e` under Bun 1.5.0, `consumer:form-groups` measured 58629 gzip
 new external dependencies. The same rule adds 2% headroom and rounds up to the nearest 500 bytes
 (`58629 × 1.02 = 59801.58`, rounded up to `60000`).
 
-Measured with Bun 1.5.0, isolated measurements at `5a3dd77b` showed `initial` gzip sizes of about
+An isolated build of `5a3dd77b` with Bun 1.5.0 measured `initial` gzip sizes of about
 168828, 143143, and 48669 bytes for `meowtail`, `meowtail/components`, and
 `consumer:dashboard-groups`. At `60a1effd`, those three `initial` gzip sizes were about 169772,
-143905, and 48958 bytes, increasing by 944, 762, and 289 bytes. The growth comes from shared
-derived first-bind caching and external signal subscription handling, along with entry points that
-include `Terminal` retaining streaming line and ANSI span support, with no external dependencies
-added. Applying 2% headroom and rounding up to the nearest 500 bytes sets the updated `initial`
+143905, and 48958 bytes, increasing by 944, 762, and 289 bytes. All three include code to reuse
+fresh `derived` values on first subscription and track external Signals. The first two also include
+code to retain `Terminal` lines and ANSI spans during streaming. No new dependencies were added.
+Applying 2% headroom and rounding up to the nearest 500 bytes sets the updated `initial`
 budgets to 173500, 147000, and 50000 bytes.
 
 ### Size budget scopes and summary

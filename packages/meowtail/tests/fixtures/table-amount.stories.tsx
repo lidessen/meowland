@@ -43,10 +43,10 @@ export const TableAmountStory = defineStory({
     "Fixed-width amount columns keep figures whole, wrap ordinary text and scroll internally.",
   render: () => (
     <Stack>
-      <div style={{ width: "420px" }}>
+      <div style={{ width: "min(100%, 420px)" }}>
         <Table aria-label="Amount fit" columns={columns} rows={fitRows} />
       </div>
-      <div style={{ width: "420px" }}>
+      <div style={{ width: "min(100%, 420px)" }}>
         <Table aria-label="Amount overflow" columns={columns} rows={overflowRows} />
       </div>
     </Stack>

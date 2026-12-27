@@ -4,6 +4,7 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "meowtail";
 import { Stage, LiveStage, StageSources, attachStage, type StageProps } from "meowbook/stage";
+import { withDom } from "./dom-globals";
 
 const props: StageProps = {
   id: "example",
@@ -123,17 +124,7 @@ test("static stage supports width, drag, tabs, source selection, copy, reload an
 });
 
 test("live wrapper mounts the shared controller and releases it on unmount", async () => {
-  const dom = new Window({
-    url: "https://example.test",
-    settings: { disableIframePageLoading: true },
-  });
-  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
-  Object.defineProperty(globalThis, "document", {
-    value: dom.document,
-    configurable: true,
-    writable: true,
-  });
-  try {
+  await withDom(["document", "HTMLElement"], async (dom) => {
     const host = dom.document.createElement("div");
     dom.document.body.append(host);
     const mounted = renderer().render(<LiveStage {...props} />, host as unknown as HTMLElement);
@@ -144,11 +135,7 @@ test("live wrapper mounts the shared controller and releases it on unmount", asy
     expect(stage.dataset.view).toBe("code");
     mounted.unmount();
     expect(stage.hasAttribute("data-block-ready")).toBe(false);
-  } finally {
-    if (previous) Object.defineProperty(globalThis, "document", previous);
-    else Reflect.deleteProperty(globalThis, "document");
-    await dom.happyDOM.close();
-  }
+  });
 });
 
 test("deferred source selection and appearance preserve the frame URL until activation", async () => {

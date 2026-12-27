@@ -150,6 +150,7 @@ describe("meowbook/press bridge", () => {
     const manifest = {
       version: 1,
       components: [],
+      groups: [],
       navigation: [],
       stories: [],
       sources: {},

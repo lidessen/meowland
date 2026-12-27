@@ -160,7 +160,7 @@ test("reasoning tracks an external SignalLike text source and unsubscribes on un
   };
   const emit = (next: string) => {
     current = next;
-    for (const listener of [...listeners]) listener(next);
+    for (const listener of listeners) listener(next);
   };
   const view = mount(<Reasoning activity="Thinking" text={text} active />);
   const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];

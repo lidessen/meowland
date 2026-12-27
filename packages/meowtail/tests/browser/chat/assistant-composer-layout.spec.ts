@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the complete Assistant keeps attachment, short draft and send on one mobile writing row", async ({
+test("the bar composer puts a full draft row above attach, choices and send when narrow and keeps one row when wide", async ({
   page,
 }) => {
   for (const viewport of [
@@ -31,18 +31,25 @@ test("the complete Assistant keeps attachment, short draft and send on one mobil
         choices: measure(element.querySelector('[data-slot="prompt-input-trailing"]')!),
       };
     });
-    // One writing row at every width: attach, short draft and send share a center line.
     expect(geometry.attach.left).toBeGreaterThanOrEqual(geometry.composer.left);
     expect(geometry.send.right).toBeLessThanOrEqual(geometry.composer.right);
-    expect(Math.abs(geometry.attach.center - geometry.input.center)).toBeLessThan(1);
-    expect(Math.abs(geometry.send.center - geometry.input.center)).toBeLessThan(1);
-    expect(geometry.attach.right).toBeLessThanOrEqual(geometry.input.left);
     if (viewport.width === 390) {
-      // A narrow container gives the model choices a quiet row under the text.
-      expect(geometry.input.right).toBeLessThanOrEqual(geometry.send.left);
-      expect(geometry.choices.top).toBeGreaterThanOrEqual(geometry.input.bottom);
+      // A narrow container with trailing controls gives the draft the full first row; attach,
+      // the model choices and send share the quiet row beneath it.
+      expect(geometry.input.bottom).toBeLessThanOrEqual(geometry.attach.top);
+      expect(geometry.input.bottom).toBeLessThanOrEqual(geometry.choices.top);
+      expect(geometry.input.bottom).toBeLessThanOrEqual(geometry.send.top);
+      expect(Math.abs(geometry.input.left - geometry.attach.left)).toBeLessThan(1);
+      expect(Math.abs(geometry.input.right - geometry.send.right)).toBeLessThan(1);
+      expect(Math.abs(geometry.attach.center - geometry.choices.center)).toBeLessThan(1);
+      expect(Math.abs(geometry.choices.center - geometry.send.center)).toBeLessThan(1);
+      expect(geometry.attach.right).toBeLessThanOrEqual(geometry.choices.left);
+      expect(geometry.choices.right).toBeLessThanOrEqual(geometry.send.left);
     } else {
-      // A wide one keeps them on the row, between the draft and send.
+      // A wide one keeps attach, short draft, choices and send on one center line.
+      expect(Math.abs(geometry.attach.center - geometry.input.center)).toBeLessThan(1);
+      expect(Math.abs(geometry.send.center - geometry.input.center)).toBeLessThan(1);
+      expect(geometry.attach.right).toBeLessThanOrEqual(geometry.input.left);
       expect(geometry.input.right).toBeLessThanOrEqual(geometry.choices.left);
       expect(geometry.choices.right).toBeLessThanOrEqual(geometry.send.left);
     }

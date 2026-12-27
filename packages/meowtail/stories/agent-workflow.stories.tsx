@@ -6,6 +6,7 @@ import {
   Button,
   CodeBlock,
   Inline,
+  LayoutItem,
   ResourceLink,
   ResourceLinkIcon,
   ResourceLinkTitle,
@@ -342,23 +343,28 @@ export function agentWorkflowDemo(narrow = false): Child {
           {feedback}
         </Text>
       </Inline>
-      <AssistantView
-        title="Agent workflow"
-        description="Concurrent execution and public progress · Local data"
-        messages={messages}
-        draft={draft}
-        onDraftChange={(next) => {
-          draft.value = next;
-        }}
-        onSubmit={(snapshot) => {
-          messages.value = [...messages.value, turn(`ask-${messages.value.length}`, snapshot.text)];
-          return { accepted: true };
-        }}
-        onMessageAction={(id, action) => {
-          feedback.value = `The host received "${action}" for ${id}; nothing is sent.`;
-        }}
-        renderPart={(part) => custom[part.id]?.()}
-      />
+      <LayoutItem grow basis={0} style={{ display: "flex", flexDirection: "column" }}>
+        <AssistantView
+          title="Agent workflow"
+          description="Concurrent execution and public progress · Local data"
+          messages={messages}
+          draft={draft}
+          onDraftChange={(next) => {
+            draft.value = next;
+          }}
+          onSubmit={(snapshot) => {
+            messages.value = [
+              ...messages.value,
+              turn(`ask-${messages.value.length}`, snapshot.text),
+            ];
+            return { accepted: true };
+          }}
+          onMessageAction={(id, action) => {
+            feedback.value = `The host received "${action}" for ${id}; nothing is sent.`;
+          }}
+          renderPart={(part) => custom[part.id]?.()}
+        />
+      </LayoutItem>
     </Stack>
   );
 }

@@ -71,7 +71,7 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
   const subscribers = new Set<(value: T) => void>();
 
   const notify = (): void => {
-    for (const listener of [...subscribers]) listener(value);
+    for (const listener of Array.from(subscribers)) listener(value);
   };
 
   const write = (next: T): void => {

@@ -270,27 +270,22 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       else onDepChange();
     };
     // Replaying the value read during collection is not a change.
-    const createReplayAwareChange = (
-      dep: ReadableSignal<unknown>,
-      recorded: unknown,
-    ): ((next?: unknown) => void) => {
+    const createReplayAwareChange = (dep: ReadableSignal<unknown>): ((next?: unknown) => void) => {
       return function (next?: unknown): void {
         if (!attaching) {
           onDepChange();
           return;
         }
+        const recorded = readValues?.get(dep);
         const replayed =
-          (arguments.length === 0 || Object.is(next, recorded)) &&
-          Object.is(dep.value, recorded);
+          (arguments.length === 0 || Object.is(next, recorded)) && Object.is(dep.value, recorded);
         if (!replayed) emitted = true;
       };
     };
     try {
       for (const dep of dependencies.keys()) {
         if (subscriptions.has(dep)) continue;
-        const listener = readValues?.has(dep)
-          ? createReplayAwareChange(dep, readValues.get(dep))
-          : onChange;
+        const listener = readValues?.has(dep) ? createReplayAwareChange(dep) : onChange;
         const cleanup = dep.subscribe(listener);
         if (typeof cleanup !== "function") {
           throw new TypeError("Signal subscribe must return an unsubscribe function");

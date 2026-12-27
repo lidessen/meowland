@@ -494,13 +494,13 @@ test("synchronous replay of a read external value during subscribe does not refr
       return () => {};
     },
   };
-  const computed = derived(() => ({ value: unwrap(source) }));
+  const computed = derived(() => ({ count: unwrap(source) }));
   let stop!: () => void;
 
   batch(() => {
     stop = createReactiveEffect(() => {
       runs++;
-      computed.value;
+      expect(computed.value.count).toBe(3);
     });
   });
 

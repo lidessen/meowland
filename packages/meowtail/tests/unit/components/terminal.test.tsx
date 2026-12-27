@@ -29,6 +29,7 @@ function mount(node: Child) {
 }
 
 const lineNodes = (root: Element) => [...root.querySelectorAll("[data-slot='terminal-line']")];
+
 test("output cap keeps head and tail, with a native expandable middle", () => {
   expect(terminalWindow(23, 16)).toEqual({ head: 8, tail: 8, hidden: 7 });
   expect(terminalWindow(23, Infinity).hidden).toBe(0);
@@ -256,7 +257,8 @@ test.each([8, 128])("streaming appends one row without mutating %i existing rows
           count: current.length,
           text: current[size]?.textContent,
           added: added.includes(current[size]!),
-          preserved: previous.length === size && previous.every((row, index) => row === current[index]),
+          preserved:
+            previous.length === size && previous.every((row, index) => row === current[index]),
           untouched: previous.every(
             (row) =>
               !records.some(({ target }) => row.contains(target)) &&

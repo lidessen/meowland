@@ -70,6 +70,10 @@ code to retain `Terminal` lines and ANSI spans during streaming. No new dependen
 Applying 2% headroom and rounding up to the nearest 500 bytes sets the updated `initial`
 budgets to 173500, 147000, and 50000 bytes.
 
+With Bun 1.5.0, sharing the streaming paragraph logic across Reasoning and Markdown increased
+`consumer:json-full` initial gzip size from 147219 bytes at `31d455a7` to 147467 at `d3c5cfcb`.
+Only this entry exceeded its limit. Adding 2% and rounding up to 500 bytes gives 150500.
+
 ### Size budget scopes and summary
 
 A normal check run ends with a summary that counts passed and over-budget entries separately for
@@ -153,6 +157,8 @@ write and one text write. An unchanged result costs no writes. Unmount stops fur
 In `terminal.test.tsx`, appending one entry must leave the earlier Terminal lines, Reasoning
 paragraphs and Markdown blocks in place and untouched. Editing a plain last line in Terminal costs
 one text write and at most one sibling lookup. Comparing the prefix still depends on its length.
+The Reasoning and Markdown tests edit the last of 8 or 128 single-line paragraphs that start
+with a letter. They require one write and no sibling lookups. Adding blocks triggers a full parse.
 Measure update time with `bun run build` and `bun run scripts/benchmark-bindings.ts`
 with Playwright Chromium installed.
 

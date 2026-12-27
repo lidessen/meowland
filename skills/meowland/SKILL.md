@@ -132,8 +132,9 @@ behavior), `meowtail/json` (the finite JSON catalog for model output rendered at
 
 ## 5. Write components the MeowJSX way
 
-A component is a function whose body is setup: it runs once per mount and never again. A later
-change reaches the DOM only through a Signal bound to a prop, attribute, text node or child.
+A component is a function whose body is setup: it runs once per mount with no implicit effect
+scope, and never again. Plain values are snapshots; later changes reach the DOM only through a
+Signal bound to a prop, attribute, text node or child.
 
 ```tsx
 import { derived, signal } from "meowjsx/signal";
@@ -151,17 +152,25 @@ export function Counter({ step = 1 }: { step?: number }) {
 }
 ```
 
-- Pass the Signal (`{label}`, `busy={busy}`), not its `.value`; a `.value` read in setup is a
-  snapshot that never updates.
-- Derive with `derived(() => ...)` or `mapSignal(source, fn)`. Do not write one signal from an
-  effect to mirror another.
-- Show and hide with the `hidden` attribute bound to a Signal; render lists with
-  `keyed(items, key, render)` from `meowjsx`. `render` receives each item as a read-only Signal, so
-  bind `mapSignal(item, (row) => row.title)` rather than reading `item.title`. A Signal whose value is a whole JSX subtree remounts
-  that subtree on every change and loses focus and drafts.
+- Pass the Signal straight through (`{label}`, `busy={busy}`), not its `.value`; a `.value` read in
+  setup is a snapshot that never updates.
+- Transform only when needed: use `derived(() => ...)` with `.value` reads for built-in signal
+  sources, and `mapSignal(source, fn)` for external/protocol-only `SignalLike` sources. Do not
+  write one signal from an effect to mirror another.
+- Show and hide with the `hidden` attribute bound to a Signal; render stable lists with
+  `keyed(items, key, render)` from `meowjsx`. Keep keys stable; `render` receives each item as a
+  per-row Signal (typed `ReadableSignal<T>`, backed by a built-in signal), so bind
+  `derived(() => item.value.title)` or `mapSignal(item, (row) => row.title)` instead of reading
+  `item.value.title` as a snapshot. A Signal whose value is a whole JSX subtree remounts that
+  subtree on every change and loses focus and drafts.
 - In event handlers read the current value: `count.value` or `unwrap(prop)`.
-- `context.effect(fn)` and `context.onCleanup(fn)` (the component's second argument) are for the
-  outside world only: timers, observers, DOM APIs without a prop.
+- Keep dependency tracking separate from mount-scoped cleanup: `context.effect(fn)` and
+  `context.onCleanup(fn)` (the component's second argument) manage side effects and manual
+  subscriptions for the mount lifecycle; renderer Signal bindings unsubscribe on unmount.
+- For the authoritative binding contract, tracking vs cleanup rules, and non-promises (no
+  unconditional caching, per-frame batching, or automatic VNode diffing), read
+  `node_modules/meowjsx/README.md` (or
+  [Binding model on GitHub](https://github.com/lidessen/meowland/blob/main/packages/meowjsx/README.md#binding-model)).
 - Props a component may receive live are typed `MaybeSignal<T>`; a component's docs say when a prop
   such as `items` or `options` is fixed for the mount.
 - Events are DOM events with camel-case names (`onClick`, `onInput`, `onChange`, `onKeyDown`).

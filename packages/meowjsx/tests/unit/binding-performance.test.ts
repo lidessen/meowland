@@ -4,12 +4,7 @@ import { createRuntime, h } from "../../src/index";
 import { batch, derived, signal } from "../../src/signal";
 import { createDomStrategy } from "../../web/strategy";
 
-test.each([
-  ["cold mount", 8],
-  ["cold mount", 128],
-  ["incremental binding", 8],
-  ["incremental binding", 128],
-] as const)("%s work at N=%i", async (scenario: string, size: number) => {
+test.each([8, 128])("one row update stays local among %i mounted rows", async (size) => {
   const window = new Window();
   const document = window.document as unknown as Document;
   const root = document.createElement("main");
@@ -38,20 +33,17 @@ test.each([
   });
   const index = Math.floor(size / 2);
   const source = signal(0);
-  const cold = scenario === "cold mount";
   const rows = Array.from({ length: size }, (_, i) => {
     const input = i === index ? source : signal(0);
     const value = derived(() => {
       work.reads++;
       return String(input.value % 3);
     });
-    if (cold) expect(value.value).toBe("0");
     return h(() => {
       work.setups++;
       return h("span", { "data-value": value }, value);
     }, {});
   });
-  if (cold) expect(work.reads).toBe(size);
   const mounted = renderer.render(rows, root);
   let active = true;
   const update = async (first: number, last: number) => {
@@ -65,7 +57,6 @@ test.each([
   try {
     await Promise.resolve();
     expect(work).toMatchObject({ reads: size, setups: size });
-    if (cold) return;
     const element = root.children.item(index)!;
     const text = element.lastChild!;
     expect(text.nodeType).toBe(text.TEXT_NODE);

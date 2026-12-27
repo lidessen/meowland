@@ -298,8 +298,9 @@ Static HTML reads part identity without invoking callbacks.
 Setup still runs once per mount with no implicit setup effect scope. Type a changing prop as
 `MaybeSignal<T>` and pass the Signal through to its supported host attribute, text or child binding.
 When transformation is needed, use `derived(() => ...)` with `.value` for built-in sources
-(including `keyed` row Signals) and `mapSignal` for external `SignalLike` inputs. Use `keyed` for
-stable lists and register manual subscriptions with `context.onCleanup`. An event handler reads the
+(including `keyed` row Signals) and `unwrap` for mixed or external `SignalLike` inputs. Bridge
+external inputs into `context.effect` through a derived Signal. Use `mapSignal` for explicit
+per-notification mapping and `keyed` for stable lists and register manual subscriptions with `context.onCleanup`. An event handler reads the
 live value with `unwrap` or `.value`. A setup-time `unwrap` reads once and does not make a plain
 variable reactive. See the [MeowJSX binding model](../meowjsx/README.md#binding-model).
 

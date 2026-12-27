@@ -25,7 +25,7 @@ test("derived reuses reads when first attached and when reattached to unchanged 
   let reads = 0;
   const sum = derived(() => {
     reads++;
-    return left.value + right.value;
+    return unwrap(left) + unwrap(right);
   });
   const values: number[] = [];
   const notify = (value: number) => values.push(value);
@@ -309,3 +309,174 @@ test("unwrap returns plain and nested values and terminates at the first repeate
   first.value = second;
   expect(unwrap(first)).toBe(first);
 });
+
+function externalSignal<T>(initial: T, emitOnSubscribe = false) {
+  let value = initial;
+  const listeners = new Set<(value: T) => void>();
+  const source: ReadableSignal<T> = {
+    get value() {
+      return value;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      if (emitOnSubscribe) listener(value);
+      return () => listeners.delete(listener);
+    },
+  };
+  return {
+    source,
+    listeners,
+    emit(next: T) {
+      value = next;
+      for (const listener of listeners) listener(value);
+    },
+  };
+}
+
+test("derived tracks each unwrapped external layer and detaches replaced layers", () => {
+  const left = externalSignal(1);
+  const right = externalSignal(10);
+  const middle = externalSignal(left.source);
+  const outer = externalSignal(middle.source);
+  const computed = derived(() => unwrap<unknown>(outer.source));
+  const values: unknown[] = [];
+
+  expect(unwrap<unknown>(outer.source)).toBe(1);
+  expect(computed.value).toBe(1);
+  expect([outer.listeners.size, middle.listeners.size, left.listeners.size]).toEqual([0, 0, 0]);
+  batch(() => left.emit(2));
+  expect(computed.value).toBe(2);
+
+  const stop = computed.subscribe((value) => values.push(value));
+  expect([outer.listeners.size, middle.listeners.size, left.listeners.size]).toEqual([1, 1, 1]);
+  batch(() => left.emit(2));
+  batch(() => left.emit(3));
+  batch(() => middle.emit(right.source));
+  expect([left.listeners.size, right.listeners.size]).toEqual([0, 1]);
+  batch(() => left.emit(4));
+  batch(() => outer.emit(externalSignal(left.source).source));
+  expect([middle.listeners.size, right.listeners.size]).toEqual([0, 0]);
+  expect(values).toEqual([3, 10, 4]);
+  stop();
+  expect([outer.listeners.size, left.listeners.size]).toEqual([0, 0]);
+});
+
+test("direct external value reads inside derived do not track", () => {
+  const external = externalSignal(1);
+  const trigger = signal(0);
+  const computed = derived(() => trigger.value + external.source.value);
+  const values: number[] = [];
+  const stop = computed.subscribe((value) => values.push(value));
+
+  batch(() => external.emit(2));
+  expect(external.listeners.size).toBe(0);
+  expect(values).toEqual([]);
+  batch(() => trigger.set(1));
+  expect(values).toEqual([3]);
+  stop();
+});
+
+test("external unwrap snapshots in effects and stays live through a derived bridge", () => {
+  const external = externalSignal(1, true);
+  const snapshot: number[] = [];
+  const stopSnapshot = createReactiveEffect(() => {
+    snapshot.push(unwrap(external.source));
+  });
+  try {
+    expect(external.listeners.size).toBe(0);
+    batch(() => external.emit(2));
+    expect(snapshot).toEqual([1]);
+  } finally {
+    stopSnapshot();
+  }
+
+  const live = derived(() => unwrap(external.source));
+  const values: number[] = [];
+  const stopLive = batch(() =>
+    createReactiveEffect(() => {
+      values.push(live.value);
+    }),
+  );
+  expect(external.listeners.size).toBe(1);
+  expect(values).toEqual([2]);
+  batch(() => external.emit(3));
+  expect(values).toEqual([2, 3]);
+  expect(external.listeners.size).toBe(1);
+  stopLive();
+  expect(external.listeners.size).toBe(0);
+});
+
+test("derived unwrap stops reading at a repeated structural signal", () => {
+  const reads: string[] = [];
+  const first: ReadableSignal<unknown> = {
+    get value() {
+      reads.push("first");
+      return second;
+    },
+    subscribe: () => () => {},
+  };
+  const second: ReadableSignal<unknown> = {
+    get value() {
+      reads.push("second");
+      return first;
+    },
+    subscribe: () => () => {},
+  };
+  const firstSubscriptions = observeSubscriptions(first);
+  const secondSubscriptions = observeSubscriptions(second);
+  const cyclic = derived(() => unwrap(first));
+  const stop = cyclic.subscribe(() => {});
+
+  expect(cyclic.value).toBe(first);
+  expect(reads).toEqual(["first", "second", "first", "second"]);
+  expect([firstSubscriptions.size, secondSubscriptions.size]).toEqual([1, 1]);
+  stop();
+  expect([firstSubscriptions.size, secondSubscriptions.size]).toEqual([0, 0]);
+});
+
+test.each([
+  new Error("subscribe failed"),
+  new TypeError("Signal subscribe must return an unsubscribe function"),
+])(
+  "a failed external subscription rolls back the branch and batch siblings still refresh",
+  (failure) => {
+    const current = signal(1);
+    const switchBranch = signal(false);
+    const eager = externalSignal(2, true);
+    const broken: ReadableSignal<number> = {
+      value: 3,
+      subscribe(listener) {
+        listener(3);
+        if (!(failure instanceof TypeError)) throw failure;
+        return undefined as unknown as () => void;
+      },
+    };
+    const computed = derived(() =>
+      switchBranch.value ? unwrap(eager.source) + unwrap(broken) : current.value,
+    );
+    const values: number[] = [];
+    const stop = computed.subscribe((value) => values.push(value));
+
+    const sibling = signal(0);
+    const siblingValues: number[] = [];
+    const stopSibling = derived(() => sibling.value).subscribe((value) =>
+      siblingValues.push(value),
+    );
+    expect(() =>
+      batch(() => {
+        switchBranch.set(true);
+        sibling.set(1);
+      }),
+    ).toThrow(failure);
+    expect(eager.listeners.size).toBe(0);
+    expect(siblingValues).toEqual([1]);
+
+    batch(() => {
+      switchBranch.set(false);
+      current.set(4);
+    });
+    expect(values).toEqual([4]);
+    stopSibling();
+    stop();
+  },
+);

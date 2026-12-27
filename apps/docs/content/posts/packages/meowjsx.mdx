@@ -57,8 +57,8 @@ the event happens, so it uses the latest value; reading it once during setup wou
 Import `signal` directly from `meowjsx/signal` and create local state inside setup. Each mount creates its
 own Signals. `context.effect` and `context.onCleanup` manage effects and cleanup for that mount.
 Use an effect for an outside operation such as a timer, and release it on cleanup. Register any manual
-subscription's unsubscribe function with `context.onCleanup`. Compute values with `mapSignal` for one
-source or `derived` for several Signals, then bind the result.
+subscription's unsubscribe function with `context.onCleanup`. Pass Signals through when possible.
+Use `mapSignal` for explicit per-notification mapping.
 
 `Context<typeof Toggle>` types the part names. When setup also needs the declared types of
 `context.props`, use `Context<typeof Toggle, ToggleProps>`. The separate `metadata` property is for
@@ -78,10 +78,11 @@ subscription on unmount. No constructor or brand ties the object to MeowJSX. An 
 a different API needs an adapter to that contract. `mapSignal(source, map)` explicitly subscribes to
 its source and can also use an external implementation.
 
-Automatic dependency tracking in `context.effect` and `derived` requires getters from the shared
-MeowJSX reactive implementation. Reading an external Signal's `.value` alone does not register a
-dependency, including inside a component's derived logic. Use `mapSignal` for an explicit source, or
-subscribe directly and register its unsubscribe function with `context.onCleanup`.
+For derived values, use `.value` for built-in Signals and `unwrap` for mixed or external inputs.
+Direct external `.value` reads are untracked. A tracked external input makes the derived Signal
+unversioned. It reads dependencies before subscribing and re-evaluates on reads, refreshes and
+first subscription. An external `unwrap` read directly in `context.effect` is a snapshot. Read
+`derived(() => unwrap(source))` through its `.value` in the effect to observe updates.
 
 ## Parts and composed refs
 

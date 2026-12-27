@@ -155,8 +155,9 @@ export function Counter({ step = 1 }: { step?: number }) {
 - Pass the Signal straight through (`{label}`, `busy={busy}`). A `.value` read in setup is a snapshot
   that never updates.
 - When transformation is needed, use `derived(() => ...)` with `.value` reads for built-in signal
-  sources. Use explicit adapters like `mapSignal(source, fn)` for external `SignalLike` sources. Do
-  not write one signal from an effect to mirror another.
+  sources and `unwrap` for mixed or external `SignalLike` inputs. Direct external `.value` reads
+  are untracked. Bridge external inputs into `context.effect` through a derived Signal. Use
+  `mapSignal` for explicit per-notification mapping.
 - Show and hide with the `hidden` attribute bound to a Signal. Render stable lists with
   `keyed(items, key, render)` from `meowjsx`. Keep keys stable. `render` receives each item as a
   built-in per-row Signal (typed `ReadableSignal<T>`), so bind `derived(() => item.value.title)`. Do

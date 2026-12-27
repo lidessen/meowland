@@ -9,10 +9,10 @@ not re-run after mount.
 - **Plain values are snapshots. Signals bind locally.** Supported host props and children accept
   any `{ value, subscribe }` Signal (`SignalLike`). Updates stay at the binding site.
 - **Pass Signals straight through first.** When transformation is needed, use `derived(() => ...)`
-  with `.value` for built-in sources (including `keyed` row Signals). Use an explicit adapter such
-  as `mapSignal` for external `SignalLike` sources.
-- **Keep dependency tracking separate from cleanup.** `derived` and `context.effect` track only
-  built-in signal reads. Renderer bindings unsubscribe on unmount. Register manual subscriptions
+  with `.value` for built-in sources (including `keyed` row Signals) and `unwrap` for mixed or
+  external `SignalLike` inputs. Use `mapSignal` for explicit per-notification mapping.
+- **Bridge external inputs into effects through a derived Signal.** Read the bridge's `.value` in
+  `context.effect`. Renderer bindings unsubscribe on unmount. Register manual subscriptions
   with `context.onCleanup`.
 - **Use `keyed` for stable lists.** Keep keys stable and per-row Signals alive when refreshing row
   content.
@@ -464,20 +464,20 @@ function. The renderer reads the initial value, subscribes for updates and unsub
 so it works with external implementations.
 A third-party API with a different shape needs an adapter to this contract.
 
-Automatic dependency tracking in `context.effect` and `derived` requires getters from the shared
-MeowJSX reactive implementation. Reading an external Signal's `.value` alone does not register it as
-a dependency; this also applies to component logic that uses those computations. Use `mapSignal`
-for an explicit source, or subscribe directly and register the unsubscribe function with
-`context.onCleanup`. The root, runtime and signal entries share one reactive module and scheduler.
+Direct `.value` reads track built-in Signals. External `.value` reads are untracked. In
+`derived(() => unwrap(source))`, `unwrap` tracks each Signal layer it reads. External reads
+through `unwrap` in setup or directly in `context.effect` are snapshots. To observe external
+inputs in an effect, read the derived Signal there. The root, runtime and signal entries share
+one reactive module and scheduler.
 
 ## Derived signals
 
-`derived(read)` is a read-only signal. `read` runs again when any tracked built-in signal it read
-changes, and subscribers are always notified only when `Object.is` reports a new value. This holds
-whether or not dependencies are cacheable. Version-based caching of `read` applies only when all
-dependencies are versioned throughout the chain. The first subscriber reuses a cached evaluation
-when those dependencies are unchanged. A tracked unversioned source such as `mapSignal` disables
-caching, so `read` re-evaluates on each read, refresh or first subscription. Normal built-in signal
+`derived(read)` is a read-only signal. Changes to tracked dependencies trigger re-evaluation, and
+subscribers receive a value only when `Object.is` detects a change. Version-based caching applies
+when all dependencies are versioned throughout the chain. The first subscriber reuses a cached
+evaluation when those dependencies are unchanged. A tracked external Signal or `mapSignal` makes
+the derived Signal unversioned. It re-evaluates on reads, refreshes and first subscription. It reads
+dependencies before subscribing and keeps those subscriptions only while observed. Normal built-in signal
 updates schedule on microtasks, not per frame. Calling `batch(fn)` defers notifications and flushes
 synchronously when the outermost `batch` returns. `read` must not write signals. Cyclic reads throw.
 A computation is not stored by writing another signal from `effect`.

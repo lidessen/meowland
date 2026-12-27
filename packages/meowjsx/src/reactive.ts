@@ -2,8 +2,11 @@ import { outsideComponentBody } from "./context";
 import type { Cleanup, Effect, MaybeSignal, ReadableSignal, WritableSignal } from "./types";
 
 type Job = () => void;
-type ReactiveEffectState = {
+type DependencyCollector = {
   dependencies: Set<ReadableSignal<unknown>>;
+  trackUnwrap?: true;
+};
+type ReactiveEffectState = DependencyCollector & {
   subscriptions: Cleanup[];
   stopped: boolean;
   scheduled: boolean;
@@ -20,15 +23,24 @@ const versions = new WeakMap<ReadableSignal<unknown>, () => number | undefined>(
 const pendingJobs = new Set<Job>();
 let flushScheduled = false;
 let batchDepth = 0;
-let activeEffect: ReactiveEffectState | undefined;
+let activeCollector: DependencyCollector | undefined;
 
 function flushJobs(): void {
   flushScheduled = false;
+  let errors: unknown[] | undefined;
   while (pendingJobs.size > 0) {
     const jobs = [...pendingJobs];
     pendingJobs.clear();
-    for (const job of jobs) outsideComponentBody(job);
+    for (const job of jobs) {
+      try {
+        outsideComponentBody(job);
+      } catch (error) {
+        (errors ??= []).push(error);
+      }
+    }
   }
+  if (errors?.length === 1) throw errors[0];
+  if (errors) throw new AggregateError(errors, "Reactive jobs failed");
 }
 
 function schedule(job: Job): void {
@@ -39,7 +51,7 @@ function schedule(job: Job): void {
 }
 
 function trackSignal(source: ReadableSignal<unknown>): void {
-  activeEffect?.dependencies.add(source);
+  activeCollector?.dependencies.add(source);
 }
 
 export function batch<T>(run: () => T): T {
@@ -122,12 +134,12 @@ export function createReactiveEffect(run: Effect): Cleanup {
     currentCleanup?.();
     currentCleanup = undefined;
 
-    const previousEffect = activeEffect;
-    activeEffect = state;
+    const previousCollector = activeCollector;
+    activeCollector = state;
     try {
       currentCleanup = outsideComponentBody(run) ?? undefined;
     } finally {
-      activeEffect = previousEffect;
+      activeCollector = previousCollector;
     }
 
     state.subscriptions = [...state.dependencies].map((source) => source.subscribe(scheduleRun));
@@ -173,6 +185,9 @@ export function isAsyncIterable<T = unknown>(value: unknown): value is AsyncIter
 
 export function unwrap<T>(value: MaybeSignal<T>): T {
   if (!isSignal(value)) return value;
+  const collector = activeCollector;
+  const dependencies = collector?.trackUnwrap ? collector.dependencies : undefined;
+  dependencies?.add(value);
   const first = value.value;
   if (!isSignal(first)) return first as T;
   const seen = new Set<ReadableSignal<unknown>>();
@@ -180,6 +195,7 @@ export function unwrap<T>(value: MaybeSignal<T>): T {
   let current: ReadableSignal<unknown> = first;
   while (!seen.has(current)) {
     seen.add(current);
+    dependencies?.add(current);
     const next = current.value;
     if (!isSignal(next)) return next as T;
     current = next;
@@ -204,7 +220,7 @@ export function mapSignal<T, M>(
 }
 
 /**
- * Read-only signal. `read` runs again when any signal it touched changes.
+ * Read-only signal. `read` runs again when a tracked dependency changes.
  * Subscribers are told only when `Object.is` sees a new value. `read` must not
  * write signals; a cyclic read throws.
  */
@@ -238,10 +254,21 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       | ReadonlyMap<ReadableSignal<unknown>, unknown>,
   ): void => {
     const added: ReadableSignal<unknown>[] = [];
+    let attaching = true;
+    let emitted = false;
+    // Defer synchronous emissions until the subscription set is committed.
+    const onChange = (): void => {
+      if (attaching) emitted = true;
+      else onDepChange();
+    };
     try {
       for (const dep of dependencies.keys()) {
         if (subscriptions.has(dep)) continue;
-        subscriptions.set(dep, dep.subscribe(onDepChange));
+        const cleanup = dep.subscribe(onChange);
+        if (typeof cleanup !== "function") {
+          throw new TypeError("Signal subscribe must return an unsubscribe function");
+        }
+        subscriptions.set(dep, cleanup);
         added.push(dep);
       }
     } catch (error) {
@@ -256,6 +283,8 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       cleanup();
       subscriptions.delete(dep);
     }
+    attaching = false;
+    if (emitted) onDepChange();
   };
 
   const flushRefresh = (): void => {
@@ -276,14 +305,14 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
     if (computing) throw new Error("derived read is cyclic");
     allVersioned = false;
     const dependencies = new Set<ReadableSignal<unknown>>();
-    const previousEffect = activeEffect;
-    activeEffect = { dependencies, subscriptions: [], stopped: false, scheduled: false };
+    const previousCollector = activeCollector;
+    activeCollector = { dependencies, trackUnwrap: true };
     computing = true;
     let next: T;
     try {
       next = outsideComponentBody(read);
     } finally {
-      activeEffect = previousEffect;
+      activeCollector = previousCollector;
       computing = false;
     }
     depVersions.clear();

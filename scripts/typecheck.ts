@@ -39,6 +39,7 @@ await run(
 
 for (const project of [
   "packages/meowtail/tsconfig.json",
+  "packages/meowbook/tsconfig.json",
   "tsconfig.scripts.json",
   "examples/browser/tsconfig.json",
   "examples/presentation/tsconfig.json",

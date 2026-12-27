@@ -45,13 +45,10 @@ export function checkKeyedKey(key: Key, seen: Set<Key>): Key {
   return key;
 }
 
-/** Shared admission for target mounting and static HTML; invalid keys never alter rows. */
-export function readKeyedEntries<T>(
-  child: KeyedChild<T>,
-  items?: readonly T[],
-): readonly { key: Key; value: T }[] {
+/** Validate the whole static list before rendering its first row. */
+export function readKeyedEntries<T>(child: KeyedChild<T>): readonly { key: Key; value: T }[] {
   const seen = new Set<Key>();
-  return readKeyedItems(child, items).map((value) => ({
+  return readKeyedItems(child).map((value) => ({
     key: checkKeyedKey(child.key(value), seen),
     value,
   }));

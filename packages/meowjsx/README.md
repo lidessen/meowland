@@ -502,9 +502,7 @@ const rows = keyed(
       derived(() => item.value.label),
     ),
 );
-items.update((rows) =>
-  rows.map((row) => (row.id === "one" ? { ...row, label: "Updated" } : row)),
-);
+items.update((rows) => rows.map((row) => (row.id === "one" ? { ...row, label: "Updated" } : row)));
 ```
 
 `render` constructs a Child and is not an extra lifecycle hook. It receives a built-in per-row Signal (typed `ReadableSignal<T>`). Pass it directly or transform it with `derived`.

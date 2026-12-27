@@ -132,7 +132,9 @@ function runKeyedEdit(name: string, count: number, replaceAll: boolean) {
         {keyed(
           items,
           (row) => row.id,
-          (row) => <div className="bench-item">{derived(() => row.value.label)}</div>,
+          (row) => (
+            <div className="bench-item">{derived(() => row.value.label)}</div>
+          ),
         )}
       </div>,
       host,

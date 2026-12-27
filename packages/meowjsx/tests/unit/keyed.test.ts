@@ -387,12 +387,7 @@ test.each([8, 128])("keyed updates stay targeted (%i rows)", async (count) => {
     counts.siblingReads = 0;
     update();
     await flush();
-    return {
-      computes: counts.computes,
-      keys: counts.keys,
-      siblingReads: counts.siblingReads,
-      moved: moved.length,
-    };
+    return { ...counts, moved: moved.length };
   };
 
   expect(
@@ -441,7 +436,7 @@ test.each([8, 128])("keyed updates stay targeted (%i rows)", async (count) => {
 
 test("reused arrays and mutated keys replace the changed row", () => {
   const { strategy, root } = fixture();
-  const list = [{ id: "a" }];
+  const list = [{ id: "a" }, { id: "c" }];
   const external = externalSource(list);
   const mount = createRuntime()
     .createRenderer(strategy)
@@ -453,12 +448,12 @@ test("reused arrays and mutated keys replace the changed row", () => {
       ),
       root,
     );
-  const [first] = elements(root);
+  const [first, unchanged] = elements(root);
   list[0]!.id = "b";
-  list.push({ id: "c" });
   external.emit(list);
-  const [second] = elements(root);
-  expect(second).not.toBe(first);
+  const [replacement, retained] = elements(root);
+  expect(replacement).not.toBe(first);
+  expect(retained).toBe(unchanged);
   expect(text(root)).toBe("bc");
   mount.unmount();
   expect(external.isSubscribed()).toBe(false);

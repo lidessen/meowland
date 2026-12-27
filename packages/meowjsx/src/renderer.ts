@@ -422,6 +422,7 @@ export function createRenderer<TNode>(
     const end = strategy.createMarker("keyed-end");
     type Row = {
       key: Key;
+      // Reading the row Signal here would track it in the caller's active computation.
       raw: unknown;
       start: TNode;
       end: TNode;
@@ -472,10 +473,10 @@ export function createRenderer<TNode>(
       let updates: [Row, unknown][] | undefined;
       let seen: Set<Key> | undefined;
       let prefix = 0;
-      for (let i = 0; i < list.length; i++) {
+      for (let i = 0, length = list.length; i < length; i++) {
         const value = list[i];
         const key = child.key(value);
-        // Keys in the matching prefix already match previously validated row keys.
+        // The committed prefix already has valid, unique keys.
         if (!seen && i < rows.length && key === rows[i]!.key) {
           const row = rows[i]!;
           if (!Object.is(row.raw, value)) (updates ??= []).push([row, value]);
@@ -501,7 +502,7 @@ export function createRenderer<TNode>(
           middleLength--;
         }
         const previous = new Map<Key, Row>();
-        for (let i = prefix; i < oldEnd; i++) previous.set(rows[i]!.key, rows[i]!);
+        for (let i = oldEnd - 1; i >= prefix; i--) previous.set(rows[i]!.key, rows[i]!);
         const next = rows.slice(0, prefix);
         const added: Row[] = [];
         const suffixAnchor = oldEnd < rows.length ? rows[oldEnd]!.start : end;
@@ -559,10 +560,11 @@ export function createRenderer<TNode>(
     strategy.insert(parent, end, before);
     try {
       update();
-      if (isSignal<readonly unknown[]>(child.items)) {
+      const source = child.items;
+      if (isSignal<readonly unknown[]>(source)) {
         let updating = false;
         let pending: readonly unknown[] | undefined;
-        unsubscribe = child.items.subscribe((items) => {
+        unsubscribe = source.subscribe((items = source.value) => {
           if (disposed) return;
           // Capture nested notifications so the active update drains the latest list synchronously.
           pending = items;
@@ -589,7 +591,7 @@ export function createRenderer<TNode>(
       const previous = rows;
       rows = [];
       tryCleanups([
-        ...previous.map((row) => () => disposeRow(row)),
+        ...previous.reverse().map((row) => () => disposeRow(row)),
         () => strategy.remove(start),
         () => strategy.remove(end),
       ]);
@@ -606,7 +608,7 @@ export function createRenderer<TNode>(
         rows = [];
         runCleanups([
           unsubscribe,
-          ...previous.map((row) => () => disposeRow(row)),
+          ...previous.reverse().map((row) => () => disposeRow(row)),
           () => strategy.remove(start),
           () => strategy.remove(end),
         ]);

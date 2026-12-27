@@ -71,7 +71,14 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
   const subscribers = new Set<(value: T) => void>();
 
   const notify = (): void => {
-    for (const listener of Array.from(subscribers)) listener(value);
+    for (const listener of [...subscribers]) listener(value);
+  };
+
+  const write = (next: T): void => {
+    if (Object.is(value, next)) return;
+    value = next;
+    version += 1;
+    schedule(notify);
   };
 
   const source: WritableSignal<T> = {
@@ -80,23 +87,11 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
       return value;
     },
     set value(next: T) {
-      if (Object.is(value, next)) return;
-      value = next;
-      version += 1;
-      schedule(notify);
+      write(next);
     },
-    set(next: T): void {
-      if (Object.is(value, next)) return;
-      value = next;
-      version += 1;
-      schedule(notify);
-    },
+    set: write,
     update(updater: (previous: T) => T): void {
-      const next = updater(value);
-      if (Object.is(value, next)) return;
-      value = next;
-      version += 1;
-      schedule(notify);
+      write(updater(value));
     },
     subscribe(listener: (value: T) => void): () => void {
       subscribers.add(listener);
@@ -186,28 +181,20 @@ export function isAsyncIterable<T = unknown>(value: unknown): value is AsyncIter
 
 export function unwrap<T>(value: MaybeSignal<T>): T {
   if (!isSignal(value)) return value;
-  const collector = activeCollector;
-  const dependencies = collector?.trackUnwrap ? collector.dependencies : undefined;
-  dependencies?.add(value);
-  const first = value.value;
-  if (collector && dependencies && !versions.has(value)) {
-    (collector.readValues ??= new Map()).set(value, first);
-  }
-  if (!isSignal(first)) return first as T;
-  const seen = new Set<ReadableSignal<unknown>>();
-  seen.add(value);
-  let current: ReadableSignal<unknown> = first;
-  while (!seen.has(current)) {
-    seen.add(current);
-    dependencies?.add(current);
+  const collector = activeCollector?.trackUnwrap ? activeCollector : undefined;
+  let current: ReadableSignal<unknown> = value;
+  let seen: Set<ReadableSignal<unknown>> | undefined;
+  for (;;) {
+    collector?.dependencies.add(current);
     const next = current.value;
-    if (collector && dependencies && !versions.has(current)) {
+    if (collector && !versions.has(current))
       (collector.readValues ??= new Map()).set(current, next);
-    }
     if (!isSignal(next)) return next as T;
+    seen ??= new Set([value]);
+    if (seen.has(next)) return next as T;
+    seen.add(next);
     current = next;
   }
-  return current as T;
 }
 
 export function mapSignal<T, M>(

@@ -1,4 +1,4 @@
-import { isSignal, unwrap } from "./reactive";
+import { derived, isSignal, isVersionedSignal, readTracked, unwrap } from "./reactive";
 import type {
   ClassValue,
   MaybeSignal,
@@ -14,46 +14,31 @@ import type {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function deriveMaybeValue<T>(
-  values: readonly unknown[],
-  derive: (resolved: readonly unknown[]) => T,
-): T | ReadableSignal<T> {
-  const sources = values.filter(isSignal) as ReadableSignal<unknown>[];
-  if (sources.length === 0)
-    return derive(values.map((value) => unwrap(value as MaybeSignal<unknown>)));
 
-  const read = (): T => derive(values.map((value) => unwrap(value as MaybeSignal<unknown>)));
-  return {
-    get value(): T {
-      return read();
-    },
-    subscribe(listener: (value: T) => void): () => void {
-      let current = read();
-      const update = (): void => {
-        const next = read();
-        if (Object.is(current, next)) return;
-        current = next;
-        listener(next);
-      };
-      const cleanups = sources.map((source) => source.subscribe(update));
-      return () => cleanups.forEach((cleanup) => cleanup());
-    },
-  };
-}
-
-function readClasses(value: unknown): { text: string; sources: Set<ReadableSignal<unknown>> } {
+function readClasses(
+  value: unknown,
+  collectSources: boolean,
+  trackForDerived = false,
+): { text: string; sources?: Set<ReadableSignal<unknown>>; allVersioned: boolean } {
   const classes: string[] = [];
-  const sources = new Set<ReadableSignal<unknown>>();
-  const active = new Set<unknown>();
+  let sources: Set<ReadableSignal<unknown>> | undefined;
+  let active: Set<unknown> | undefined;
+  let allVersioned = true;
   const visit = (entry: unknown): void => {
     if (entry === false || entry === null || entry === undefined) return;
+    if (typeof entry === "string") {
+      if (entry.trim()) classes.push(entry);
+      return;
+    }
     if (isSignal(entry) || Array.isArray(entry)) {
+      active ??= new Set();
       if (active.has(entry)) throw new Error("Cyclic className value");
       active.add(entry);
       try {
         if (isSignal(entry)) {
-          sources.add(entry);
-          visit(entry.value);
+          if (collectSources) (sources ??= new Set()).add(entry);
+          if (!isVersionedSignal(entry)) allVersioned = false;
+          visit(trackForDerived ? readTracked(entry) : entry.value);
         } else {
           for (const child of entry as readonly unknown[]) visit(child);
         }
@@ -66,35 +51,76 @@ function readClasses(value: unknown): { text: string; sources: Set<ReadableSigna
     if (text.trim()) classes.push(text);
   };
   visit(value);
-  return { text: classes.join(" "), sources };
+  return { text: classes.join(" "), sources, allVersioned };
 }
 
 /** Shared class-list serialization; static output only reads current Signal values. */
 export function classText(value: unknown): string {
-  return readClasses(value).text;
+  if (value === null || value === undefined || value === false) return "";
+  if (typeof value === "string") return value.trim() ? value : "";
+  return readClasses(value, false).text;
+}
+
+function inspectClassMode(
+  value: unknown,
+  active?: Set<unknown>,
+): "static" | "versioned" | "external" {
+  if (value === null || value === undefined || value === false || typeof value === "string")
+    return "static";
+  if (isSignal(value)) return isVersionedSignal(value) ? "versioned" : "external";
+  if (!Array.isArray(value)) return "static";
+  active ??= new Set();
+  if (active.has(value)) throw new Error("Cyclic className value");
+  active.add(value);
+  let mode: "static" | "versioned" | "external" = "static";
+  try {
+    for (const child of value as readonly unknown[]) {
+      const childMode = inspectClassMode(child, active);
+      if (childMode === "external") return "external";
+      if (childMode === "versioned") mode = "versioned";
+    }
+  } finally {
+    active.delete(value);
+  }
+  return mode;
 }
 
 /** Keep nested class Signals on the renderer's ordinary reactive property path. */
 export function normalizeClassName(value: unknown): string | ReadableSignal<string> {
-  const initial = readClasses(value);
-  if (initial.sources.size === 0) return initial.text;
+  if (value === null || value === undefined || value === false) return "";
+  if (typeof value === "string") return value.trim() ? value : "";
+  const mode = inspectClassMode(value);
+  if (mode === "static") return classText(value);
+  if (mode === "versioned") {
+    return derived(() => readClasses(value, false, true).text);
+  }
+  const initial = readClasses(value, true);
+  if (!initial.sources || initial.sources.size === 0) return initial.text;
+  let cachedInitial: { text: string; sources: Set<ReadableSignal<unknown>> } | undefined = {
+    text: initial.text,
+    sources: initial.sources,
+  };
   return {
     get value() {
-      return classText(value);
+      return cachedInitial ? cachedInitial.text : classText(value);
     },
     subscribe(listener) {
       const subscriptions = new Map<ReadableSignal<unknown>, () => void>();
       let current: string;
       let stopped = false;
-      const refresh = (): void => {
-        if (stopped) return;
-        const next = readClasses(value);
+      const sync = (
+        next: { text: string; sources?: Set<ReadableSignal<unknown>> },
+        notify: boolean,
+      ): void => {
+        const nextSources = next.sources;
         const acquired: ReadableSignal<unknown>[] = [];
         try {
-          for (const source of next.sources) {
-            if (subscriptions.has(source)) continue;
-            subscriptions.set(source, source.subscribe(refresh));
-            acquired.push(source);
+          if (nextSources) {
+            for (const source of nextSources) {
+              if (subscriptions.has(source)) continue;
+              subscriptions.set(source, source.subscribe(refresh));
+              acquired.push(source);
+            }
           }
         } catch (error) {
           for (const source of acquired) {
@@ -104,16 +130,23 @@ export function normalizeClassName(value: unknown): string | ReadableSignal<stri
           throw error;
         }
         for (const [source, unsubscribe] of subscriptions) {
-          if (next.sources.has(source)) continue;
+          if (nextSources?.has(source)) continue;
           unsubscribe();
           subscriptions.delete(source);
         }
         const changed = next.text !== current;
         current = next.text;
-        if (changed) listener(current);
+        if (notify && changed) listener(current);
       };
-      current = classText(value);
-      refresh();
+      const refresh = (): void => {
+        if (stopped) return;
+        cachedInitial = undefined;
+        sync(readClasses(value, true), true);
+      };
+      const start = cachedInitial ?? readClasses(value, true);
+      cachedInitial = undefined;
+      current = start.text;
+      sync(start, false);
       return () => {
         stopped = true;
         for (const unsubscribe of subscriptions.values()) unsubscribe();
@@ -145,17 +178,29 @@ export function styleText(value: unknown): string {
     .join(";");
 }
 
+function combineStyles(
+  left: StyleValue | null | undefined,
+  right: StyleValue | null | undefined,
+): StyleValue | undefined {
+  if (!left) return right ?? undefined;
+  if (!right) return left;
+  if (isRecord(left) && isRecord(right)) return { ...left, ...right } as StyleObject;
+  return [styleText(left), styleText(right)].filter(Boolean).join(";");
+}
+
 function mergeStyles(
   first: MaybeSignal<StyleValue | null | undefined>,
   second: MaybeSignal<StyleValue | null | undefined>,
 ): MaybeSignal<StyleValue | undefined> {
-  return deriveMaybeValue([first, second], (values) => {
-    const [left, right] = values as [StyleValue | null | undefined, StyleValue | null | undefined];
-    if (!left) return right ?? undefined;
-    if (!right) return left;
-    if (isRecord(left) && isRecord(right)) return { ...left, ...right } as StyleObject;
-    return [styleText(left), styleText(right)].filter(Boolean).join(";");
-  });
+  if (!isSignal(first) && !isSignal(second)) {
+    return combineStyles(first, second);
+  }
+  return derived(() =>
+    combineStyles(
+      isSignal(first) ? unwrap(first) : first,
+      isSignal(second) ? unwrap(second) : second,
+    ),
+  );
 }
 
 function applyThemeStyle(props: Props, style: ThemeStyle): Props {

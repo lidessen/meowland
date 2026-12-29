@@ -372,25 +372,25 @@ describe("createRenderer", () => {
     expect(removed).toEqual(["first", "second"]);
   });
 
-  test("attempts host mount cleanup, child removal, property cleanup, and node removal", () => {
+  test("attempts host mount cleanup, child cleanup, property cleanup, and root node removal", () => {
     const strategy = fakeStrategy();
     const events: string[] = [];
     const remove = strategy.remove;
     strategy.remove = (target) => {
       events.push(`remove:${target.value}`);
       remove(target);
-      if (target.value === "child") throw new Error("remove child");
       if (target.value === "panel") throw new Error("remove panel");
     };
     strategy.setProperty = (target, name, value) => {
       target.properties[name] = value;
       return () => {
         events.push(`property:${name}`);
-        throw new Error("property cleanup");
+        throw new Error(`property cleanup:${name}`);
       };
     };
     const renderer = createRenderer(strategy, {
-      onMount() {
+      onMount(vnode) {
+        if (vnode.type !== "panel") return;
         return () => {
           events.push("mount");
           throw new Error("mount cleanup");
@@ -399,12 +399,18 @@ describe("createRenderer", () => {
     });
     const root = renderer.createElement("root");
     const view = renderer.render(
-      { type: "panel", props: { title: "value", children: "child" } },
+      {
+        type: "panel",
+        props: {
+          title: "value",
+          children: { type: "child", props: { role: "item", children: "text" } },
+        },
+      },
       root,
     );
 
     expect(() => view.unmount()).toThrow("mount cleanup");
-    expect(events).toEqual(["mount", "remove:child", "property:title", "remove:panel"]);
+    expect(events).toEqual(["mount", "property:role", "property:title", "remove:panel"]);
   });
 
   test("renders resolved and rejected Promises, and ignores them after unmount", async () => {

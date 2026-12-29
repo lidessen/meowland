@@ -173,11 +173,10 @@ test("effect shares each derived evaluation and detaches upstream on stop", () =
   expect(subscriptions.size).toBe(0);
 });
 
-test("a chain with a mapped dependency refreshes on attach and deduplicates notifications", () => {
-  const source = signal(1);
+test("a chain with an unversioned external dependency refreshes on attach and deduplicates notifications", () => {
+  const external = externalSignal(1);
   let offset = 0;
-  const mapped = mapSignal(source, (value) => value + offset);
-  const inner = derived(() => mapped.value);
+  const inner = derived(() => unwrap(external.source) + offset);
   let outerReads = 0;
   const outer = derived(() => {
     outerReads++;
@@ -191,14 +190,14 @@ test("a chain with a mapped dependency refreshes on attach and deduplicates noti
   expect(outerReads).toBe(2);
   expect(outer.value).toBe(2);
   offset = 0;
-  batch(() => source.set(2));
+  batch(() => external.emit(2));
   expect(values).toEqual([]);
-  batch(() => source.set(3));
+  batch(() => external.emit(3));
   expect(values).toEqual([3]);
   stop();
 });
 
-test("mapSignal maps external notifications per subscriber while derived deduplicates", () => {
+test("mapSignal deduplicates external notifications and shares subscriptions like derived", () => {
   const external = externalSignal(1);
   let mappings = 0;
   const mapped = mapSignal(external.source, (value) => {
@@ -216,7 +215,7 @@ test("mapSignal maps external notifications per subscriber while derived dedupli
   expect(parity.value).toBe(1);
   const stop = parity.subscribe((value) => values.push(value));
   const stopMapped = mapped.subscribe((value) => explicit.push(value));
-  expect([reads, mappings, external.listeners.size]).toEqual([2, 2, 2]);
+  expect([reads, mappings, external.listeners.size]).toEqual([2, 3, 1]);
 
   batch(() => external.emit(2));
   expect([reads, mappings]).toEqual([3, 5]);
@@ -224,9 +223,9 @@ test("mapSignal maps external notifications per subscriber while derived dedupli
   expect(explicit).toEqual([0]);
 
   batch(() => external.emit(4));
-  expect([reads, mappings]).toEqual([4, 8]);
+  expect([reads, mappings]).toEqual([3, 6]);
   expect(values).toEqual([0]);
-  expect(explicit).toEqual([0, 0]);
+  expect(explicit).toEqual([0]);
 
   stop();
   stopMapped();
@@ -277,10 +276,10 @@ test("failed derived reads and first subscriptions retry without retaining depen
 test("a failed upstream activation rolls back subscriptions already attached", () => {
   const source = signal(1);
   const subscriptions = observeSubscriptions(source);
-  const mapped = mapSignal(source, (value) => value);
+  const external = externalSignal(1);
   let reads = 0;
   const inner = derived(() => {
-    const value = mapped.value;
+    const value = unwrap(external.source);
     if (++reads === 2) throw new Error("upstream activation failed");
     return value;
   });
@@ -292,7 +291,7 @@ test("a failed upstream activation rolls back subscriptions already attached", (
   expect(subscriptions.size).toBe(0);
   const stop = outer.subscribe(notify);
   batch(() => source.set(2));
-  expect(values).toEqual([4]);
+  expect(values).toEqual([3]);
   stop();
   expect(subscriptions.size).toBe(0);
 });

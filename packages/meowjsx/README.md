@@ -10,7 +10,8 @@ not re-run after mount.
   any `{ value, subscribe }` Signal (`SignalLike`). Updates stay at the binding site.
 - **Pass Signals straight through first.** When transformation is needed, use `derived(() => ...)`
   with `.value` for built-in sources (including `keyed` row Signals) and `unwrap` for mixed or
-  external `SignalLike` inputs. Use `mapSignal` for explicit per-notification mapping.
+  external `SignalLike` inputs. `mapSignal(source, map)` is the single-source shorthand backed by
+  `derived`, with the same caching, versioning, and `Object.is` deduplication.
 - **Bridge external inputs into effects through a derived Signal.** Read the bridge's `.value` in
   `context.effect`. Renderer bindings unsubscribe on unmount. Register manual subscriptions
   with `context.onCleanup`.
@@ -460,8 +461,9 @@ interface SignalLike<T> {
 
 `value` returns the current value. `subscribe` reports changed values and returns an unsubscribe
 function. The renderer reads the initial value, subscribes for updates and unsubscribes on unmount.
-`mapSignal(source, map)` also subscribes explicitly without caching or `Object.is` deduplication,
-so it works with external implementations.
+`mapSignal(source, map)` is a single-source `derived` shorthand: it caches, deduplicates by
+`Object.is`, stays versioned when `source` is versioned, and also works with external
+`SignalLike` implementations.
 A third-party API with a different shape needs an adapter to this contract.
 
 Direct `.value` reads track built-in Signals. External `.value` reads are untracked. In
@@ -475,7 +477,7 @@ one reactive module and scheduler.
 `derived(read)` is a read-only signal. Changes to tracked dependencies trigger re-evaluation, and
 subscribers receive a value only when `Object.is` detects a change. Version-based caching applies
 when all dependencies are versioned throughout the chain. The first subscriber reuses a cached
-evaluation when those dependencies are unchanged. A tracked external Signal or `mapSignal` makes
+evaluation when those dependencies are unchanged. A tracked external Signal makes
 the derived Signal unversioned. It re-evaluates on reads, refreshes and first subscription. It reads
 dependencies before subscribing and keeps those subscriptions only while observed. Normal built-in signal
 updates schedule on microtasks, not per frame. Calling `batch(fn)` defers notifications and flushes

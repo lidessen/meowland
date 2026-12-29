@@ -1,4 +1,10 @@
-import { isSignal, unwrap, type RendererCleanup, type RenderStrategy } from "../src/index";
+import {
+  isSignal,
+  unwrap,
+  type PropertyBinding,
+  type RendererCleanup,
+  type RenderStrategy,
+} from "../src/index";
 import { ATTRIBUTE_NAMES, HTML_NAMESPACE, SVG_NAMESPACE, isRecord } from "./html-facts";
 import { classText } from "../src/style";
 import { bindElementPart } from "./parts";
@@ -19,32 +25,136 @@ function applyStyleEntry(element: HTMLElement, cssProperty: string, value: unkno
   else element.style.setProperty(cssProperty, String(resolved));
 }
 
-function setDOMStyle(element: Element, value: unknown): void {
-  if (
-    !(element instanceof HTMLElement) ||
-    value === null ||
-    value === undefined ||
-    value === false
-  ) {
-    if (value === null || value === undefined || value === false) element.removeAttribute("style");
-    else element.setAttribute("style", String(value));
-    return;
-  }
+function bindDOMStyle(element: Element, initialValue: unknown): PropertyBinding {
+  let mode: "none" | "string" | "object" = "none";
+  const innerCleanups = new Map<string, RendererCleanup>();
+  const appliedValues = new Map<string, unknown>();
 
-  if (typeof value === "string") {
-    element.style.cssText = value;
-    return;
-  }
+  const clearInner = (): void => {
+    for (const unsubscribe of innerCleanups.values()) unsubscribe();
+    innerCleanups.clear();
+    appliedValues.clear();
+  };
 
-  if (isRecord(value)) {
-    element.style.cssText = "";
-    for (const [property, propertyValue] of Object.entries(value)) {
-      applyStyleEntry(element, cssPropertyName(property), propertyValue);
+  const apply = (value: unknown): void => {
+    const resolved = unwrap(value);
+    if (resolved === null || resolved === undefined || resolved === false) {
+      clearInner();
+      if (mode !== "none") {
+        element.removeAttribute("style");
+        mode = "none";
+      }
+      return;
     }
-    return;
-  }
 
-  element.setAttribute("style", String(value));
+    if (!(element instanceof HTMLElement)) {
+      clearInner();
+      element.setAttribute("style", String(resolved));
+      mode = "string";
+      return;
+    }
+
+    if (typeof resolved === "string") {
+      clearInner();
+      element.style.cssText = resolved;
+      mode = "string";
+      return;
+    }
+
+    if (isRecord(resolved)) {
+      if (mode === "string") element.style.cssText = "";
+      mode = "object";
+      const nextKeys = new Set<string>();
+      for (const [property, propertyValue] of Object.entries(resolved)) {
+        const cssProperty = cssPropertyName(property);
+        nextKeys.add(cssProperty);
+        if (
+          appliedValues.has(cssProperty) &&
+          Object.is(appliedValues.get(cssProperty), propertyValue)
+        )
+          continue;
+        innerCleanups.get(cssProperty)?.();
+        innerCleanups.delete(cssProperty);
+        appliedValues.set(cssProperty, propertyValue);
+        applyStyleEntry(element, cssProperty, propertyValue);
+        if (isSignal(propertyValue)) {
+          innerCleanups.set(
+            cssProperty,
+            propertyValue.subscribe((next) => applyStyleEntry(element, cssProperty, next)),
+          );
+        }
+      }
+      for (const cssProperty of appliedValues.keys()) {
+        if (nextKeys.has(cssProperty)) continue;
+        innerCleanups.get(cssProperty)?.();
+        innerCleanups.delete(cssProperty);
+        appliedValues.delete(cssProperty);
+        element.style.removeProperty(cssProperty);
+      }
+      return;
+    }
+
+    clearInner();
+    element.setAttribute("style", String(resolved));
+    mode = "string";
+  };
+
+  apply(initialValue);
+  return {
+    update: apply,
+    cleanup: clearInner,
+  };
+}
+
+function bindDOMEvent(element: Element, name: string, initialValue: unknown): PropertyBinding {
+  const eventName = name.slice(2).replace(/^:/, "").toLowerCase();
+  const propertyName = `on${eventName}`;
+  const target = element as unknown as Record<string, unknown>;
+  const useListener = !(propertyName in element);
+  let current: ((event: Event) => void) | null = null;
+  let attached = false;
+  const dispatch: EventListener = (event) => {
+    current?.(event);
+  };
+
+  const update = (value: unknown): void => {
+    const resolved = unwrap(value);
+    const handler = typeof resolved === "function" ? (resolved as (event: Event) => void) : null;
+    current = handler;
+    if (useListener) {
+      if (handler && !attached) {
+        element.addEventListener(eventName, dispatch);
+        attached = true;
+      } else if (!handler && attached) {
+        element.removeEventListener(eventName, dispatch);
+        attached = false;
+      }
+      return;
+    }
+    target[propertyName] = handler;
+  };
+
+  update(initialValue);
+  return {
+    update,
+    cleanup() {
+      if (useListener) {
+        if (attached) {
+          element.removeEventListener(eventName, dispatch);
+          attached = false;
+        }
+      } else if (target[propertyName] === current) {
+        target[propertyName] = null;
+      }
+      current = null;
+    },
+  };
+}
+
+function bindDOMProperty(element: Element, name: string, value: unknown): PropertyBinding | void {
+  if (name === "style") return bindDOMStyle(element, value);
+  if (name.startsWith("on") && name.length > 2) return bindDOMEvent(element, name, value);
+  return;
 }
 
 /**
@@ -66,24 +176,15 @@ export function setDOMProperty(
   }
 
   if (name === "class" || name === "className") {
-    element.setAttribute("class", classText(resolved));
+    element.setAttribute(
+      "class",
+      typeof resolved === "string" ? (resolved.trim() ? resolved : "") : classText(resolved),
+    );
     return;
   }
 
   if (name === "style") {
-    setDOMStyle(element, resolved);
-    if (!isRecord(resolved) || !(element instanceof HTMLElement)) return;
-
-    const subscriptions: RendererCleanup[] = [];
-    for (const [property, propertyValue] of Object.entries(resolved)) {
-      if (!isSignal(propertyValue)) continue;
-      const cssProperty = cssPropertyName(property);
-      subscriptions.push(
-        propertyValue.subscribe((next) => applyStyleEntry(element, cssProperty, next)),
-      );
-    }
-    if (subscriptions.length) return () => subscriptions.forEach((unsubscribe) => unsubscribe());
-    return;
+    return bindDOMStyle(element, resolved).cleanup;
   }
 
   if (name === "dangerouslySetInnerHTML") {
@@ -93,19 +194,7 @@ export function setDOMProperty(
   }
 
   if (name.startsWith("on") && name.length > 2) {
-    const eventName = name.slice(2).replace(/^:/, "").toLowerCase();
-    const propertyName = `on${eventName}`;
-    const handler = typeof resolved === "function" ? resolved : null;
-    // Bubbling focus events and custom events do not all expose on* properties.
-    if (!(propertyName in element)) {
-      if (!handler) return;
-      element.addEventListener(eventName, handler as EventListener);
-      return () => element.removeEventListener(eventName, handler as EventListener);
-    }
-    target[propertyName] = handler;
-    return () => {
-      if (target[propertyName] === handler) target[propertyName] = null;
-    };
+    return bindDOMEvent(element, name, resolved).cleanup;
   }
 
   const attributeName = ATTRIBUTE_NAMES[name] ?? name;
@@ -174,6 +263,9 @@ export function createDomStrategy(): RenderStrategy<DomNode> {
     },
     setProperty(node, name, value) {
       return setDOMProperty(node as unknown as Element, name, value);
+    },
+    bindProperty(node, name, value) {
+      return bindDOMProperty(node as unknown as Element, name, value);
     },
     bindPart(node, part) {
       return bindElementPart(node as Element, part);

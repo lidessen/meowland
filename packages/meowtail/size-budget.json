@@ -46,11 +46,11 @@
       "initial": 62000
     },
     "consumer:form-groups": {
-      "initial": 60000,
+      "initial": 61000,
       "lazy": 0
     },
     "consumer:dashboard-groups": {
-      "initial": 50000,
+      "initial": 51000,
       "lazy": 0
     },
     "consumer:form": {
@@ -68,7 +68,7 @@
       "lazy": 183000
     },
     "consumer:json-controls": {
-      "initial": 77800,
+      "initial": 79200,
       "lazy": 0
     },
     "consumer:desktop": {

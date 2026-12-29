@@ -65,6 +65,12 @@ export interface RenderableVNode {
   readonly appearanceParts?: readonly RenderableComponentPart[];
 }
 
+/** An in-place reactive property binding owned by a target strategy. */
+export interface PropertyBinding {
+  update(value: unknown): void;
+  cleanup?: RendererCleanup;
+}
+
 /**
  * The platform boundary for MeowJSX rendering.
  *
@@ -81,6 +87,7 @@ export interface RenderStrategy<TNode> {
   insert(parent: TNode, node: TNode, before?: TNode | null): void;
   remove(node: TNode): void;
   setProperty(node: TNode, name: string, value: unknown): void | RendererCleanup;
+  bindProperty?(node: TNode, name: string, value: unknown): PropertyBinding | void;
   bindPart?(node: TNode, part: RenderableComponentPart): void | RendererCleanup;
   /**
    * Optional host-node rule: return true when the target node's content comes
@@ -228,7 +235,7 @@ export function createRenderer<TNode>(
   type Owner = ObservedComponent<TNode> | undefined;
   type Mounted = {
     nodes: TNode[];
-    dispose(): void;
+    dispose(detach?: boolean): void;
   };
   let nextInstanceId = 1;
   const observationRoots = options.observer?.roots ? new Set(options.observer.roots) : undefined;
@@ -308,10 +315,13 @@ export function createRenderer<TNode>(
       let disposed = false;
       return {
         nodes: [text],
-        dispose() {
+        dispose(detach = true) {
           if (disposed) return;
           disposed = true;
-          runCleanups([() => associateNode(owner, text, false), () => strategy.remove(text)]);
+          runCleanups([
+            () => associateNode(owner, text, false),
+            detach ? () => strategy.remove(text) : noop,
+          ]);
         },
       };
     }
@@ -402,10 +412,10 @@ export function createRenderer<TNode>(
     let disposed = false;
     return {
       nodes: mounts.flatMap((childMount) => childMount.nodes),
-      dispose() {
+      dispose(detach = true) {
         if (disposed) return;
         disposed = true;
-        runCleanups(mounts.map((childMount) => childMount.dispose));
+        runCleanups(mounts.map((childMount) => () => childMount.dispose(detach)));
       },
     };
   }
@@ -440,11 +450,11 @@ export function createRenderer<TNode>(
       }
       throw new Error("Keyed child range lost its boundary");
     };
-    const disposeRow = (row: Row) =>
+    const disposeRow = (row: Row, detach = true) =>
       runCleanups([
-        row.content.dispose,
-        () => strategy.remove(row.start),
-        () => strategy.remove(row.end),
+        () => row.content.dispose(detach),
+        detach ? () => strategy.remove(row.start) : noop,
+        detach ? () => strategy.remove(row.end) : noop,
       ]);
     const createRow = (key: Key, value: unknown, anchor: TNode): Row => {
       const rowStart = strategy.createMarker("keyed-item");
@@ -601,16 +611,16 @@ export function createRenderer<TNode>(
       get nodes() {
         return disposed ? [] : range(start, end);
       },
-      dispose() {
+      dispose(detach = true) {
         if (disposed) return;
         disposed = true;
         const previous = rows;
         rows = [];
         runCleanups([
           unsubscribe,
-          ...previous.reverse().map((row) => () => disposeRow(row)),
-          () => strategy.remove(start),
-          () => strategy.remove(end),
+          ...previous.reverse().map((row) => () => disposeRow(row, detach)),
+          detach ? () => strategy.remove(start) : noop,
+          detach ? () => strategy.remove(end) : noop,
         ]);
       },
     };
@@ -631,9 +641,11 @@ export function createRenderer<TNode>(
     const marker = strategy.createMarker("signal");
     strategy.insert(parent, marker, before);
     let current: Mounted;
+    let currentValue: unknown;
     let textNode: TNode | undefined;
     try {
       const initialValue = source.value;
+      currentValue = initialValue;
       current = mountChild(
         initialValue as RenderableChild,
         parent,
@@ -655,11 +667,13 @@ export function createRenderer<TNode>(
 
     const replace = (next: unknown): void => {
       if (disposed) return;
+      if (Object.is(currentValue, next)) return;
       if (
         strategy.setText &&
         textNode !== undefined &&
         (typeof next === "string" || typeof next === "number")
       ) {
+        currentValue = next;
         strategy.setText(textNode, String(next));
         invalidate(owner);
         return;
@@ -675,26 +689,31 @@ export function createRenderer<TNode>(
       );
       const previous = current;
       current = nextMount;
+      currentValue = next;
       textNode =
         (typeof next === "string" || typeof next === "number") && nextMount.nodes.length === 1
           ? nextMount.nodes[0]
           : undefined;
-      previous.dispose();
+      previous.dispose(true);
     };
     let unsubscribe: RendererCleanup;
     try {
       unsubscribe = source.subscribe(replace);
     } catch (error) {
-      tryCleanups([() => current.dispose(), () => strategy.remove(marker)]);
+      tryCleanups([() => current.dispose(true), () => strategy.remove(marker)]);
       throw error;
     }
 
     return {
       nodes: [marker, ...current.nodes],
-      dispose() {
+      dispose(detach = true) {
         if (disposed) return;
         disposed = true;
-        runCleanups([unsubscribe, () => current.dispose(), () => strategy.remove(marker)]);
+        runCleanups([
+          unsubscribe,
+          () => current.dispose(detach),
+          detach ? () => strategy.remove(marker) : noop,
+        ]);
       },
     };
   }
@@ -757,7 +776,7 @@ export function createRenderer<TNode>(
 
       return {
         nodes: [marker],
-        dispose() {
+        dispose(detach = true) {
           if (disposed) return;
           disposed = true;
           let returnResult: unknown;
@@ -770,8 +789,8 @@ export function createRenderer<TNode>(
             returnError = error;
           }
           const cleanupResult = tryCleanups([
-            () => current.dispose(),
-            () => strategy.remove(marker),
+            () => current.dispose(detach),
+            detach ? () => strategy.remove(marker) : noop,
           ]);
           if (returnFailed) throw returnError;
           if (isPromiseLike(returnResult)) {
@@ -786,10 +805,10 @@ export function createRenderer<TNode>(
 
     return {
       nodes: [marker],
-      dispose() {
+      dispose(detach = true) {
         if (disposed) return;
         disposed = true;
-        runCleanups([() => current.dispose(), () => strategy.remove(marker)]);
+        runCleanups([() => current.dispose(detach), detach ? () => strategy.remove(marker) : noop]);
       },
     };
   }
@@ -849,10 +868,10 @@ export function createRenderer<TNode>(
     let disposed = false;
     return {
       nodes: childMount.nodes,
-      dispose() {
+      dispose(detach = true) {
         if (disposed) return;
         disposed = true;
-        runCleanups([invocation.dispose, childMount.dispose, unobserve]);
+        runCleanups([invocation.dispose, () => childMount.dispose(detach), unobserve]);
       },
     };
   }
@@ -884,18 +903,37 @@ export function createRenderer<TNode>(
         }
 
         if (isSignal(value)) {
-          let propertyCleanup = cleanupResult(strategy.setProperty(element, name, value.value));
-          const unsubscribe = value.subscribe((next) => {
-            try {
-              propertyCleanup();
-              propertyCleanup = cleanupResult(strategy.setProperty(element, name, next));
-            } finally {
-              if (observed) invalidate(owner);
-            }
-          });
-          propertyCleanups.push(() => {
-            runCleanups([unsubscribe, propertyCleanup]);
-          });
+          let previous = value.value;
+          const binding = strategy.bindProperty?.(element, name, previous);
+          if (binding) {
+            const unsubscribe = value.subscribe((next) => {
+              if (Object.is(previous, next)) return;
+              previous = next;
+              try {
+                binding.update(next);
+              } finally {
+                if (observed) invalidate(owner);
+              }
+            });
+            propertyCleanups.push(() => {
+              runCleanups([unsubscribe, binding.cleanup ?? noop]);
+            });
+          } else {
+            let propertyCleanup = cleanupResult(strategy.setProperty(element, name, previous));
+            const unsubscribe = value.subscribe((next) => {
+              if (Object.is(previous, next)) return;
+              previous = next;
+              try {
+                propertyCleanup();
+                propertyCleanup = cleanupResult(strategy.setProperty(element, name, next));
+              } finally {
+                if (observed) invalidate(owner);
+              }
+            });
+            propertyCleanups.push(() => {
+              runCleanups([unsubscribe, propertyCleanup]);
+            });
+          }
         } else {
           const cleanup = strategy.setProperty(element, name, value);
           if (typeof cleanup === "function") propertyCleanups.push(cleanup);
@@ -918,23 +956,23 @@ export function createRenderer<TNode>(
 
       return {
         nodes: [element],
-        dispose() {
+        dispose(detach = true) {
           if (disposed) return;
           disposed = true;
           observed = false;
           runCleanups([
             mountCleanup,
-            childrenMount!.dispose,
+            () => childrenMount!.dispose(false),
             () => runCleanups(propertyCleanups.reverse()),
             () => associateNode(owner, element, false),
-            () => strategy.remove(element),
+            detach ? () => strategy.remove(element) : noop,
           ]);
         },
       };
     } catch (error) {
       observed = false;
       tryCleanups([
-        () => childrenMount?.dispose(),
+        () => childrenMount?.dispose(false),
         () => runCleanups(propertyCleanups.reverse()),
         () => associateNode(owner, element, false),
         () => strategy.remove(element),

@@ -7,11 +7,6 @@ type DependencyCollector = {
   trackUnwrap?: true;
   readValues?: Map<ReadableSignal<unknown>, unknown>;
 };
-type ReactiveEffectState = DependencyCollector & {
-  subscriptions: Cleanup[];
-  stopped: boolean;
-  scheduled: boolean;
-};
 
 /**
  * The host microtask queue is the one host capability core scheduling needs.
@@ -22,31 +17,48 @@ declare const queueMicrotask: (callback: () => void) => void;
 
 const versions = new WeakMap<ReadableSignal<unknown>, () => number | undefined>();
 const pendingJobs = new Set<Job>();
+const pendingEffects = new Set<Job>();
 let flushScheduled = false;
+let flushDepth = 0;
 let batchDepth = 0;
 let activeCollector: DependencyCollector | undefined;
 
 function flushJobs(): void {
   flushScheduled = false;
+  flushDepth += 1;
   let errors: unknown[] | undefined;
-  while (pendingJobs.size > 0) {
-    const jobs = [...pendingJobs];
-    pendingJobs.clear();
-    for (const job of jobs) {
-      try {
-        outsideComponentBody(job);
-      } catch (error) {
-        (errors ??= []).push(error);
+  try {
+    while (pendingJobs.size > 0 || pendingEffects.size > 0) {
+      const queue = pendingJobs.size > 0 ? pendingJobs : pendingEffects;
+      const jobs = [...queue];
+      queue.clear();
+      for (const job of jobs) {
+        try {
+          outsideComponentBody(job);
+        } catch (error) {
+          (errors ??= []).push(error);
+        }
       }
+    }
+  } finally {
+    flushDepth -= 1;
+    if (
+      flushDepth === 0 &&
+      batchDepth === 0 &&
+      !flushScheduled &&
+      (pendingJobs.size > 0 || pendingEffects.size > 0)
+    ) {
+      flushScheduled = true;
+      queueMicrotask(flushJobs);
     }
   }
   if (errors?.length === 1) throw errors[0];
   if (errors) throw new AggregateError(errors, "Reactive jobs failed");
 }
 
-function schedule(job: Job): void {
-  pendingJobs.add(job);
-  if (batchDepth > 0 || flushScheduled) return;
+function schedule(job: Job, effect = false): void {
+  (effect ? pendingEffects : pendingJobs).add(job);
+  if (batchDepth > 0 || flushScheduled || flushDepth > 0) return;
   flushScheduled = true;
   queueMicrotask(flushJobs);
 }
@@ -55,13 +67,25 @@ function trackSignal(source: ReadableSignal<unknown>): void {
   activeCollector?.dependencies.add(source);
 }
 
+export function isVersionedSignal(source: ReadableSignal<unknown>): boolean {
+  return versions.has(source);
+}
+
+export function readTracked<T>(source: ReadableSignal<T>): T {
+  const collector = activeCollector?.trackUnwrap ? activeCollector : undefined;
+  collector?.dependencies.add(source);
+  const next = source.value;
+  if (collector && !versions.has(source)) (collector.readValues ??= new Map()).set(source, next);
+  return next;
+}
+
 export function batch<T>(run: () => T): T {
   batchDepth += 1;
   try {
     return run();
   } finally {
     batchDepth -= 1;
-    if (batchDepth === 0 && pendingJobs.size > 0) flushJobs();
+    if (batchDepth === 0 && (pendingJobs.size > 0 || pendingEffects.size > 0)) flushJobs();
   }
 }
 
@@ -103,50 +127,92 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
 }
 
 export function createReactiveEffect(run: Effect): Cleanup {
-  const state: ReactiveEffectState = {
-    dependencies: new Set(),
-    subscriptions: [],
-    stopped: false,
-    scheduled: false,
-  };
+  const subscriptions = new Map<ReadableSignal<unknown>, Cleanup>();
+  let stopped = false;
+  let scheduled = false;
+  let initialized = false;
   let currentCleanup: Cleanup | undefined;
 
   const clearSubscriptions = (): void => {
-    for (const unsubscribe of state.subscriptions) unsubscribe();
-    state.subscriptions = [];
+    for (const unsubscribe of subscriptions.values()) unsubscribe();
+    subscriptions.clear();
   };
 
   function scheduleRun(): void {
-    if (state.stopped || state.scheduled) return;
-    state.scheduled = true;
-    schedule(runEffect);
+    if (stopped || scheduled) return;
+    scheduled = true;
+    schedule(runEffect, true);
+  }
+
+  function syncEffectSubscriptions(dependencies: ReadonlySet<ReadableSignal<unknown>>): void {
+    let same = subscriptions.size === dependencies.size;
+    if (same) {
+      for (const dep of dependencies) {
+        if (!subscriptions.has(dep)) {
+          same = false;
+          break;
+        }
+      }
+    }
+    if (same) return;
+
+    const added: ReadableSignal<unknown>[] = [];
+    try {
+      for (const dep of dependencies) {
+        if (subscriptions.has(dep)) continue;
+        subscriptions.set(dep, dep.subscribe(scheduleRun));
+        added.push(dep);
+      }
+    } catch (error) {
+      for (const dep of added) {
+        subscriptions.get(dep)?.();
+        subscriptions.delete(dep);
+      }
+      throw error;
+    }
+    for (const [dep, unsubscribe] of subscriptions) {
+      if (dependencies.has(dep)) continue;
+      unsubscribe();
+      subscriptions.delete(dep);
+    }
   }
 
   function runEffect(): void {
-    if (state.stopped) return;
-    state.scheduled = false;
-    clearSubscriptions();
-    state.dependencies.clear();
+    if (stopped) return;
+    scheduled = false;
     currentCleanup?.();
     currentCleanup = undefined;
 
+    const dependencies = new Set<ReadableSignal<unknown>>();
     const previousCollector = activeCollector;
-    activeCollector = state;
+    activeCollector = { dependencies };
+    let failed = false;
     try {
       currentCleanup = outsideComponentBody(run) ?? undefined;
+    } catch (error) {
+      failed = true;
+      throw error;
     } finally {
       activeCollector = previousCollector;
+      if (!stopped && (!failed || (initialized && dependencies.size > 0))) {
+        syncEffectSubscriptions(dependencies);
+      }
     }
-
-    state.subscriptions = [...state.dependencies].map((source) => source.subscribe(scheduleRun));
   }
 
-  runEffect();
+  try {
+    runEffect();
+    initialized = true;
+  } catch (error) {
+    stopped = true;
+    clearSubscriptions();
+    throw error;
+  }
 
   return () => {
-    if (state.stopped) return;
-    state.stopped = true;
-    state.scheduled = false;
+    if (stopped) return;
+    stopped = true;
+    scheduled = false;
     clearSubscriptions();
     currentCleanup?.();
     currentCleanup = undefined;
@@ -201,16 +267,7 @@ export function mapSignal<T, M>(
   source: ReadableSignal<T>,
   map: (value: T) => M,
 ): ReadableSignal<M> {
-  const mapped: ReadableSignal<M> = {
-    get value(): M {
-      trackSignal(mapped);
-      return outsideComponentBody(() => map(source.value));
-    },
-    subscribe(listener: (value: M) => void): () => void {
-      return source.subscribe((value) => listener(outsideComponentBody(() => map(value))));
-    },
-  };
-  return mapped;
+  return derived(() => map(readTracked(source)));
 }
 
 /**

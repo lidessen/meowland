@@ -23,6 +23,12 @@ export function registerShortcut(
     const shortcuts = new Set<Shortcut>();
     const dispatch = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
+      if (shortcuts.size === 1) {
+        for (const shortcut of shortcuts) {
+          if ((shortcut.priority?.() ?? 0) >= 0) shortcut.handle(event);
+        }
+        return;
+      }
       const order = [...shortcuts].reverse().map((shortcut) => ({
         shortcut,
         priority: shortcut.priority?.() ?? 0,
@@ -87,31 +93,58 @@ export function registerElementShortcut(
 ): () => void {
   if (!chord) return () => {};
   const document = element.ownerDocument;
+  type ParsedChord = {
+    raw: string;
+    key: string;
+    ctrl: boolean;
+    meta: boolean;
+    alt: boolean;
+    shift: boolean;
+  };
+  let cached: ParsedChord | null | undefined;
+  const parse = (raw: string): ParsedChord | null => {
+    if (cached && cached.raw === raw) return cached;
+    const parts = shortcutKeys(raw, document).map((part) => part.toLowerCase());
+    const key = parts.pop();
+    if (!key || parts.some((part) => !["control", "meta", "alt", "shift"].includes(part))) {
+      cached = null;
+      return null;
+    }
+    cached = {
+      raw,
+      key,
+      ctrl: parts.includes("control"),
+      meta: parts.includes("meta"),
+      alt: parts.includes("alt"),
+      shift: parts.includes("shift"),
+    };
+    return cached;
+  };
+  if (typeof chord === "string") parse(chord);
+
   return registerShortcut(
     document,
     (event) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229)
+        return;
       const value = typeof chord === "function" ? chord() : chord;
       if (!value) return;
-      const parts = shortcutKeys(value, document).map((part) => part.toLowerCase());
-      const key = parts.pop();
-      if (!key || parts.some((part) => !["control", "meta", "alt", "shift"].includes(part))) return;
+      const parsed = parse(value);
+      if (!parsed) return;
+      // Match key and modifiers purely in memory before querying DOM state or layout.
       if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.keyCode === 229 ||
+        event.key.toLowerCase() !== parsed.key ||
+        event.ctrlKey !== parsed.ctrl ||
+        event.metaKey !== parsed.meta ||
+        event.altKey !== parsed.alt ||
+        event.shiftKey !== parsed.shift
+      )
+        return;
+      if (
         !element.isConnected ||
         element.matches(':disabled, [aria-disabled="true"]') ||
         element.closest("[inert], [hidden]") ||
         !element.getClientRects().length
-      )
-        return;
-      if (
-        event.key.toLowerCase() !== key ||
-        event.ctrlKey !== parts.includes("control") ||
-        event.metaKey !== parts.includes("meta") ||
-        event.altKey !== parts.includes("alt") ||
-        event.shiftKey !== parts.includes("shift")
       )
         return;
       const editable = event.composedPath().some((node) => {

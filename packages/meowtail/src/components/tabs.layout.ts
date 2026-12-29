@@ -52,9 +52,13 @@ function revealOffset(start: number, end: number, portStart: number, portEnd: nu
   return 0;
 }
 
-function revealDelta(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclaration) {
-  const tabRect = tab.getBoundingClientRect();
-  const listRect = list.getBoundingClientRect();
+function revealDelta(
+  tab: HTMLElement,
+  list: HTMLElement,
+  style: CSSStyleDeclaration,
+  tabRect: DOMRect = tab.getBoundingClientRect(),
+  listRect: DOMRect = list.getBoundingClientRect(),
+) {
   const left = listRect.left + list.clientLeft;
   const top = listRect.top + list.clientTop;
   const width = list.clientWidth;
@@ -75,10 +79,15 @@ function revealDelta(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclara
   };
 }
 
-function isTabVisible(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclaration) {
-  const rect = tab.getBoundingClientRect();
-  if (!rect.width || !rect.height || !list.clientWidth || !list.clientHeight) return false;
-  const { x, y } = revealDelta(tab, list, style);
+function isTabVisible(
+  tab: HTMLElement,
+  list: HTMLElement,
+  style: CSSStyleDeclaration,
+  tabRect: DOMRect = tab.getBoundingClientRect(),
+  listRect?: DOMRect,
+) {
+  if (!tabRect.width || !tabRect.height || !list.clientWidth || !list.clientHeight) return false;
+  const { x, y } = revealDelta(tab, list, style, tabRect, listRect);
   return Math.abs(x) <= 1 && Math.abs(y) <= 1;
 }
 
@@ -242,7 +251,7 @@ export function observeTabsList(
     // has not run yet (for example, Enter followed immediately by scrolling away).
     if (active && !manualOverride) lastActive = active;
     lastTarget = target;
-    targetWasVisible = isTabVisible(target, list, view.getComputedStyle(list));
+    targetWasVisible = isTabVisible(target, list, view.getComputedStyle(list), rect);
   };
 
   const onFocusIn = (event: FocusEvent) => {
@@ -296,12 +305,24 @@ export function observeTabsList(
     }
   }
 
+  const ancestorAttributes = [
+    "hidden",
+    "open",
+    "class",
+    "style",
+    "dir",
+    "aria-hidden",
+    "data-state",
+    "data-open",
+    "data-closed",
+  ];
+
   function measure() {
     frame = undefined;
     if (!ancestorsObserved && list.isConnected) {
       ancestorsObserved = true;
       for (let ancestor = list.parentElement; ancestor; ancestor = ancestor.parentElement)
-        mutations?.observe(ancestor, { attributes: true });
+        mutations?.observe(ancestor, { attributes: true, attributeFilter: ancestorAttributes });
     }
 
     const tabs = getListTabs();

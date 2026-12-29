@@ -110,6 +110,8 @@ export function createPopupEngine(
   let suppressedNativeClose = 0;
   let nativeModal = false;
   let releaseNativeScroll: (() => void) | undefined;
+  let activateGlobal: (() => void) | undefined;
+  let deactivateGlobal: (() => void) | undefined;
   const isDialog = options.target === "dialog";
   const isShown = (surface: HTMLElement) =>
     isDialog ? (surface as HTMLDialogElement).open : surface.matches(":popover-open");
@@ -218,6 +220,7 @@ export function createPopupEngine(
           } else surface.showPopover();
         }
         if (index < 0) stack.push(surface);
+        activateGlobal?.();
         placement?.reanchor();
       } else {
         if (isDialog && nativeModal !== (options.modal?.() === true)) {
@@ -245,6 +248,7 @@ export function createPopupEngine(
     } else if (!next && index >= 0) {
       const hadFocus = surface.contains(activeElementInRoot(surface));
       placement?.stop();
+      deactivateGlobal?.();
       stack.splice(index, 1);
       if (!isDialog) updateModal(surface, false);
       const returnFocus = restore;
@@ -292,32 +296,29 @@ export function createPopupEngine(
       return false;
     };
     const outside = (event: PointerEvent) => {
-      const anchor = options.anchor();
-      const path = event.composedPath();
-      const bounds = element.getBoundingClientRect();
-      const backdrop =
-        isDialog &&
-        event.target === element &&
-        options.modal?.() === true &&
-        (event.clientX < bounds.left ||
-          event.clientX > bounds.right ||
-          event.clientY < bounds.top ||
-          event.clientY > bounds.bottom);
-      if (
-        !dismissedEvents.has(event) &&
-        topmost() &&
-        (backdrop ||
-          (!isDialog &&
-            !path.includes(element) &&
-            (!anchor || !path.includes(anchor)) &&
-            !options.isInside?.(path)))
-      ) {
-        dismissedEvents.add(event);
-        // A native modal backdrop cannot transfer focus to the inert page beneath it.
-        restore = backdrop;
-        if (backdrop) event.preventDefault();
-        if (options.requestClose("outside-press", event) === false) restore = true;
+      if (dismissedEvents.has(event) || !topmost()) return;
+      let backdrop = false;
+      if (isDialog) {
+        if (event.target === element && options.modal?.() === true) {
+          const bounds = element.getBoundingClientRect();
+          backdrop =
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom;
+        }
+        if (!backdrop) return;
+      } else {
+        const anchor = options.anchor();
+        const path = event.composedPath();
+        if (path.includes(element) || (anchor && path.includes(anchor)) || options.isInside?.(path))
+          return;
       }
+      dismissedEvents.add(event);
+      // A native modal backdrop cannot transfer focus to the inert page beneath it.
+      restore = backdrop;
+      if (backdrop) event.preventDefault();
+      if (options.requestClose("outside-press", event) === false) restore = true;
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || !topmost() || dismissedEvents.has(event)) return;
@@ -352,13 +353,13 @@ export function createPopupEngine(
       const cleanup = win.setTimeout(releaseComplete, 0);
     };
     const focus = (event: FocusEvent) => {
+      if (!topmost()) return;
       const anchor = options.anchor();
       const path = event.composedPath();
-      if (topmost() && !path.includes(element) && options.modal?.()) {
+      if (!path.includes(element) && options.modal?.()) {
         focusInside(element);
       } else if (
         !isDialog &&
-        topmost() &&
         !path.includes(element) &&
         (!anchor || !path.includes(anchor)) &&
         !options.isInside?.(path)
@@ -367,12 +368,6 @@ export function createPopupEngine(
         if (options.requestClose("focus-out", event) === false) restore = true;
       }
     };
-    doc.addEventListener("pointerdown", outside, true);
-    const releaseEscape = registerShortcut(doc, escape, {
-      capture: true,
-      priority: () => (topmost() ? 1 : -1),
-    });
-    doc.addEventListener("focusin", focus);
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !topmost() || !options.modal?.()) return;
       const items = [...element.querySelectorAll<HTMLElement>(focusableSelector)].filter(
@@ -392,10 +387,30 @@ export function createPopupEngine(
         items[0]!.focus();
       }
     };
-    const releaseTrap = registerShortcut(doc, trap, {
-      capture: true,
-      priority: () => (topmost() ? 1 : -1),
-    });
+    let releaseGlobalListeners: (() => void) | undefined;
+    activateGlobal = () => {
+      if (releaseGlobalListeners) return;
+      doc.addEventListener("pointerdown", outside, true);
+      const releaseEscape = registerShortcut(doc, escape, {
+        capture: true,
+        priority: () => (topmost() ? 1 : -1),
+      });
+      doc.addEventListener("focusin", focus);
+      const releaseTrap = registerShortcut(doc, trap, {
+        capture: true,
+        priority: () => (topmost() ? 1 : -1),
+      });
+      releaseGlobalListeners = () => {
+        doc.removeEventListener("pointerdown", outside, true);
+        releaseEscape();
+        doc.removeEventListener("focusin", focus);
+        releaseTrap();
+      };
+    };
+    deactivateGlobal = () => {
+      releaseGlobalListeners?.();
+      releaseGlobalListeners = undefined;
+    };
     const cancel = (event: Event) => {
       if (!isDialog || !topmost()) return;
       event.preventDefault();
@@ -436,10 +451,9 @@ export function createPopupEngine(
       placement = undefined;
       cancelExit?.();
       updateModal(element, false);
-      doc.removeEventListener("pointerdown", outside, true);
-      releaseEscape();
-      doc.removeEventListener("focusin", focus);
-      releaseTrap();
+      deactivateGlobal?.();
+      activateGlobal = undefined;
+      deactivateGlobal = undefined;
       element.removeEventListener("cancel", cancel);
       element.removeEventListener("close", close);
       element.removeEventListener("submit", submit);

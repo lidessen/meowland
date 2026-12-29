@@ -35,18 +35,26 @@ const sheets = new WeakMap<Document, Map<string, Sheet>>();
  * Reads class names the way MeowJSX renders className: strings, arrays, Signals, and anything
  * else by its string form (theme class values stringify to their class name).
  */
-function collect(value: unknown, names: Set<string>, signals: ReadableSignal<unknown>[]): void {
+function collect(
+  value: unknown,
+  onName: (name: string) => void,
+  signals?: ReadableSignal<unknown>[],
+): void {
   if (value === false || value === null || value === undefined) return;
+  if (typeof value === "string") {
+    for (const name of value.split(/\s+/)) if (name) onName(name);
+    return;
+  }
   if (isSignal(value)) {
-    if (!signals.includes(value)) signals.push(value);
-    collect(value.value, names, signals);
+    if (signals && !signals.includes(value)) signals.push(value);
+    collect(value.value, onName, signals);
     return;
   }
   if (Array.isArray(value)) {
-    for (const entry of value) collect(entry, names, signals);
+    for (const entry of value) collect(entry, onName, signals);
     return;
   }
-  for (const name of String(value).split(/\s+/)) if (name) names.add(name);
+  for (const name of String(value).split(/\s+/)) if (name) onName(name);
 }
 
 /**
@@ -61,47 +69,77 @@ export function createClassScanner(options: ClassScannerOptions): ClassScanner {
   const active = new Set<{ sheet: Sheet; owner: { count: number; text: string } }>();
   const key = {};
   let text = "";
+  let pending: string[] = [];
+  let flushScheduled = false;
   const write = () => {
     for (const { sheet, owner } of active) {
       owner.text = text;
       // Owners that share one engine hold the same text; write it once.
-      sheet.element.textContent = [...new Set([...sheet.owners.values()].map((item) => item.text))]
+      const next = [...new Set([...sheet.owners.values()].map((item) => item.text))]
         .filter(Boolean)
         .join("\n");
+      if (sheet.element.textContent !== next) sheet.element.textContent = next;
     }
   };
-  const add = (names: Iterable<string>) => {
-    const fresh = [...names].filter((name) => !candidates.has(name));
-    if (!fresh.length) return;
-    for (const name of fresh) candidates.add(name);
-    const next = engine.build(fresh);
+  const flush = () => {
+    flushScheduled = false;
+    if (!pending.length) return;
+    const batch = pending;
+    pending = [];
+    const next = engine.build(batch);
     if (next !== text) {
       text = next;
       write();
     }
   };
+  const enqueue = (name: string) => {
+    if (candidates.has(name)) return;
+    candidates.add(name);
+    pending.push(name);
+    if (!flushScheduled) {
+      flushScheduled = true;
+      queueMicrotask(flush);
+    }
+  };
   const ready = engine.ready.then(() => {
-    // Names seen before the engine loaded are built now.
+    // Names seen before the engine loaded are built now in one batch.
+    pending = [];
+    flushScheduled = false;
     text = engine.build([...candidates]);
     write();
   });
   const scan = (value: unknown) => {
-    const names = new Set<string>();
-    collect(value, names, []);
-    add(names);
+    collect(value, enqueue);
   };
   return {
     name: "meowcss-class-scanner",
     ready,
-    cssText: () => engine.build([...candidates]),
+    cssText: () => {
+      flush();
+      return engine.build([...candidates]);
+    },
     render({ vnode }, next) {
       const result = next(vnode);
       if (typeof result.type !== "string") return result;
-      const names = new Set<string>();
+      const className = result.props.className;
+      const classAttr = result.props.class;
+      if (
+        (className === undefined || className === null || className === false) &&
+        (classAttr === undefined || classAttr === null || classAttr === false)
+      ) {
+        return result;
+      }
+      if (
+        typeof className === "string" &&
+        (classAttr === undefined || typeof classAttr === "string")
+      ) {
+        collect(className, enqueue);
+        if (classAttr) collect(classAttr, enqueue);
+        return result;
+      }
       const signals: ReadableSignal<unknown>[] = [];
-      collect(result.props.className, names, signals);
-      collect(result.props.class, names, signals);
-      add(names);
+      collect(className, enqueue, signals);
+      collect(classAttr, enqueue, signals);
       if (!signals.length) return result;
       const subscribe = () => {
         const cleanups = signals.map((signal) => signal.subscribe(scan));

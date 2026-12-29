@@ -106,14 +106,26 @@ function blockingModal(root: HTMLElement): boolean {
     const tree = current.getRootNode();
     current = current.parentElement ?? ("host" in tree ? (tree as ShadowRoot).host : null);
   }
-  const find = (container: Document | ShadowRoot): boolean => {
-    for (const element of container.querySelectorAll("*")) {
-      if (element.matches("dialog:modal") && !inside(root, element)) return true;
-      if (element.shadowRoot && find(element.shadowRoot)) return true;
+  const hasModal = (container: Document | ShadowRoot): boolean => {
+    for (const dialog of container.querySelectorAll("dialog[open]")) {
+      if (dialog.matches(":modal") && !inside(root, dialog)) return true;
     }
     return false;
   };
-  return find(doc);
+  if (hasModal(doc)) return true;
+  const rootNode = root.getRootNode();
+  if (rootNode !== doc && "querySelectorAll" in rootNode && hasModal(rootNode as ShadowRoot))
+    return true;
+  // Detect native modal dialogs hosted inside open shadow roots via active focus ancestry.
+  let active: Element | null = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  while (active) {
+    if (active.localName === "dialog" && active.matches(":modal") && !inside(root, active))
+      return true;
+    const tree = active.getRootNode();
+    active = active.parentElement ?? ("host" in tree ? (tree as ShadowRoot).host : null);
+  }
+  return false;
 }
 
 /** Create one independently owned queue per application runtime. */

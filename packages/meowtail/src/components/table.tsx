@@ -1,5 +1,5 @@
 import { h, keyed, useContext, type Child, type Props, type Context } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { batch, derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import type { JsonValue } from "meowjsx/json";
 import { Checkbox, CheckboxInput } from "./checkbox";
 import { defineController } from "../internal/controller";
@@ -224,6 +224,8 @@ export function Table(
     else next.delete(id);
     return requestSelected([...next], "row-press", event);
   };
+  const selectedSet = derived(() => new Set(selectedState.value));
+  const rowIndexById = derived(() => new Map(rowsView.value.map((row, index) => [row.id, index])));
   const enabledIds = () => rowsView.value.filter((row) => !row.disabled).map((row) => row.id);
   const setSortValue = (
     next: TableSort,
@@ -247,12 +249,12 @@ export function Table(
     source?: "agent",
   ) => {
     if (!selectable) return false;
-    const current = selectedState.value;
+    const current = selectedSet.value;
     const known = new Map(rowsView.value.map((row) => [row.id, row]));
     const next = [...new Set(ids)];
-    if (next.some((id) => !known.has(id) || (known.get(id)!.disabled && !current.includes(id))))
+    if (next.some((id) => !known.has(id) || (known.get(id)!.disabled && !current.has(id))))
       return false;
-    if (next.length === current.length && next.every((id) => current.includes(id))) return false;
+    if (next.length === current.size && next.every((id) => current.has(id))) return false;
     return requestSelected(next, reason, event, source);
   };
   context.onCleanup(
@@ -285,8 +287,10 @@ export function Table(
     if (!resize) return;
     const delta = (event.clientX - resize.startX) * (resize.rtl ? -1 : 1);
     const next = Math.max(resize.minWidth, resize.startWidth + delta);
-    widths.value = { ...widths.value, [resize.id]: next };
-    measuredWidths.value = { ...measuredWidths.value, [resize.id]: next };
+    batch(() => {
+      widths.value = { ...widths.value, [resize!.id]: next };
+      measuredWidths.value = { ...measuredWidths.value, [resize!.id]: next };
+    });
   };
   const onResizeUp = (event: PointerEvent) => {
     if (!resize) return;
@@ -524,9 +528,9 @@ export function Table(
                                     )}
                                     checked={derived(() => {
                                       const enabled = enabledIds();
-                                      const count = enabled.filter((id) =>
-                                        selectedState.value.includes(id),
-                                      ).length;
+                                      const chosen = selectedSet.value;
+                                      let count = 0;
+                                      for (const id of enabled) if (chosen.has(id)) count++;
                                       return count === 0
                                         ? false
                                         : count === enabled.length
@@ -566,7 +570,7 @@ export function Table(
                       <tr
                         data-row-id={derived(() => row.value.id)}
                         data-selected={derived(() =>
-                          selectedState.value.includes(row.value.id) ? "true" : undefined,
+                          selectedSet.value.has(row.value.id) ? "true" : undefined,
                         )}
                         ref={[context.parts.row]}
                       >
@@ -580,18 +584,14 @@ export function Table(
                                       aria-label={derived(() => {
                                         const current = row.value;
                                         if (current.label) return current.label;
-                                        const index = rowsView.value.findIndex(
-                                          (item) => item.id === current.id,
-                                        );
+                                        const index = rowIndexById.value.get(current.id) ?? -1;
                                         return (
                                           unwrap(labels)?.selectRow?.(index + 1) ??
                                           `Select row ${index + 1}`
                                         );
                                       })}
                                       disabled={derived(() => Boolean(row.value.disabled))}
-                                      checked={derived(() =>
-                                        selectedState.value.includes(row.value.id),
-                                      )}
+                                      checked={derived(() => selectedSet.value.has(row.value.id))}
                                       onCheckedChange={(checked, details) => {
                                         if (
                                           !toggleRow(row.value.id, checked === true, details.event)

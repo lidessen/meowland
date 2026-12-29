@@ -85,8 +85,10 @@ test("signals update one shared sheet and unsubscribe alongside an existing ref"
     const second = web.render(h("div", { class: "a" }), document.createElement("main"));
     const style = document.querySelector("style[data-meowcss-runtime]")!;
     expect(document.querySelectorAll("style[data-meowcss-runtime]")).toHaveLength(1);
+    await Promise.resolve();
     expect(style.textContent).toBe(".a { color: red; }");
     value.value = "b";
+    await Promise.resolve();
     await Promise.resolve();
     expect(style.textContent).toBe(".a { color: red; }\n.b { display: grid; }");
     first.unmount();
@@ -94,10 +96,52 @@ test("signals update one shared sheet and unsubscribe alongside an existing ref"
     const sent = fake.calls.length;
     value.value = "gone";
     await Promise.resolve();
+    await Promise.resolve();
     expect(fake.calls).toHaveLength(sent);
     expect(style.isConnected).toBe(true);
     second.unmount();
     expect(style.isConnected).toBe(false);
+  } finally {
+    Object.defineProperty(globalThis, "document", { value: previous, configurable: true });
+  }
+});
+
+test("mounting many elements with fresh classes batches engine.build and style writes per microtask", async () => {
+  const fake = fakeEngine();
+  fake.open();
+  const scanner = createClassScanner({ engine: fake.engine });
+  await scanner.ready;
+  fake.calls.length = 0;
+
+  const { web, document, container } = setup(scanner);
+  const previous = globalThis.document;
+  Object.defineProperty(globalThis, "document", { value: document, configurable: true });
+  try {
+    const items = Array.from({ length: 50 }, (_, index) =>
+      h("div", { className: `cls-${index} a b` }),
+    );
+    const mounted = web.render(h("section", {}, items), container);
+    const style = document.querySelector("style[data-meowcss-runtime]")!;
+    let styleWrites = 0;
+    const descriptor = Object.getOwnPropertyDescriptor(
+      document.defaultView!.Element.prototype,
+      "textContent",
+    )!;
+    Object.defineProperty(style, "textContent", {
+      configurable: true,
+      get: () => descriptor.get!.call(style),
+      set: (next: string) => {
+        styleWrites++;
+        descriptor.set!.call(style, next);
+      },
+    });
+
+    await Promise.resolve();
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0]).toHaveLength(52);
+    expect(styleWrites).toBe(1);
+    expect(style.textContent).toBe(".a { color: red; }\n.b { display: grid; }");
+    mounted.unmount();
   } finally {
     Object.defineProperty(globalThis, "document", { value: previous, configurable: true });
   }

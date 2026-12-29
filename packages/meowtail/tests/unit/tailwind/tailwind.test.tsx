@@ -80,6 +80,7 @@ test("createTailwind fills one sheet after ready, follows signals and leaves wit
   expect(style.textContent).toContain(".p-4");
   value.value = "gap-7";
   await Promise.resolve();
+  await Promise.resolve();
   expect(style.textContent).toContain(".gap-7");
   first.unmount();
   expect(style.isConnected).toBe(true);

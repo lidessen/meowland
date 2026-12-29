@@ -107,16 +107,29 @@ export function createScrollAreaEngine(options: {
     viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <=
       (configuration?.endThreshold ?? 1);
   const atStart = () => !viewport || viewport.scrollTop <= 1;
-  const mark = (element: HTMLElement, attribute: string, value: boolean) =>
-    element.toggleAttribute(attribute, value);
+  const mark = (element: HTMLElement, attribute: string, value: boolean) => {
+    if (typeof element.hasAttribute !== "function" || element.hasAttribute(attribute) !== value)
+      element.toggleAttribute(attribute, value);
+  };
   const update = () => {
     if (!viewport || !root) return;
+    // Phase 1: read all layout geometry and direction before any DOM mutation.
     const { scrollTop, scrollLeft, scrollHeight, scrollWidth, clientHeight, clientWidth } =
       viewport;
     const xMax = Math.max(0, scrollWidth - clientWidth);
     const yMax = Math.max(0, scrollHeight - clientHeight);
     const x = Math.max(0, Math.min(xMax, Math.abs(scrollLeft)));
     const y = Math.max(0, Math.min(yMax, scrollTop));
+    const barX = bars.get("x");
+    const thumbX = thumbs.get("x");
+    const barY = bars.get("y");
+    const thumbY = thumbs.get("y");
+    const trackX = barX && thumbX ? barX.clientWidth : 0;
+    const trackY = barY && thumbY ? barY.clientHeight : 0;
+    const isRtl =
+      barX && thumbX && xMax > 0 ? getComputedStyle(viewport).direction === "rtl" : false;
+
+    // Phase 2: write attributes, custom properties, and thumb transforms without further reads.
     mark(root, "data-scrollable-y", yMax > 0);
     mark(root, "data-scrollable-x", xMax > 0);
     mark(root, "data-at-x-start", x <= 1);
@@ -125,14 +138,13 @@ export function createScrollAreaEngine(options: {
     mark(root, "data-at-y-end", yMax - y <= 1);
     mark(root, "data-scrolling", scrolling);
     mark(root, "data-sticking", sticking);
-    for (const [axis, start, end, max] of [
-      ["x", x, xMax - x, xMax],
-      ["y", y, yMax - y, yMax],
+    for (const [axis, start, end, max, bar, thumb, trackSize] of [
+      ["x", x, xMax - x, xMax, barX, thumbX, trackX],
+      ["y", y, yMax - y, yMax, barY, thumbY, trackY],
     ] as const) {
       root.style.setProperty(`--scroll-area-overflow-${axis}-start`, `${start}px`);
       root.style.setProperty(`--scroll-area-overflow-${axis}-end`, `${end}px`);
       root.style.setProperty(`--scroll-area-progress-${axis}`, String(max ? start / max : 0));
-      const bar = bars.get(axis);
       if (bar) {
         const visible =
           max > 0 &&
@@ -141,10 +153,13 @@ export function createScrollAreaEngine(options: {
             (options.type === "scroll" && scrolling) ||
             (options.type === "hover" && (hovered || scrolling)));
         mark(bar, "data-visible", visible);
-        bar.setAttribute("aria-hidden", String(!visible));
-        const thumb = thumbs.get(axis);
+        const hiddenText = String(!visible);
+        if (
+          typeof bar.getAttribute !== "function" ||
+          bar.getAttribute("aria-hidden") !== hiddenText
+        )
+          bar.setAttribute("aria-hidden", hiddenText);
         if (thumb) {
-          const trackSize = axis === "y" ? bar.clientHeight : bar.clientWidth;
           const clientSize = axis === "y" ? clientHeight : clientWidth;
           const totalSize = axis === "y" ? scrollHeight : scrollWidth;
           const thumbSize = Math.min(
@@ -152,10 +167,7 @@ export function createScrollAreaEngine(options: {
             Math.max(20, totalSize ? (trackSize * clientSize) / totalSize : trackSize),
           );
           const progress = max ? ((trackSize - thumbSize) * start) / max : 0;
-          const offset =
-            axis === "x" && getComputedStyle(viewport).direction === "rtl"
-              ? trackSize - thumbSize - progress
-              : progress;
+          const offset = axis === "x" && isRtl ? trackSize - thumbSize - progress : progress;
           thumb.style.setProperty(axis === "y" ? "height" : "width", `${thumbSize}px`);
           thumb.style.transform =
             axis === "y" ? `translateY(${offset}px)` : `translateX(${offset}px)`;

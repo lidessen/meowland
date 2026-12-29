@@ -144,9 +144,16 @@ export function createPopupPosition(
       : undefined;
     resized?.observe(surface);
     resized?.observe("nodeType" in reference ? reference : reference.contextElement);
+    const mutations = view?.MutationObserver ? new view.MutationObserver(position) : undefined;
+    mutations?.observe(surface, { childList: true, subtree: true, characterData: true });
+    win.visualViewport?.addEventListener("resize", position);
+    win.visualViewport?.addEventListener("scroll", position);
     stopPosition = () => {
       stopAuto();
       resized?.disconnect();
+      mutations?.disconnect();
+      win.visualViewport?.removeEventListener("resize", position);
+      win.visualViewport?.removeEventListener("scroll", position);
       if (frame) view?.cancelAnimationFrame(frame);
     };
   };
@@ -282,11 +289,6 @@ export function createPopupPosition(
       }
     });
   };
-  const observer = new win.MutationObserver(position);
-  observer.observe(element, { childList: true, subtree: true, characterData: true });
-  win.visualViewport?.addEventListener("resize", position);
-  win.visualViewport?.addEventListener("scroll", position);
-
   const stop = () => {
     positionVersion++;
     keepActiveVisible = false;
@@ -301,9 +303,6 @@ export function createPopupPosition(
     dispose() {
       alive = false;
       stop();
-      observer.disconnect();
-      win.visualViewport?.removeEventListener("resize", position);
-      win.visualViewport?.removeEventListener("scroll", position);
     },
   };
 }

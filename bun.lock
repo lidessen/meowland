@@ -79,7 +79,7 @@
     },
     "packages/meowcss": {
       "name": "meowcss",
-      "version": "0.3.0-alpha.6",
+      "version": "0.3.0-alpha.7",
       "devDependencies": {
         "meowjsx": "workspace:*",
       },
@@ -92,7 +92,7 @@
     },
     "packages/meowjsx": {
       "name": "meowjsx",
-      "version": "0.3.0-alpha.9",
+      "version": "0.3.0-alpha.10",
     },
     "packages/meowpress": {
       "name": "meowpress",
@@ -147,7 +147,7 @@
     },
     "packages/meowtail": {
       "name": "meowtail",
-      "version": "0.4.0-alpha.20",
+      "version": "0.4.0-alpha.21",
       "dependencies": {
         "@floating-ui/dom": "^1.8.0",
         "@shikijs/langs": "4.6.1",

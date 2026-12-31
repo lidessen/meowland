@@ -19,6 +19,7 @@ export function defineTheme<O extends Options<any>>(config: {
   defaults: Defaults<NoInfer<O>>;
   tokens: readonly (TokenSet | ScopedTokens)[];
   styles: CSSFragment | readonly CSSFragment[];
+  /** Explicit @scope root selector; defaults to `[data-meowcss-theme="<options name>"]`. */
   root?: string;
   layer?: string;
   layerOrder?: readonly string[];

@@ -9,6 +9,7 @@ export {
 export * from "./values";
 export * from "./fragments";
 export {
+  DEFAULT_THEME_ROOT,
   defineTheme,
   layer,
   layerOrder,

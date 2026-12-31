@@ -1,5 +1,13 @@
 import { expect, test } from "bun:test";
-import { css, defineOptions, defineTheme, defineTokens, layer, layerOrder } from "meowcss";
+import {
+  css,
+  DEFAULT_THEME_ROOT,
+  defineOptions,
+  defineTheme,
+  defineTokens,
+  layer,
+  layerOrder,
+} from "meowcss";
 
 const options = defineOptions("layer-test", { density: ["compact", "normal"] });
 const tokens = defineTokens("layer-test", {
@@ -16,6 +24,7 @@ const theme = defineTheme({
   defaults: { scheme: "light", density: "normal" },
   tokens: [tokens],
   styles,
+  root: DEFAULT_THEME_ROOT,
 });
 
 test("layerOrder declares the cascade order as one statement", () => {
@@ -55,6 +64,7 @@ test("layer wraps fragments, assembled themes and nested blocks in named layers"
     `@layer outer {\n@layer inner {\n${fragment.text}\n}\n.tail { margin: 0; }\n}`,
   );
   expect(layer("empty", "").text).toBe("@layer empty {}");
+  expect(layer("blank", "  \n\t ").text).toBe("@layer blank {}");
   expect(() => layer("bad layer", fragment)).toThrow("Invalid CSS layer name: bad layer");
 });
 
@@ -64,6 +74,7 @@ test("defineTheme can declare layer order and wrap the assembled stylesheet", ()
     defaults: { scheme: "light", density: "normal" },
     tokens: [tokens],
     styles,
+    root: DEFAULT_THEME_ROOT,
     layerOrder: ["meowtail.base", "meowtail.components", "meowtail.theme", "meowtail.utilities"],
     layer: "meowtail.theme",
   });

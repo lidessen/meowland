@@ -33,7 +33,7 @@ export interface ThemeAssemblyConfig<O extends Options<any>> {
   readonly tokens: readonly (TokenSet | ScopedTokens)[];
   readonly styles: CSSFragment | readonly CSSFragment[];
   readonly sources?: TokenBinding["sources"];
-  /** Explicit @scope root selector; defaults to `:root, [data-meowcss-theme]`. */
+  /** Explicit @scope root selector; defaults to `[data-meowcss-theme="<options name>"]`. */
   readonly root?: string;
   /** Cascade layer that wraps the assembled stylesheet. */
   readonly layer?: string;
@@ -41,7 +41,8 @@ export interface ThemeAssemblyConfig<O extends Options<any>> {
   readonly layerOrder?: readonly string[];
 }
 
-const defaultRoot = ":root, [data-meowcss-theme]";
+/** Generalized theme root covering the document root and any themed element. */
+export const DEFAULT_THEME_ROOT = ":root, [data-meowcss-theme]";
 
 function assertLayerName(name: string): string {
   if (!/^-?[a-zA-Z_][a-zA-Z0-9_-]*(\.[a-zA-Z_][a-zA-Z0-9_-]*)*$/.test(name))
@@ -73,8 +74,19 @@ export function layerOrder(...names: (string | readonly string[])[]): CSSFragmen
 export function layer(name: string, content: LayerContent): CSSFragment {
   const body = layerText(content);
   return fragment(
-    body ? `@layer ${assertLayerName(name)} {\n${body}\n}` : `@layer ${assertLayerName(name)} {}`,
+    body.trim()
+      ? `@layer ${assertLayerName(name)} {\n${body}\n}`
+      : `@layer ${assertLayerName(name)} {}`,
   );
+}
+
+function resolveRoot(options: Options<any>, root: string | undefined): string {
+  if (root !== undefined) {
+    const explicit = root.trim();
+    if (!explicit) throw new Error("Missing theme root selector");
+    return explicit;
+  }
+  return `[data-meowcss-theme="${options.name}"]`;
 }
 
 function assembleTheme<O extends Options<any>>(
@@ -95,8 +107,7 @@ function assembleTheme<O extends Options<any>>(
     return entry.values;
   });
   const scope = ":where([data-meowcss-scope]):where(:scope,*)";
-  const root = config.root === undefined ? defaultRoot : config.root.trim();
-  if (!root) throw new Error("Missing theme root selector");
+  const root = resolveRoot(config.options, config.root);
   const rootScope = `:where(${root})`;
   const declarations = compileTokens(groups, {
     constants: `${rootScope}:where(:scope,*)`,

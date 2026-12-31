@@ -32,15 +32,17 @@ The root `defineTheme` only understands explicit selector/source bindings. If to
 the options and the carrier selector through `sources`; local constants can be written as `{ at: ".control", values: tokens }`.
 It does not guess components from CSS text and does not install styles.
 
-The assembled stylesheet defaults to `@scope (:where(:root, [data-meowcss-theme])) to
-(:where([data-meowcss-boundary]))`, so a theme works on the document root or any element carrying
-`data-meowcss-theme` without hardcoding the theme name. A separate theme root inside a boundary
-begins a new scope, while `data-meowcss-scope` keeps rule matching isolated to each scope host. Pass
-an explicit `root` selector to `defineTheme` to restore a named root such as
-`[data-meowcss-theme="meowtail"]`. When a hand-written rule must match the theme root itself, use
-`:scope` in the selector. Part descriptors include the root automatically. CSS inheritance still
-applies across a boundary, so a foreign subtree may inherit text color and custom properties from
-its parent.
+The assembled stylesheet is scoped by `@scope` to the theme root and stops at
+`:where([data-meowcss-boundary])`. By default the root is the theme's own
+`[data-meowcss-theme="<options name>"]`, so a named theme such as `meowtail` keeps its tokens on its
+own `data-meowcss-theme` element. Pass `root: DEFAULT_THEME_ROOT` to opt into the generalized
+`@scope (:where(:root, [data-meowcss-theme])) to (:where([data-meowcss-boundary]))`, so a theme works
+on the document root or any element carrying `data-meowcss-theme` without hardcoding the theme name.
+A separate theme root inside a boundary begins a new scope, while `data-meowcss-scope` keeps rule
+matching isolated to each scope host. Any other explicit `root` selector overrides the default
+as-is. When a hand-written rule must match the theme root itself, use `:scope` in the selector. Part
+descriptors include the root automatically. CSS inheritance still applies across a boundary, so a
+foreign subtree may inherit text color and custom properties from its parent.
 
 `layerOrder("meowtail.base", "meowtail.components", "meowtail.theme", "meowtail.utilities")`
 emits the cascade order declaration, and `layer("meowtail.theme", block)` wraps a fragment, theme

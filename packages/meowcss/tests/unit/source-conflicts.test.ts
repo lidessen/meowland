@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { compileTokens, defineOptions, defineTokens } from "../../src/index";
-import { defineTheme } from "../../src/assembly";
+import { compileTokens, defineOptions, defineTokens } from "meowcss";
+import { defineTheme } from "meowcss";
 
 const options = defineOptions("root", { density: ["compact", "normal"] });
 const conflicting = defineOptions("root", { density: ["compact", "wide"] });

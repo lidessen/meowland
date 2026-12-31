@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h, signal } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createClassScanner, type ClassEngine } from "../src/web";
+import { createClassScanner, type ClassEngine } from "meowcss/web";
 
 /** An engine that knows `a` and `b`, builds cumulatively and can be made ready on demand. */
 function fakeEngine() {

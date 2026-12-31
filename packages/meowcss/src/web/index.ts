@@ -1,3 +1,4 @@
+import "../realm";
 import { h, type Child, type StyleValue } from "meowjsx";
 import { isSignal, type MaybeSignal } from "meowjsx/signal";
 import { themeAttributes, type ThemeDefinition } from "../assembly";

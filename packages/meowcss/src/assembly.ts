@@ -24,14 +24,61 @@ export interface ScopedTokens {
   readonly values: TokenSet;
 }
 
+/** Content accepted by `layer`: fragments, theme definitions, CSS text or nested lists. */
+export type LayerContent = string | CSSFragment | ThemeDefinition | readonly LayerContent[];
+
+export interface ThemeAssemblyConfig<O extends Options<any>> {
+  readonly options: O;
+  readonly defaults: Defaults<NoInfer<O>>;
+  readonly tokens: readonly (TokenSet | ScopedTokens)[];
+  readonly styles: CSSFragment | readonly CSSFragment[];
+  readonly sources?: TokenBinding["sources"];
+  /** Explicit @scope root selector; defaults to `:root, [data-meowcss-theme]`. */
+  readonly root?: string;
+  /** Cascade layer that wraps the assembled stylesheet. */
+  readonly layer?: string;
+  /** Cascade layer order declaration emitted before the stylesheet. */
+  readonly layerOrder?: readonly string[];
+}
+
+const defaultRoot = ":root, [data-meowcss-theme]";
+
+function assertLayerName(name: string): string {
+  if (!/^-?[a-zA-Z_][a-zA-Z0-9_-]*(\.[a-zA-Z_][a-zA-Z0-9_-]*)*$/.test(name))
+    throw new Error(`Invalid CSS layer name: ${name}`);
+  return name;
+}
+
+function layerText(content: LayerContent): string {
+  if (typeof content === "string") return content;
+  if ("cssText" in content) return content.cssText;
+  if ("text" in content) return content.text;
+  return content.map(layerText).filter(Boolean).join("\n");
+}
+
+function fragment(text: string): CSSFragment {
+  return Object.freeze({ text, toString: () => text });
+}
+
+/** Declare the cascade order once, before any rule uses a named layer. */
+/* @__NO_SIDE_EFFECTS__ */
+export function layerOrder(...names: (string | readonly string[])[]): CSSFragment {
+  const flattened = names.flatMap((name) => (typeof name === "string" ? [name] : name));
+  if (!flattened.length) throw new Error("Expected at least one CSS layer name");
+  return fragment(`@layer ${flattened.map(assertLayerName).join(", ")};`);
+}
+
+/** Wrap assembled CSS blocks in one named cascade layer. */
+/* @__NO_SIDE_EFFECTS__ */
+export function layer(name: string, content: LayerContent): CSSFragment {
+  const body = layerText(content);
+  return fragment(
+    body ? `@layer ${assertLayerName(name)} {\n${body}\n}` : `@layer ${assertLayerName(name)} {}`,
+  );
+}
+
 function assembleTheme<O extends Options<any>>(
-  config: {
-    options: O;
-    defaults: Defaults<NoInfer<O>>;
-    tokens: readonly (TokenSet | ScopedTokens)[];
-    styles: CSSFragment | readonly CSSFragment[];
-    sources?: TokenBinding["sources"];
-  },
+  config: ThemeAssemblyConfig<O>,
   resolveSource?: TokenBinding["resolveSource"],
 ): ThemeDefinition {
   for (const field of ["scheme", ...Object.keys(config.options.axes)]) {
@@ -48,9 +95,11 @@ function assembleTheme<O extends Options<any>>(
     return entry.values;
   });
   const scope = ":where([data-meowcss-scope]):where(:scope,*)";
-  const root = `[data-meowcss-theme="${config.options.name}"]`;
+  const root = config.root === undefined ? defaultRoot : config.root.trim();
+  if (!root) throw new Error("Missing theme root selector");
+  const rootScope = `:where(${root})`;
   const declarations = compileTokens(groups, {
-    constants: `:where(${root}):where(:scope,*)`,
+    constants: `${rootScope}:where(:scope,*)`,
     constantScopes,
     sources: [
       { options: config.options, selector: scope },
@@ -59,13 +108,16 @@ function assembleTheme<O extends Options<any>>(
     ],
     resolveSource,
   });
+  let cssText = `@scope (${rootScope}) to (:where([data-meowcss-boundary])) {\n${[
+    declarations,
+    ...fragments.map((fragment) => fragment.text),
+  ].join("\n")}\n}`;
+  if (config.layer !== undefined) cssText = layer(config.layer, cssText).text;
+  if (config.layerOrder) cssText = `${layerOrder(...config.layerOrder).text}\n${cssText}`;
   return Object.freeze({
     name: config.options.name,
     defaults,
-    cssText: `@scope (:where(${root})) to (:where([data-meowcss-boundary])) {\n${[
-      declarations,
-      ...fragments.map((fragment) => fragment.text),
-    ].join("\n")}\n}`,
+    cssText,
   });
 }
 
@@ -84,25 +136,15 @@ export function themeAttributes(
 }
 
 /* @__NO_SIDE_EFFECTS__ */
-export function defineTheme<O extends Options<any>>(config: {
-  options: O;
-  defaults: Defaults<NoInfer<O>>;
-  tokens: readonly (TokenSet | ScopedTokens)[];
-  styles: CSSFragment | readonly CSSFragment[];
-  sources?: TokenBinding["sources"];
-}): ThemeDefinition {
+export function defineTheme<O extends Options<any>>(
+  config: ThemeAssemblyConfig<O>,
+): ThemeDefinition {
   return assembleTheme(config);
 }
 
 /** Internal bridge for the JSX adapter's option-attribute source lookup. */
 export function defineThemeWithSourceResolver<O extends Options<any>>(
-  config: {
-    options: O;
-    defaults: Defaults<NoInfer<O>>;
-    tokens: readonly (TokenSet | ScopedTokens)[];
-    styles: CSSFragment | readonly CSSFragment[];
-    sources?: TokenBinding["sources"];
-  },
+  config: ThemeAssemblyConfig<O>,
   resolver: NonNullable<TokenBinding["resolveSource"]>,
 ): ThemeDefinition {
   return assembleTheme(config, resolver);

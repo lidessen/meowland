@@ -19,6 +19,9 @@ export function defineTheme<O extends Options<any>>(config: {
   defaults: Defaults<NoInfer<O>>;
   tokens: readonly (TokenSet | ScopedTokens)[];
   styles: CSSFragment | readonly CSSFragment[];
+  root?: string;
+  layer?: string;
+  layerOrder?: readonly string[];
 }): ThemeDefinition {
   for (const field of ["scheme", ...Object.keys(config.options.axes)]) {
     if (!Object.hasOwn(config.defaults, field)) throw new Error(`Missing theme default: ${field}`);
@@ -40,6 +43,9 @@ export function defineTheme<O extends Options<any>>(config: {
         return at ? { at, values } : values;
       }),
       styles: config.styles,
+      ...(config.root === undefined ? {} : { root: config.root }),
+      ...(config.layer === undefined ? {} : { layer: config.layer }),
+      ...(config.layerOrder === undefined ? {} : { layerOrder: config.layerOrder }),
     },
     (attribute) => `:where([${attribute}]):where(:scope,*)`,
   );

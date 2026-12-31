@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { css, cx, defineClassValue } from "../../src/index";
+import { css, cx, defineClassValue } from "meowcss";
 
 const catalog = {};
 const padding = defineClassValue("ui-p-panel", 10, "padding: 1rem;", catalog);

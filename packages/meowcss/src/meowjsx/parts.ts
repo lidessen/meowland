@@ -11,9 +11,12 @@ import {
 import { isSignal, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import type { Options } from "../values";
 
-export type ThemedProps<O extends Options<any>> = {
+export type StyleOptionValues<O extends Options<any>> = {
   [K in keyof O["axes"]]?: MaybeSignal<O["axes"][K][number] | undefined>;
 };
+
+export type ThemedProps<O extends Options<any>> = StyleOptionValues<O>;
+export type StyleAttributes = Record<string, MaybeSignal<string>>;
 
 type Selected<O extends Options<any>> = {
   [K in keyof O["axes"]]: O["axes"][K][number];
@@ -114,12 +117,87 @@ function selectedValue(
 }
 
 /**
+ * Computes the `data-option-*` attributes for one style binding from explicit values, an optional
+ * inherited carrier snapshot and the binding defaults. The result is stateless and never touches
+ * the DOM or a component registry; Signal inputs become reactive attribute values.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function optionAttributes<O extends Options<any>>(
+  binding: StylePropsBinding<O>,
+  values?: StyleOptionValues<O> | Readonly<Record<string, unknown>>,
+  inherited?: Readonly<Record<string, unknown>>,
+): StyleAttributes {
+  const provided = values as Readonly<Record<string, unknown>> | undefined;
+  const defaults = binding.defaults as Readonly<Record<string, string>>;
+  const attributes: StyleAttributes = {};
+  for (const [field, choices] of Object.entries(binding.options.axes)) {
+    attributes[binding.options.attribute(field)] = selectedValue(
+      provided?.[field],
+      inherited?.[field],
+      defaults[field]!,
+      choices as readonly string[],
+      field,
+    );
+  }
+  return attributes;
+}
+
+interface ResolvedStyleProps {
+  readonly attributes: StyleAttributes;
+  readonly consumed: readonly string[];
+}
+
+function resolveStyleProps(
+  identities: readonly PartDescriptor[],
+  props: Readonly<Record<string, unknown>>,
+): ResolvedStyleProps {
+  const attributes: StyleAttributes = {};
+  const appearances = identities.slice(0, -1);
+  if (appearances.length) attributes["data-meowcss-part"] = appearances.map(partSlot).join(" ");
+  const remaining: Record<string, unknown> = { ...props };
+  const consumed: string[] = [];
+  for (const identity of identities) {
+    const metadata = getPartMeta(identity);
+    const binding = metadata?.style as StylePropsBinding | undefined;
+    if (!metadata || !binding) continue;
+    const declared = new Set(metadata.parts);
+    for (const part of binding.parts)
+      if (!declared.has(part)) throw new Error(`Unknown bound part: ${part}`);
+    const bound = binding.parts.includes(identity.part);
+    const explicit: Record<string, unknown> = {};
+    for (const field of Object.keys(binding.options.axes)) {
+      explicit[field] = remaining[field];
+      delete remaining[field];
+      if (!consumed.includes(field)) consumed.push(field);
+    }
+    if (bound)
+      Object.assign(attributes, optionAttributes(binding, explicit, identity.componentProps));
+  }
+  return { attributes, consumed };
+}
+
+/**
+ * Stateless replacement for the runtime style plugin: the last descriptor is the carrier part and
+ * any earlier descriptors are composed appearance parts. Returns `data-option-*` attributes and,
+ * for composed parts, `data-meowcss-part` without registering a global `runtime.use()` plugin.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function styleProps(
+  identities: PartDescriptor | readonly PartDescriptor[],
+  props: Readonly<Record<string, unknown>> = {},
+): StyleAttributes {
+  const list = Array.isArray(identities) ? identities : [identities as PartDescriptor];
+  if (!list.length) throw new Error("Expected at least one part descriptor");
+  return resolveStyleProps(list, props).attributes;
+}
+
+/**
  * Applies style options from the component that declared the part, and writes
  * `data-meowcss-part` for the inner parts a composed part (`composePartRef`) also styles.
- * MeowJSX only exposes those parts as `appearanceParts` on the vnode.
+ * MeowJSX only exposes those parts as `appearanceParts` on the vnode. The pure `styleProps`
+ * helper computes the same attributes for components that emit them directly.
  */
 export function createStylePropsPlugin(): RuntimePlugin {
-  const checked = new WeakSet<ComponentMeta>();
   return {
     name: "meowtail-style-props",
     enforce: "pre",
@@ -128,37 +206,12 @@ export function createStylePropsPlugin(): RuntimePlugin {
       const identities = vnode.appearanceParts
         ? [...vnode.appearanceParts, vnode.componentPart]
         : [vnode.componentPart];
-      let props: Props | undefined;
-      if (vnode.appearanceParts) {
-        props = { ...vnode.props };
-        props["data-meowcss-part"] = vnode.appearanceParts.map(partSlot).join(" ");
-      }
-      for (const identity of identities) {
-        const metadata = getPartMeta(identity);
-        const binding = metadata?.style as StylePropsBinding | undefined;
-        if (!metadata || !binding) continue;
-        props ??= { ...vnode.props };
-        if (!checked.has(metadata)) {
-          const declared = new Set(metadata.parts);
-          for (const part of binding.parts)
-            if (!declared.has(part)) throw new Error(`Unknown bound part: ${part}`);
-          checked.add(metadata);
-        }
-        const bound = binding.parts.includes(identity.part);
-        for (const [field, choices] of Object.entries(binding.options.axes)) {
-          const explicit = props[field];
-          delete props[field];
-          if (bound)
-            props[binding.options.attribute(field)] = selectedValue(
-              explicit,
-              identity.componentProps?.[field],
-              binding.defaults[field],
-              choices as readonly string[],
-              field,
-            );
-        }
-      }
-      return next(props ? { ...vnode, props } : vnode);
+      const resolved = resolveStyleProps(identities, vnode.props);
+      if (!resolved.consumed.length && !Object.keys(resolved.attributes).length) return next(vnode);
+      const props: Props = { ...vnode.props };
+      for (const field of resolved.consumed) delete props[field];
+      Object.assign(props, resolved.attributes);
+      return next({ ...vnode, props });
     },
   };
 }

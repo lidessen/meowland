@@ -32,16 +32,28 @@ The root `defineTheme` only understands explicit selector/source bindings. If to
 the options and the carrier selector through `sources`; local constants can be written as `{ at: ".control", values: tokens }`.
 It does not guess components from CSS text and does not install styles.
 
-The assembled stylesheet scopes its rules to a matching `data-meowcss-theme` root and stops at a
-`data-meowcss-boundary` descendant. A separate theme root inside that boundary begins a new scope.
-When a hand-written rule must match the theme root itself, use `:scope` in the selector. Part
-descriptors include the root automatically. CSS inheritance still applies across a boundary, so a
-foreign subtree may inherit text color and custom properties from its parent.
+The assembled stylesheet defaults to `@scope (:where(:root, [data-meowcss-theme])) to
+(:where([data-meowcss-boundary]))`, so a theme works on the document root or any element carrying
+`data-meowcss-theme` without hardcoding the theme name. A separate theme root inside a boundary
+begins a new scope, while `data-meowcss-scope` keeps rule matching isolated to each scope host. Pass
+an explicit `root` selector to `defineTheme` to restore a named root such as
+`[data-meowcss-theme="meowtail"]`. When a hand-written rule must match the theme root itself, use
+`:scope` in the selector. Part descriptors include the root automatically. CSS inheritance still
+applies across a boundary, so a foreign subtree may inherit text color and custom properties from
+its parent.
+
+`layerOrder("meowtail.base", "meowtail.components", "meowtail.theme", "meowtail.utilities")`
+emits the cascade order declaration, and `layer("meowtail.theme", block)` wraps a fragment, theme
+or block list in one named `@layer`. `defineTheme` accepts `layer` and `layerOrder` for the same
+assembly path: the order declaration stays outside the wrapped theme.
 
 ## JSX component adapters
 
 Consuming components requires a compatible `meowjsx` install. `meowcss/meowjsx` provides `defineStyleProps`,
 `parts`, `ThemedProps` and `createStylePropsPlugin`, using component metadata through the same MeowJSX registry.
+`optionAttributes(binding, values, inherited)` and `styleProps(parts, props)` are stateless pure helpers:
+components can compute `data-option-*` attributes and composed `data-meowcss-part` identities directly
+without installing a global runtime plugin, and `createStylePropsPlugin` reuses the same computation.
 A theme imports a component's type to address its finite parts; constructing descriptors loads no component code.
 The adapter's `defineTheme` binds conditional component tokens by their option attributes, while keeping
 root and scheme configuration regional. It does not infer carriers from component implementations.
@@ -87,6 +99,12 @@ plugs in Tailwind's compiler this way.
 
 The `data-meowcss-*` theme attributes are shared by CSS, static HTML, and the Web adapter.
 The Meowtail standard theme and Meowpress's own theme reuse the same generation mechanism, with concrete visual parameters held by each consumer.
+
+## One copy per realm
+
+Importing any MeowCSS entry claims `Symbol.for('meowcss.realm')` on the global object. A second copy
+loaded in the same JavaScript realm throws with guidance to share one module URL, configure an
+importmap for CDN/ESM consumption, or keep the package external with `?external`.
 
 ## Auditing CSS
 

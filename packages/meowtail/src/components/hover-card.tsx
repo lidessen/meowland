@@ -12,7 +12,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { defineOptions } from "meowcss";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { copyTextToClipboard } from "../clipboard";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import {
   createHoverPopup,
   createHoverPopupController,
@@ -23,6 +23,7 @@ import {
 import type { PopupAnchor, PopupVirtualAnchor } from "../internal/popup";
 import type { ChangeDetails } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 const hoverCardOptions = defineOptions("hover-card", { variant: ["compact", "preview"] });
 export type HoverCardOpenChangeReason = HoverPopupChangeReason;
@@ -114,6 +115,7 @@ export function HoverCard(
     delay = 500,
     closeDelay = 120,
     controller,
+    variant: _variant,
     render,
     children,
     ref,
@@ -150,6 +152,7 @@ export function HoverCard(
     "data-open": derived(() => (popup.state.open.value ? "" : undefined)),
     children: <cardScope.Provider value={scope}>{children}</cardScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <span {...bindings} />;
 }
 
@@ -185,6 +188,7 @@ export function HoverCardTrigger({ render, id, ref, ...props }: HoverCardPartPro
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <button type="button" {...bindings} />;
 }
 
@@ -236,6 +240,7 @@ export function HoverCardContent({
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <div {...bindings} />;
 }
 
@@ -336,5 +341,6 @@ export function HoverCardCopy({
       </span>,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <div {...bindings} />;
 }

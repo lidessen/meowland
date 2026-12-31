@@ -1,15 +1,8 @@
 import { h, type ComponentRenderContext } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
-import {
-  Collapsible,
-  CollapsibleSummary,
-  Message,
-  Stack,
-  Status,
-  Terminal,
-  Text,
-  Tool,
-} from "meowtail";
+import { Collapsible, CollapsibleSummary, Stack, Status, Text } from "meowtail";
+import { Message, Tool } from "meowtail/chat";
+import { Terminal } from "meowtail/content";
 import { ReleaseChatFrame } from "./release-chat";
 
 const command =

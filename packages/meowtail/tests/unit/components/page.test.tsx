@@ -75,7 +75,9 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
       </Section>
     </Page>,
   );
-  expect(html).toContain('<div class="host-page" data-slot="page" data-option-page-align="start">');
+  expect(html).toMatch(
+    /<div(?=[^>]*class="host-page")(?=[^>]*data-slot="page")(?=[^>]*data-option-page-align="start")[^>]*>/,
+  );
   for (const part of [
     "page",
     "page-heading",

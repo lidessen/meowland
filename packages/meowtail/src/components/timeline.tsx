@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
 import { StatusDot, type WorkStatus } from "./status-dot";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface TimelineProps extends Props {
   className?: Props["className"];
@@ -53,6 +54,7 @@ export function TimelineItem(
       </timelineItemScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <li {...bindings} />;
 }
 TimelineItem.meta = {

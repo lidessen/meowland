@@ -1,8 +1,8 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
+import { Icon } from "meowtail/icons";
 import {
-  Icon,
   WorkCard,
   WorkCardIcon,
   WorkCardCopy,

@@ -4,6 +4,7 @@ import { Card } from "./card";
 import { sectionLevelContext } from "./heading-level";
 import { createStatePartScope } from "../internal/part-scope";
 import { sectionOptions } from "./section.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { sectionOptions } from "./section.options";
 
@@ -55,6 +56,7 @@ export function Section(
       </sectionScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   const section = render ? render(bindings, state) : <section {...bindings} />;
   return variant === "card" ? h(Card, { variant: "surface" }, section) : section;
 }

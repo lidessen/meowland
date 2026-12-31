@@ -20,6 +20,7 @@ import {
   type InputChangeReason,
 } from "../shared/change-details";
 import { focusElementIfAvailable } from "../shared/dom-root";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type NativeSelectValue = string | null | readonly string[];
 export type NativeSelectValueChangeReason = InputChangeReason;
@@ -401,6 +402,7 @@ export function NativeSelect(
       </optionScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <select {...bindings} />;
 }
 NativeSelect.meta = {
@@ -425,5 +427,6 @@ export function NativeSelectOption({
     selected: scope.initiallySelected(value),
     ref: [composePartRef(scope.part), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <option {...bindings} />;
 }

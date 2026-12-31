@@ -2,8 +2,9 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { CodeBlock } from "./code-block";
+import { partAttributes } from "../internal/part-attributes";
 import { jsonTreeOptions } from "./json-tree.options";
 export { jsonTreeOptions } from "./json-tree.options";
 
@@ -155,8 +156,9 @@ export function JsonTree(
       {summary}
     </span>,
   ];
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   return (
-    <div {...props} ref={[context.parts.root, props.ref]}>
+    <div {...props} {...attributes} ref={[context.parts.root, props.ref]}>
       {[
         container ? (
           <details
@@ -236,9 +238,11 @@ function JsonTreeFrame(
       );
   };
   if (defaultOpen) load();
+  const attributes = partAttributes([context.parts.root, rest.ref], rest);
   return (
     <details
       {...rest}
+      {...attributes}
       open={defaultOpen}
       onToggle={(event: Event) => {
         if ((event.currentTarget as HTMLDetailsElement).open) load();

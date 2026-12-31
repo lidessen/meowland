@@ -13,6 +13,7 @@ import {
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { buttonOptions } from "./button.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { buttonOptions } from "./button.options";
 export type ButtonActionReason = ActionChangeReason;
@@ -200,6 +201,7 @@ export function Button(
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   if (render) {
     return render(
       {

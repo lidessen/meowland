@@ -11,15 +11,15 @@ import {
   DescriptionItemTerm,
   DescriptionList,
   Grid,
-  Icon,
   Inline,
-  JsonTree,
   Link,
   Stack,
   Table,
   Badge,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { JsonTree } from "meowtail/content";
 import { AlertDescription, AlertTitle } from "meowtail";
 import {
   CardRow,

@@ -24,6 +24,7 @@ import {
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 import { containedHost } from "../shared/host-context";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type PopoverOpenChangeReason = PopupChangeReason;
 export type PopoverPresentation = "popup" | "sheet" | "auto";
@@ -408,6 +409,7 @@ export function Popover(
     ],
     children: <scopeContext.Provider value={scope}>{children}</scopeContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: state }) : <div {...bindings} />;
 }
 Popover.meta = {
@@ -460,6 +462,7 @@ export function PopoverTrigger({ render, children, ref, shortcut, ...props }: Po
       keyboard = undefined;
     },
   };
+  attachPartAttributes(bindings);
   return render ? (
     render(bindings, { open: scope.state })
   ) : (
@@ -540,6 +543,7 @@ export function PopoverContent({
       "data-presentation": scope.presentation,
       ref: [composePartRef(scope.parts.content), ref, scope.attach],
     };
+    attachPartAttributes(bindings);
     return render ? (
       render(bindings, {
         open: scope.state,
@@ -569,6 +573,7 @@ export function PopoverTitle({ render, children, ref, ...props }: PopoverPartPro
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <h2 {...bindings}>{children}</h2>;
 }
 export function PopoverDescription({ render, children, ref, ...props }: PopoverPartProps) {
@@ -586,6 +591,7 @@ export function PopoverDescription({ render, children, ref, ...props }: PopoverP
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <p {...bindings}>{children}</p>;
 }
 export function PopoverClose({ render, children, ref, ...props }: PopoverPartProps) {
@@ -599,6 +605,7 @@ export function PopoverClose({ render, children, ref, ...props }: PopoverPartPro
       if (!event.defaultPrevented) scope.request(false, "close-press", event);
     },
   };
+  attachPartAttributes(bindings);
   return render ? (
     render(bindings, { open: scope.state })
   ) : (

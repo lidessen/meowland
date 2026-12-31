@@ -3,6 +3,7 @@ import { createRuntime, createThemePlugin, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { mountComponent } from "../components/mount";
 import { createWebRenderer } from "meowjsx/web";
+import { createMeowtail } from "meowtail/registry";
 import {
   Attachments,
   PromptInput,
@@ -19,11 +20,10 @@ import {
   Tool,
   type MessageStatus,
   type PresenceStatus,
-  createMeowtail,
   MessageAvatar,
   ToolDetail,
   PromptInputHint,
-} from "meowtail";
+} from "meowtail/chat";
 
 test("real chat parts expose stable selectors while retaining caller markup", () => {
   const runtime = createRuntime();

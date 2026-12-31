@@ -9,7 +9,7 @@ import {
   PromptInputHint,
 } from "../../../src/chat/prompt-input";
 import { Attachments } from "../../../src/chat/attachments";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(

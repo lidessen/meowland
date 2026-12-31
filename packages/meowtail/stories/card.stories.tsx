@@ -9,10 +9,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Icon,
   Stack,
   Status,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Measure, Note } from "./specimen";
 
 export const CardCompositionStory = defineStory({

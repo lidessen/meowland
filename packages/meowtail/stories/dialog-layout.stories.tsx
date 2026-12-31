@@ -16,7 +16,6 @@ import {
   Field,
   FieldControl,
   FieldLabel,
-  Icon,
   Input,
   Stack,
   Inline,
@@ -25,6 +24,7 @@ import {
   SegmentedControl,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import {
   PageHeaderCopy,
   PageHeaderTitle,

@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
-import { MenuItem, Icon } from "meowtail";
+import { MenuItem } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ConsoleShell } from "./console-shell";
 import { TaskComposer, type ComposerChip } from "./task-composer";
 import { IconSource } from "meowtail/icons";

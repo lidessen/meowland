@@ -14,7 +14,6 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  Icon,
   Input,
   ItemGroup,
   Item,
@@ -37,6 +36,7 @@ import {
   Status,
   Inline,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 const identity = "WORKSPACEIDENTIFIER".repeat(8);
 const title = "Development workspace review and documentation service";

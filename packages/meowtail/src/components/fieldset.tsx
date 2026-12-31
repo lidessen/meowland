@@ -10,6 +10,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface FieldsetState {
   readonly disabled: ReadableSignal<boolean>;
@@ -76,6 +77,7 @@ export function Fieldset(
     ref: [composePartRef(context.parts.root), ref],
     children: <fieldsetScope.Provider value={scope}>{children}</fieldsetScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <fieldset {...bindings} />;
 }
 
@@ -88,6 +90,7 @@ Fieldset.meta = {
 export function FieldsetLegend({ render, ref, ...props }: FieldsetPartProps) {
   const scope = useFieldset();
   const bindings: Props = { ...props, ref: [composePartRef(scope.parts.legend), ref] };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <legend {...bindings} />;
 }
 
@@ -101,6 +104,7 @@ export function FieldsetDescription({ render, ref, id, ...props }: FieldsetDescr
     id: descriptionId,
     ref: [composePartRef(scope.parts.description), () => release, ref],
   };
+  attachPartAttributes(bindings);
   try {
     return render ? render(bindings, scope.state) : <p {...bindings} />;
   } catch (error) {
@@ -113,5 +117,6 @@ export function FieldsetDescription({ render, ref, id, ...props }: FieldsetDescr
 export function FieldsetContent({ render, ref, ...props }: FieldsetPartProps) {
   const scope = useFieldset();
   const bindings: Props = { ...props, ref: [composePartRef(scope.parts.content), ref] };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }

@@ -12,10 +12,9 @@ import {
   MessageActions,
   MessageList,
   ChatStatus,
-  Icon,
-  Inline,
-  Button,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
+import { Inline, Button } from "meowtail";
 import { Measure, Specimen, Specimens } from "./specimen";
 
 export const ChatFrameStory = defineStory({

@@ -1,7 +1,7 @@
 import { h, type Child } from "meowjsx";
 import { defineStory } from "meowbook";
+import { Icon } from "meowtail/icons";
 import {
-  Icon,
   WindowTitleBar,
   WindowTitleBarLeading,
   WindowTitleBarTitle,

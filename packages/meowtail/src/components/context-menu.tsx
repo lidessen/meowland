@@ -16,6 +16,7 @@ import {
   type MenuController,
   type MenuProps,
 } from "./menu";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 const contextMenuParts = createContext<Context<typeof ContextMenu>["parts"] | undefined>(undefined);
 /** Opens and closes a ContextMenu. `open({ anchor })` places it at a point or element. */
@@ -110,5 +111,6 @@ export function ContextMenuTrigger({ children, render, ref, ...props }: ContextM
       if (openAt(box.left, box.bottom, event)) event.preventDefault();
     },
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
 }

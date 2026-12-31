@@ -1,6 +1,6 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import {
   createTextControl,
   createTextController,

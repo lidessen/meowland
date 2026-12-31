@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
-import { Button, Icon, Text } from "meowtail";
+import { Button, Text } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ListAndDetail } from "./list-and-detail";
 
 const lists = [

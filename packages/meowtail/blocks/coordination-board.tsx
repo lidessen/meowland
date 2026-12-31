@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
   Grid,
-  Icon,
   Inline,
   Progress,
   Stack,
@@ -18,6 +17,7 @@ import {
   Status,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { CardRow, RecordCard, type ConsoleRecord } from "./console-parts";
 
 /** A goal as the board shows it: health, milestone progress and when it last moved. */

@@ -450,25 +450,6 @@ export {
   type PaginationController,
   type PaginationChangeReason,
 } from "./pagination";
-export {
-  Markdown,
-  markdownBlocks,
-  renderMarkdown,
-  repairMarkdownTail,
-  safeMarkdownLink,
-  type MarkdownProps,
-  type MarkdownBlock,
-  type MarkdownCodeBlock,
-} from "./markdown";
-export {
-  Chart,
-  admitSeries,
-  chartSeriesLimit,
-  niceTicks,
-  type ChartProps,
-  type ChartLabels,
-  type ChartSeries,
-} from "./chart";
 export { Form, FormActions, type FormLabels, type FormProps } from "./form";
 export {
   Command,
@@ -605,31 +586,6 @@ export {
   type RadioGroupController,
   type RadioGroupValueChangeReason,
 } from "./radio-group";
-export {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockCaption,
-  CodeBlockHeading,
-  CodeBlockLanguage,
-  CodeBlockTitle,
-  codeBlockOptions,
-  codeBlockDiffText,
-  codeLanguageName,
-  type CodeBlockDiffFile,
-  type CodeBlockDiffLine,
-  type CodeBlockDiffLines,
-  type CodeBlockProps,
-  type CodeBlockLabels,
-} from "./code-block";
-export {
-  MermaidDiagram,
-  MermaidDiagramActions,
-  MermaidDiagramCaption,
-  MermaidDiagramTitle,
-  type MermaidDiagramLimits,
-  type MermaidDiagramProps,
-  type MermaidDiagramLabels,
-} from "./mermaid-diagram";
 
 export { layoutOptions } from "./layout-types";
 export {
@@ -676,21 +632,6 @@ export {
   type AlertDialogCancelState,
   type AlertDialogActionState,
 } from "./alert-dialog";
-export {
-  Sources,
-  sourceHref,
-  sourcesOptions,
-  type Source,
-  type SourcesLabels,
-  type SourcesProps,
-} from "./sources";
-export {
-  JsonTree,
-  jsonTreeOptions,
-  type JsonTreeLabels,
-  type JsonTreeProps,
-  type JsonValue,
-} from "./json-tree";
 export {
   ImageLightbox,
   createImageLightboxController,
@@ -787,12 +728,6 @@ export {
   type ToastCloseState,
   type ToastActionState,
 } from "./toast";
-export {
-  SearchResults,
-  type SearchResultsLabels,
-  type SearchResultsProps,
-  type SearchFileGroup,
-} from "./search-results";
 export {
   Toggle,
   createToggleController,
@@ -948,13 +883,6 @@ export {
   type WindowTitleBarProps,
 } from "./window-title-bar";
 export { ItemGroup, itemGroupOptions, type ItemGroupProps } from "./item-group";
-export {
-  Terminal,
-  TerminalTitle,
-  type TerminalProps,
-  type TerminalLabels,
-  type TerminalTitleProps,
-} from "./terminal";
 export {
   ResourceCard,
   resourceCardOptions,

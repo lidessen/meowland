@@ -73,6 +73,14 @@
     },
     "consumer:desktop": {
       "initial": 100500
+    },
+    "meowtail/content": {
+      "initial": 50000,
+      "lazy": 500000
+    },
+    "meowtail/tailwind": {
+      "initial": 8000,
+      "lazy": 90000
     }
   }
 }

@@ -11,7 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 import { Button } from "./button";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
@@ -253,6 +253,7 @@ export function CodeBlock(
     diffLines,
     onCopy,
     labels,
+    density: _density,
     ref,
     children,
     ...props

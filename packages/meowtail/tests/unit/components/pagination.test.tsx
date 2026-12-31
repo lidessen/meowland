@@ -2,12 +2,8 @@ import { expect, test } from "bun:test";
 import { auditCSS } from "meowcss";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import {
-  Pagination,
-  createMeowtail,
-  createPaginationController,
-  paginationEntries,
-} from "../../../src/index";
+import { Pagination, createPaginationController, paginationEntries } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { standardAuditRules } from "../../../src/theme";
 import { paginationStyles } from "../../../src/theme/components/pagination.styles";
 import { mountComponent } from "./mount";

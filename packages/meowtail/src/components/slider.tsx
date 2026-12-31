@@ -30,6 +30,7 @@ import {
   type NumericCommitReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type SliderValueChangeReason = NumericChangeReason;
 export type SliderValueCommitReason = NumericCommitReason;
@@ -258,6 +259,7 @@ export function Slider(
     ],
     children: <sliderContext.Provider value={scope}>{children}</sliderContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Slider.meta = {
@@ -388,6 +390,7 @@ export function SliderControl({ render, ref, ...props }: SliderPartProps) {
       (element: HTMLInputElement) => scope.attach(element),
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 export function SliderTrack({ render, ref, ...props }: SliderPartProps) {
@@ -397,6 +400,7 @@ export function SliderTrack({ render, ref, ...props }: SliderPartProps) {
     "aria-hidden": "true",
     ref: [composePartRef(scope.parts.track), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
 export function SliderThumb({ render, ref, ...props }: SliderPartProps) {
@@ -406,6 +410,7 @@ export function SliderThumb({ render, ref, ...props }: SliderPartProps) {
     "aria-hidden": "true",
     ref: [composePartRef(scope.parts.thumb), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
 export function SliderValue({ render, ref, children, ...props }: SliderPartProps) {
@@ -417,5 +422,6 @@ export function SliderValue({ render, ref, children, ...props }: SliderPartProps
     ref: [composePartRef(scope.parts.value), ref],
     children: children ?? derived(() => String(scope.state.value.value)),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <output {...bindings} />;
 }

@@ -1,14 +1,13 @@
 import { h } from "meowjsx";
+import { Button, Stack } from "meowtail";
 import {
-  Button,
   CodeBlock,
-  Stack,
   CodeBlockActions,
   CodeBlockCaption,
   CodeBlockHeading,
   CodeBlockLanguage,
   CodeBlockTitle,
-} from "meowtail";
+} from "meowtail/content";
 import { defineStory } from "meowbook";
 
 export const CodeBlockStory = defineStory({

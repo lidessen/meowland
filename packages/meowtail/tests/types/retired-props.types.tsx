@@ -1,5 +1,6 @@
 import { h } from "meowjsx";
-import { Chart, ResourceCard } from "../../src/components";
+import { Chart } from "../../src/content";
+import { ResourceCard } from "../../src/components";
 
 // Props a published release accepted. Part props take native and unknown props, so without a
 // `never` marker a stale call site would compile and write the name onto the DOM.

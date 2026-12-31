@@ -9,6 +9,7 @@ import {
   type ChangeDetails,
 } from "../shared/change-details";
 import { focusElementIfAvailable } from "../shared/dom-root";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type TogglePressedChangeReason = ActionChangeReason;
 
@@ -129,6 +130,7 @@ export function Toggle(
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   if (interactive) {
     bindings["aria-pressed"] = derived(() => String(state.pressed.value));
     bindings.onKeyDown = (event: KeyboardEvent) => {

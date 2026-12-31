@@ -7,7 +7,6 @@ import {
   AppBarActions,
   AppBarIdentity,
   AppBarTitle,
-  Icon,
   PageFrame,
   PageFrameHeader,
   Sidebar,
@@ -17,6 +16,7 @@ import {
   SidebarTrigger,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 const navigation = [
   {

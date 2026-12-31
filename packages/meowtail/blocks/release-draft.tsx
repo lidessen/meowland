@@ -5,9 +5,7 @@ import {
   Callout,
   CalloutBody,
   CalloutTitle,
-  Icon,
   Inline,
-  Markdown,
   PageFrame,
   PageFrameHeader,
   Prose,
@@ -17,6 +15,8 @@ import {
   copyTextToClipboard,
   createTextareaController,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { Markdown } from "meowtail/content";
 import { uiTokens } from "meowtail/theme";
 
 const initial = `# What's new in Atlas 2.4

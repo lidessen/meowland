@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Callout, CalloutBody, CalloutIcon, CalloutTitle, Icon, Prose } from "meowtail";
+import { Callout, CalloutBody, CalloutIcon, CalloutTitle, Prose } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 export const CalloutAnnotations = defineStory({
   id: "callout",

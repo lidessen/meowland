@@ -10,11 +10,11 @@ import {
   NativeSelect,
   NativeSelectOption,
   Select,
-  createMeowtail,
   createNativeSelectController,
   createSelectController,
   type NativeSelectState,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
 test("the native selector has one public name during the family migration", () => {

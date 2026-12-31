@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Tool, Inline, Progress, Stack, TaskList, Text } from "meowtail";
+import { Tool } from "meowtail/chat";
+import { Inline, Progress, Stack, TaskList, Text } from "meowtail";
 import { Measure } from "./specimen";
 
 export const ProgressRingStory = defineStory({

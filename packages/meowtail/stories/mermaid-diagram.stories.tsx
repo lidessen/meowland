@@ -1,15 +1,13 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
+import { ActionRow, Button, Grid } from "meowtail";
 import {
-  ActionRow,
-  Button,
-  Grid,
   MermaidDiagram,
   MermaidDiagramActions,
   MermaidDiagramCaption,
   MermaidDiagramTitle,
-} from "meowtail";
+} from "meowtail/content";
 import { Specimen, Specimens } from "./specimen";
 
 const release = `flowchart LR

@@ -3,13 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Chart,
-  admitSeries,
-  createMeowtail,
-  niceTicks,
-  type ChartSeries,
-} from "../../../src/index";
+import { createMeowtail } from "../../../src/registry";
+import { Chart, admitSeries, niceTicks, type ChartSeries } from "../../../src/content";
 import { barRect, linePath, valueDomain } from "../../../src/components/chart-scale";
 
 function renderHtml(node: unknown) {

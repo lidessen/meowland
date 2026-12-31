@@ -25,6 +25,7 @@ import {
   type SelectionChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface AutocompleteItemData {
   value: string;
@@ -354,6 +355,7 @@ export function Autocomplete(
     ],
     children: <context.Provider value={scope}>{children}</context.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Autocomplete.meta = {
@@ -421,11 +423,13 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 export function AutocompleteTrigger({ render, ref, children, ...props }: AutocompletePartProps) {
   const scope = useAutocomplete();
   const bindings = suggestionTriggerBindings(props, scope, ref, children);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <button {...bindings} />;
 }
 export interface AutocompleteContentProps extends AutocompletePartProps {
@@ -466,6 +470,7 @@ export function AutocompleteContent({
         }),
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function AutocompleteList({ render, ref, children, ...props }: AutocompletePartProps) {
@@ -476,6 +481,7 @@ export function AutocompleteList({ render, ref, children, ...props }: Autocomple
       <AutocompleteItemDescription />
     </AutocompleteItem>
   ));
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function AutocompleteItem({
@@ -526,6 +532,7 @@ export function AutocompleteItemDescription(props: AutocompleteItemPartProps) {
 export function AutocompleteEmpty({ render, ref, children, ...props }: AutocompletePartProps) {
   const scope = useAutocomplete();
   const bindings = suggestionEmptyBindings(props, scope, scope.state.value, ref, children);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
 export function AutocompleteStatus(props: AutocompletePartProps) {

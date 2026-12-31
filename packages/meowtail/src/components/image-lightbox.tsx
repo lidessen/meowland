@@ -25,6 +25,7 @@ import {
   type DialogProps,
 } from "./dialog";
 import { ImagePreview, type ImagePreviewProps } from "./image-preview";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type ImageLightboxController = DialogController;
 export function createImageLightboxController(): ImageLightboxController {
@@ -181,6 +182,7 @@ export function ImageLightboxImage({
       />
     )),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.open! }) : <div {...bindings} />;
 }
 export interface ImageLightboxCaptionProps extends DialogPartProps {}

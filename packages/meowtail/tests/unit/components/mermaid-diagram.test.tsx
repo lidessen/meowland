@@ -1,12 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import {
-  createMeowtail,
-  MermaidDiagram,
-  MermaidDiagramActions,
-  MermaidDiagramTitle,
-} from "meowtail";
+import { createMeowtail } from "meowtail/registry";
+import { MermaidDiagram, MermaidDiagramActions, MermaidDiagramTitle } from "meowtail/content";
 
 test("server output shows the source as text and draws nothing", () => {
   const html = renderToHtmlWithRuntime(

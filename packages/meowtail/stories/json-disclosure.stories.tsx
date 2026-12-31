@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { JsonTree } from "meowtail";
+import { JsonTree } from "meowtail/content";
 import { Specimen, Specimens } from "./specimen";
 
 export const JsonDisclosureStory = defineStory({

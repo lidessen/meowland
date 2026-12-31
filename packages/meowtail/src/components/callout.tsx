@@ -13,6 +13,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 
 import { elementId } from "../shared/element-id";
 import { calloutOptions } from "./callout.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { calloutOptions } from "./callout.options";
 
@@ -45,7 +46,7 @@ function useCallout() {
  * before CalloutBody as direct children. The title names the aside when present.
  */
 export function Callout(
-  { children, render, ref, ...props }: CalloutProps,
+  { children, tone: _tone, render, ref, ...props }: CalloutProps,
   context: Context<typeof Callout>,
 ) {
   const title = signal<ReadableSignal<string> | undefined>(undefined);
@@ -66,6 +67,7 @@ export function Callout(
     ref: [composePartRef(context.parts.root), ref],
     children: <calloutContext.Provider value={scope}>{children}</calloutContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <aside {...bindings} />;
 }
 
@@ -88,6 +90,7 @@ export function CalloutTitle({ id, render, ref, ...props }: CalloutPartProps) {
     id: deferStaticAttribute(titleId),
     ref: [composePartRef(scope.parts.title), () => release, ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <strong {...bindings} />;
 }
 
@@ -99,6 +102,7 @@ export function CalloutIcon({ render, ref, ...props }: CalloutPartProps) {
     "aria-hidden": "true",
     ref: [composePartRef(parts.icon), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <span {...bindings} />;
 }
 
@@ -106,5 +110,6 @@ export function CalloutIcon({ render, ref, ...props }: CalloutPartProps) {
 export function CalloutBody({ render, ref, ...props }: CalloutPartProps) {
   const { parts } = useCallout();
   const bindings: Props = { ...props, ref: [composePartRef(parts.body), ref] };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }

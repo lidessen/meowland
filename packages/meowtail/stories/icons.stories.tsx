@@ -1,25 +1,19 @@
 import { h } from "meowjsx/runtime";
+import { Button, Inline, Stack, Field, FieldControl, FieldLabel, SearchInput } from "meowtail";
 import {
-  Button,
-  Inline,
-  Stack,
   AssistantMark,
   EmptyStack,
   ExternalArrowIcon,
-  Field,
-  FieldControl,
-  FieldLabel,
   GithubIcon,
   Icon,
   IconSource,
   iconNames,
-  SearchInput,
   MeowlandMark,
   NotesIcon,
   PlusIcon,
   SearchIcon,
   TasksIcon,
-} from "meowtail";
+} from "meowtail/icons";
 import { Note, Specimen, Specimens } from "./specimen";
 import { defineStory } from "meowbook";
 import { Bell, Camera, Rocket } from "meowtail/icons/lucide";

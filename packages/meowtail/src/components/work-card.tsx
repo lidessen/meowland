@@ -1,8 +1,9 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { StatusDot, type WorkStatus } from "./status-dot";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface WorkCardState {
   readonly status: ReadableSignal<WorkStatus>;
@@ -52,6 +53,7 @@ export function WorkCard(
       </workCardScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <button type="button" {...bindings} />;
 }
 WorkCard.meta = {

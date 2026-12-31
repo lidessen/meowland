@@ -1,6 +1,7 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { kbdOptions } from "./kbd.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface KbdProps extends Props, ThemedProps<typeof kbdOptions> {
   /** Display labels in reading order, fixed for the mount. */
@@ -28,6 +29,7 @@ export function Kbd(
           )),
     ref: [composePartRef(context.parts.root), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <span {...bindings} />;
 }
 Kbd.meta = {

@@ -13,7 +13,6 @@ import {
   DialogHeaderTitle,
   DialogHeaderIdentity,
   DialogHeaderActions,
-  Icon,
   SidebarMenuButton,
   SidebarMenuIcon,
   SidebarMenuLabel,
@@ -22,6 +21,7 @@ import {
   StatusDot,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 export const InitiallyOpenDrawerStory = defineStory({
   id: "drawer-initially-open",

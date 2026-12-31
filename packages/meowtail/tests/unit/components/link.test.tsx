@@ -9,8 +9,8 @@ import {
   ResourceLinkDetail,
   ResourceLinkCopy,
   ResourceLinkTrailing,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 test("an inline link is an anchor, not a whole-row resource reference", () => {
   const runtime = createRuntime();

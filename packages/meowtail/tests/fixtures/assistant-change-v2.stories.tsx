@@ -3,7 +3,8 @@ import { mapSignal, signal, type ReadableSignal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { createJsonView, parseJsonView } from "meowjsx/json";
 import { createMeowtailCatalog } from "meowtail/json";
-import { AssistantView, Button } from "meowtail";
+import { AssistantView } from "meowtail/chat";
+import { Button } from "meowtail";
 
 export const AssistantChangeStory = defineStory({
   id: "assistant-change-v2",
@@ -93,7 +94,7 @@ export const AssistantJsonChangeStory = defineStory({
   title: "Assistant · JSON change details",
   component: "AssistantView",
   render() {
-    const draft = signal<import("meowtail").AssistantDraft>({ text: "", attachments: [] });
+    const draft = signal<import("meowtail/chat").AssistantDraft>({ text: "", attachments: [] });
     const model = signal("fast");
     const receipt = signal("None");
     const catalog = createMeowtailCatalog();
@@ -125,7 +126,7 @@ export const AssistantJsonChangeStory = defineStory({
           "draft",
           (...args: unknown[]) => {
             const change = args[0] as {
-              value: import("meowtail").AssistantDraft;
+              value: import("meowtail/chat").AssistantDraft;
               reason: string;
               source: string;
             };
@@ -196,7 +197,7 @@ export const AssistantIgnoredEditStory = defineStory({
   title: "Assistant · ignored edit during submission",
   component: "AssistantView",
   render() {
-    const draft = signal<import("meowtail").AssistantDraft>({ text: "", attachments: [] });
+    const draft = signal<import("meowtail/chat").AssistantDraft>({ text: "", attachments: [] });
     const ignore = signal(false);
     let finish: (() => void) | undefined;
     return (

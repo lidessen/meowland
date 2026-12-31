@@ -4,8 +4,6 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  Attachments,
-  PromptInput,
   Dialog,
   DialogContent,
   DialogClose,
@@ -15,13 +13,12 @@ import {
   DialogHeaderDescription,
   DialogHeaderIdentity,
   DialogPanel,
-  Icon,
   Inline,
   Stack,
-  PromptInputHint,
-  PromptInputAttachments,
   PageFrameHeader,
 } from "meowtail";
+import { Attachments, PromptInput, PromptInputHint, PromptInputAttachments } from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { Measure, Note } from "./specimen";
 
 const imageUrl =

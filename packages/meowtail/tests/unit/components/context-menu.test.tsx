@@ -7,8 +7,8 @@ import {
   MenuContent,
   MenuItem,
   createContextMenuController,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { useMenuScope } from "../../../src/components/menu";
 import { mountComponent } from "./mount";
 

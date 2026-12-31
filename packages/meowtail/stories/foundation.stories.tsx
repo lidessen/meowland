@@ -28,7 +28,6 @@ import {
   FieldError,
   FieldLabel,
   Grid,
-  Icon,
   Inline,
   Input,
   LayoutItem,
@@ -43,6 +42,7 @@ import {
   Textarea,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 import { defineStory } from "meowbook";
 

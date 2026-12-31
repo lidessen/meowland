@@ -3,7 +3,6 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Icon,
   Stack,
   Menu,
   MenuTrigger,
@@ -19,6 +18,7 @@ import {
   MenuIcon,
   MenuShortcut,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Note } from "./specimen";
 
 export const MenuStory = defineStory({

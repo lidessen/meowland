@@ -16,7 +16,6 @@ import {
   FieldsetContent,
   FieldsetDescription,
   FieldsetLegend,
-  Icon,
   Input,
   NativeSelect,
   NativeSelectOption,
@@ -34,6 +33,7 @@ import {
   SidebarMenuLabel,
   Stack,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { uiTokens } from "meowtail/theme";
 
 /* Scenario data. A real app loads the saved settings and sends the changes to its own backend. */

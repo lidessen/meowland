@@ -2,7 +2,8 @@ import { uiTokens } from "meowtail/theme";
 import { h, keyed, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Conversation, MessageList, Message, Button, Stack, Inline } from "meowtail";
+import { Conversation, MessageList, Message } from "meowtail/chat";
+import { Button, Stack, Inline } from "meowtail";
 
 export const ConversationReading = defineStory({
   id: "chat-conversation",

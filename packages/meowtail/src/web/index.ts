@@ -9,5 +9,3 @@ export {
   type MeowtailThemeOptions,
   type MeowtailThemePlugin,
 } from "./theme-plugin";
-
-export { createTailwind, tailwindEngine, tailwindInput, tailwindTokens } from "./tailwind";

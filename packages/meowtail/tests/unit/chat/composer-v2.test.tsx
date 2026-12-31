@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { PromptInput, ComposerPanel, createChatComposerController } from "../../../src";
+import { PromptInput, ComposerPanel, createChatComposerController } from "../../../src/chat";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "../components/mount";
 

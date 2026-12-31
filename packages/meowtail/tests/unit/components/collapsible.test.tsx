@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Collapsible, CollapsibleSummary, createMeowtail } from "meowtail";
+import { Collapsible, CollapsibleSummary } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("Collapsible retains native semantics and host slots through its stable part contract", () => {
   const runtime = createRuntime();

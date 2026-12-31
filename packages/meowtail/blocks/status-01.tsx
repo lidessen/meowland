@@ -6,7 +6,6 @@ import {
   Empty,
   EmptyAction,
   EmptyIllustration,
-  Icon,
   Link,
   Page,
   PageFrame,
@@ -18,6 +17,7 @@ import {
   Stack,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 /**
  * Status pages built on Empty: a page that does not exist, a page that failed to load and a

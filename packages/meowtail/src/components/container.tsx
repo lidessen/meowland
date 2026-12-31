@@ -2,6 +2,7 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Props, type Context, type Child } from "meowjsx";
 import { layoutStyle } from "../shared/layout-style";
 import { containerOptions } from "./container.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { containerOptions } from "./container.options";
 
 export interface ContainerProps extends Props, ThemedProps<typeof containerOptions> {
@@ -12,7 +13,7 @@ export interface ContainerProps extends Props, ThemedProps<typeof containerOptio
 }
 /** Centers content at one of the page widths. */
 export function Container(
-  { render, children, ref, ...props }: ContainerProps,
+  { render, children, width: _width, ref, ...props }: ContainerProps,
   context: Context<typeof Container>,
 ) {
   const bindings: Props = {
@@ -21,6 +22,7 @@ export function Container(
     ref: [composePartRef(context.parts.root), ref],
     style: layoutStyle(props.style, { width: "100%", minWidth: 0, marginInline: "auto" }),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Container.meta = {

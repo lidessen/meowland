@@ -23,7 +23,6 @@ import {
   DrawerDescription,
   DrawerTitle,
   DrawerTrigger,
-  Icon,
   Menu,
   MenuContent,
   MenuIcon,
@@ -56,9 +55,10 @@ import {
   WindowTitleBarLeading,
   WindowTitleBarTitle,
   WindowTitleBarTrailing,
-  createMeowtail,
   type CommandItem,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 

@@ -1,6 +1,7 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { partAttributes } from "../internal/part-attributes";
 import { statusDotOptions } from "./status-dot.options";
 export { statusDotOptions } from "./status-dot.options";
 
@@ -28,15 +29,26 @@ export interface StatusDotProps extends Props, ThemedProps<typeof statusDotOptio
 
 /** A decorative work-status mark by default; supplying an accessible name exposes the status. */
 export function StatusDot(
-  { status = "unknown", size = 8, halo = false, className, style, ref, ...props }: StatusDotProps,
+  {
+    status = "unknown",
+    size = 8,
+    halo = false,
+    className,
+    style,
+    variant: _variant,
+    ref,
+    ...props
+  }: StatusDotProps,
   context: Context<typeof StatusDot>,
 ) {
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
+  const attributes = partAttributes([context.parts.root, ref], props);
   return (
     <span
       aria-hidden={named ? undefined : "true"}
       role={named ? "img" : undefined}
       {...props}
+      {...attributes}
       className={className}
       data-status={status}
       data-halo={derived(() => (unwrap(halo) ? "true" : undefined))}

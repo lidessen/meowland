@@ -1,15 +1,9 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  ChatBubble,
-  Message,
-  ChatProcess,
-  Sources,
-  createMeowtail,
-  MessageFooter,
-  MessageHeader,
-} from "meowtail";
+import { createMeowtail } from "meowtail/registry";
+import { ChatBubble, Message, ChatProcess, MessageFooter, MessageHeader } from "meowtail/chat";
+import { Sources } from "meowtail/content";
 
 test("message role travels through wrappers to independent bubbles without leaking to siblings", () => {
   const runtime = createRuntime();

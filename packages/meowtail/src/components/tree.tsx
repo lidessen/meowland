@@ -1,7 +1,7 @@
 import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
-import { Icon, type IconName } from "../icons/icon";
+import { Icon, type IconName } from "../internal/icons";
 import { warnWithoutName } from "../internal/accessible-name";
 import { bindAgentActions } from "../internal/agent-actions";
 import { defineController } from "../internal/controller";

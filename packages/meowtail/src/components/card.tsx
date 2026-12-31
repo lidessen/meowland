@@ -14,6 +14,7 @@ import {
 const CardDepth = createContext(0);
 
 import { cardOptions } from "./card.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { cardOptions } from "./card.options";
 
 export interface CardProps extends Props, ThemedProps<typeof cardOptions> {
@@ -33,7 +34,6 @@ export function Card(
   );
   const bindings: Props = {
     ...props,
-    variant,
     "data-card-depth": depth,
     ref: [composePartRef(context.parts.root), ref],
     children: (
@@ -44,6 +44,7 @@ export function Card(
       </CardDepth.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Card.meta = {

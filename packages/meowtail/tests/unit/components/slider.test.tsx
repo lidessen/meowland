@@ -14,9 +14,9 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
-  createMeowtail,
   createSliderController,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 const parts = (
   <>

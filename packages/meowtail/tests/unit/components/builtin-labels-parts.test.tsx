@@ -24,7 +24,6 @@ import {
   Form,
   FormActions,
   ImagePreview,
-  JsonTree,
   MetaRow,
   MetaRowProgress,
   NumberInput,
@@ -33,19 +32,16 @@ import {
   Pagination,
   Popover,
   PopoverClose,
-  CodeBlock,
   RiskConfirmation,
   RiskConfirmationAction,
-  SearchResults,
   Badge,
   TaskList,
-  Terminal,
   Toast,
   ToastClose,
-  Sources,
   WorkCard,
   WorkCardAction,
 } from "../../../src/components";
+import { JsonTree, CodeBlock, SearchResults, Terminal, Sources } from "../../../src/content";
 import {
   Attachments,
   PromptInput,

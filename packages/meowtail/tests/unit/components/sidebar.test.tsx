@@ -1,13 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Sidebar,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarSearch,
-  createMeowtail,
-} from "../../../src/index";
+import { Sidebar, SidebarFooter, SidebarHeader, SidebarSearch } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 function render(view: unknown) {
   const runtime = createRuntime();

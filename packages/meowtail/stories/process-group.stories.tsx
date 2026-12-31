@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
+import { Icon } from "meowtail/icons";
 import {
-  Icon,
   ProcessGroup,
   ProcessGroupBody,
   ProcessGroupStatus,

@@ -3,7 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Avatar, initialsFromName, createMeowtail } from "../../../src/index";
+import { Avatar, initialsFromName } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 function html(view: unknown) {
   const runtime = createRuntime();

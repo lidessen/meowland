@@ -4,6 +4,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
 import { fieldControlContext } from "../internal/field-control-context";
 import { createStatePartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface FieldState {
   readonly invalid: ReadableSignal<boolean | undefined>;
@@ -96,6 +97,7 @@ export function Field(
     ref: [composePartRef(context.parts.root), ref],
     children: <fieldScope.Provider value={scope}>{children}</fieldScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Field.meta = {
@@ -179,6 +181,7 @@ export function FieldControl({ render, ref, children, ...props }: FieldPartProps
     ),
     ref: [composePartRef(scope.parts.control), () => release, ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 

@@ -78,7 +78,7 @@ test("an entry heading follows the surrounding region and links only when given 
     </Page>,
   );
   expect(page).toMatch(
-    /<h2[^>]*entry-title[^>]*><a href="\/lead"[^>]*entry-link[^>]*>Lead<\/a><\/h2>/,
+    /<h2(?=[^>]*data-slot="entry-title")[^>]*><a(?=[^>]*href="\/lead")(?=[^>]*data-slot="entry-link")[^>]*>Lead<\/a><\/h2>/,
   );
   expect(page).toMatch(/<h3[^>]*entry-title[^>]*>Older<\/h3>/);
   expect(page).toContain("Oct 26");

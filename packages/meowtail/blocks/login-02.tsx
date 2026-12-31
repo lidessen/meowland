@@ -14,7 +14,6 @@ import {
   FieldLabel,
   Form,
   FormActions,
-  Icon,
   Input,
   Item,
   ItemContent,
@@ -34,6 +33,7 @@ import {
   Stack,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { GithubIcon } from "meowtail/icons";
 
 /* Scenario data. The product panel is the host's own marketing copy. */

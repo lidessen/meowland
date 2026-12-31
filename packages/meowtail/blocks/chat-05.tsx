@@ -3,16 +3,14 @@ import { derived, signal } from "meowjsx/signal";
 import {
   ChatProcess,
   ComposerPanel,
-  Icon,
-  Markdown,
   Message,
   PromptInputSubmitContent,
   Reasoning,
-  Stack,
-  Status,
-  Text,
   Tool,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
+import { Markdown } from "meowtail/content";
+import { Stack, Status, Text } from "meowtail";
 import { ReleaseChatFrame } from "./release-chat";
 import { ReleaseDraft } from "./release-draft";
 

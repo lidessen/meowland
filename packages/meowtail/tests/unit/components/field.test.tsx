@@ -25,8 +25,8 @@ import {
   AutocompleteInput,
   AutocompleteContent,
   AutocompleteList,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 test("Field uses explicit dynamic ids on the actual composite controls", async () => {
   const selectId = signal("choice-trigger");

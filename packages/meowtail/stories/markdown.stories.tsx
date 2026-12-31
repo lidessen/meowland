@@ -1,7 +1,8 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, CodeBlock, Markdown } from "meowtail";
+import { ActionRow, Button } from "meowtail";
+import { CodeBlock, Markdown } from "meowtail/content";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
 const reply = `## Moving the cache

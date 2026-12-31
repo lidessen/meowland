@@ -1,7 +1,8 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, Chart, type ChartSeries } from "meowtail";
+import { ActionRow, Button } from "meowtail";
+import { Chart, type ChartSeries } from "meowtail/content";
 import { Specimen, Specimens } from "./specimen";
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

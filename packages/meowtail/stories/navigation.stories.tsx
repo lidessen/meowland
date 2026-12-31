@@ -1,7 +1,8 @@
 import { h } from "meowjsx";
 import { signal, mapSignal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Badge, Icon, SidebarMenuButton, Stack } from "meowtail";
+import { Badge, SidebarMenuButton, Stack } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { SidebarMenuIcon, SidebarMenuLabel, SidebarMenuBadge } from "meowtail";
 
 export const NavigationItemsStory = defineStory({

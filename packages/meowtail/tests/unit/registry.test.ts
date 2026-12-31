@@ -4,24 +4,29 @@ import { renderToHtmlWithRuntime } from "meowjsx/web";
 import { Button } from "../../src/components/button";
 import { createMeowtail, MeowtailComponent, meowtailComponents } from "../../src/registry";
 
-test("Meowtail styles a self-describing component without a registry", () => {
+test("Meowtail components are self-describing with or without the optional runtime plugin", () => {
   const runtime = createRuntime();
-  const uninstall = runtime.use(createMeowtail());
   const view = h(Button, { variant: "outline" }, "Continue");
+  const plain = renderToHtmlWithRuntime(runtime, view);
+  expect(plain).toContain('data-slot="button"');
+  expect(plain).toContain('data-option-button-variant="outline"');
+  expect(plain).toContain('data-option-button-tone="neutral"');
+  expect(plain).toContain('data-option-button-size="default"');
+  const uninstall = runtime.use(createMeowtail());
   expect(renderToHtmlWithRuntime(runtime, view)).toContain('data-option-button-variant="outline"');
   uninstall();
-  const html = renderToHtmlWithRuntime(runtime, view);
-  expect(html).toContain('data-slot="button"');
-  expect(html).not.toContain("data-option-button-variant");
+  expect(renderToHtmlWithRuntime(runtime, view)).toBe(plain);
 });
 
-test("full catalog contains registered functions with metadata", () => {
+test("the registry catalog lists core and content components without binding to chat", () => {
   const names = meowtailComponents.map((component) => component.meta.name);
 
   expect(names).toContain("button");
-  expect(names).toContain("assistant-view");
-  expect(names).toContain("assistant-question");
-  expect(names).toContain("question");
+  expect(names).toContain("code-block");
+  expect(names).toContain("markdown");
+  expect(names).not.toContain("assistant-view");
+  expect(names).not.toContain("assistant-question");
+  expect(names).not.toContain("question");
   expect(names).not.toContain("presentation");
   expect(new Set(names).size).toBe(names.length);
   expect(MeowtailComponent.Button).toBe("button");

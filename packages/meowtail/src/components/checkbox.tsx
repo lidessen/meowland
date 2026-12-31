@@ -15,6 +15,7 @@ import {
   type ToggleState,
 } from "../internal/toggle";
 import type { ChangeDetails, ToggleChangeReason } from "../shared/change-details";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type CheckboxChecked = ToggleChecked;
 export type CheckboxCheckedChangeReason = ToggleChangeReason;
@@ -136,6 +137,7 @@ export function Checkbox(
       </toggleContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
 Checkbox.meta = {
@@ -146,6 +148,7 @@ Checkbox.meta = {
 export function CheckboxInput({ render, ref, ...props }: CheckboxPartProps) {
   const scope = useToggle("checkbox");
   const bindings = toggleInputBindings(scope, scope.parts.input!, props, ref, false);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 export function CheckboxLabel({ render, ref, ...props }: CheckboxPartProps) {
@@ -155,5 +158,6 @@ export function CheckboxLabel({ render, ref, ...props }: CheckboxPartProps) {
     htmlFor: deferStaticAttribute(scope.inputId),
     ref: [composePartRef(scope.parts.label!), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <label {...bindings} />;
 }

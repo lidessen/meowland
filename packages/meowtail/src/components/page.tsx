@@ -1,6 +1,7 @@
 import { h, type Props, type Context } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { Container } from "./container";
+import { partAttributes } from "../internal/part-attributes";
 import { pageOptions } from "./page.options";
 export { pageOptions } from "./page.options";
 import { sectionLevelContext } from "./heading-level";
@@ -38,11 +39,12 @@ const page = createPartScope<Context<typeof Page>["parts"]>("Page");
  * workspace); it fills the space it is given and never clips a column taller than that space.
  */
 export function Page(
-  { width = "content", className, children, ...props }: PageProps,
+  { width = "content", className, children, align: _align, ...props }: PageProps,
   context: Context<typeof Page>,
 ) {
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   return (
-    <div {...props} className={className} ref={[context.parts.root, props.ref]}>
+    <div {...props} {...attributes} className={className} ref={[context.parts.root, props.ref]}>
       {h(
         Container,
         { width },

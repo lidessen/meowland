@@ -4,10 +4,7 @@ import { createWebRenderer } from "meowjsx/web";
 import {
   Alert,
   AppBar,
-  ChatStatus,
-  ComposerPanel,
   PageFrame,
-  createMeowtail,
   AppBarIdentity,
   AppBarTitle,
   AppBarStatus,
@@ -16,6 +13,8 @@ import {
   PageFrameNotice,
   PageFrameFooter,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
+import { ChatStatus, ComposerPanel } from "meowtail/chat";
 import { AlertDescription } from "meowtail";
 
 function web() {

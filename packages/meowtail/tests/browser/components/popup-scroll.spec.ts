@@ -15,12 +15,8 @@ const fixture = Bun.build({
             import { h, createRuntime } from "meowjsx";
             import { createWebRenderer } from "meowjsx/web";
             import { themeAttributes } from "meowcss";
-            import {
-              Select, SelectTrigger, SelectValue, SelectContent, SelectList,
-              Combobox, ComboboxInput, ComboboxContent, ComboboxList,
-              Menu, MenuTrigger, MenuContent, MenuItem,
-              createMeowtail,
-            } from "meowtail";
+            import { Select, SelectTrigger, SelectValue, SelectContent, SelectList, Combobox, ComboboxInput, ComboboxContent, ComboboxList, Menu, MenuTrigger, MenuContent, MenuItem } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
             import { defineMeowtailTheme, standardOptions, standardPreset } from "meowtail/theme";
 
             const theme = defineMeowtailTheme({ preset: standardPreset });

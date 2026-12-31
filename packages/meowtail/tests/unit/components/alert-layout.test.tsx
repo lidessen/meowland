@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Alert, createMeowtail } from "meowtail";
+import { Alert } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { AlertDescription, AlertActions, AlertTitle } from "meowtail";
 import { defineMeowtailTheme } from "../../../src/theme";
 

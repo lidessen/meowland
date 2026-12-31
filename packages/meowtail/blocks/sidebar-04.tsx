@@ -1,15 +1,6 @@
 import { h } from "meowjsx";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Icon,
-  Stack,
-  Text,
-} from "meowtail";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Stack, Text } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ConsoleShell } from "./console-shell";
 import { ActivityList } from "./activity-list";
 

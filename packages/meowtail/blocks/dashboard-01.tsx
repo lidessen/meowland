@@ -6,10 +6,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Chart,
   Container,
   Grid,
-  Icon,
   PageFrame,
   PageHeader,
   PageHeaderActions,
@@ -25,6 +23,8 @@ import {
   Table,
   type TableRow,
 } from "meowtail";
+import { Chart } from "meowtail/content";
+import { Icon } from "meowtail/icons";
 
 /* Scenario data. A real app loads these figures and orders from its own backend. */
 const figures = [

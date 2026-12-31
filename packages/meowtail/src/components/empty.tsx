@@ -8,6 +8,7 @@ import {
   type PartProps,
 } from "../internal/part-scope";
 
+import { partAttributes } from "../internal/part-attributes";
 import { emptyOptions } from "./empty.options";
 export { emptyOptions } from "./empty.options";
 
@@ -30,16 +31,17 @@ const empty = createPartScope<Context<typeof Empty>["parts"]>("Empty");
  * development instead of being dropped.
  */
 export function Empty(
-  { title, copy, className, children, ...props }: EmptyProps,
+  { title, copy, className, children, density: _density, ...props }: EmptyProps,
   context: Context<typeof Empty>,
 ) {
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   const {
     parts: [illustration, action],
     rest,
   } = takeParts(children, EmptyIllustration, EmptyAction);
   rejectUnliftedChildren("Empty", ["EmptyIllustration", "EmptyAction"], rest);
   return (
-    <div {...props} className={className} ref={[context.parts.root, props.ref]}>
+    <div {...props} {...attributes} className={className} ref={[context.parts.root, props.ref]}>
       <empty.Provider value={context.parts}>
         <empty.Lift>{illustration}</empty.Lift>
         <strong ref={[context.parts.title]}>{title}</strong>

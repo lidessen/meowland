@@ -140,7 +140,7 @@ test("field group associates supplementary text and retains native disabled sema
   expect(html).not.toContain("<input disabled");
 });
 
-test("unthemed layouts retain semantic elements and structure without choosing visual spacing", () => {
+test("unthemed layouts keep their structure and a token-backed gap fallback", () => {
   const web = createWebRenderer(createRuntime());
   const html = web.renderToHtml(
     <Container render={(part) => <main {...part} />} width="narrow" aria-label="Workspace">
@@ -160,7 +160,8 @@ test("unthemed layouts retain semantic elements and structure without choosing v
   expect(html).toContain("flex-wrap:nowrap");
   expect(html).toContain("justify-content:space-between");
   expect(html).toContain("grid-template-columns:repeat(3, minmax(0, 1fr))");
-  expect(html).not.toContain("gap:");
+  expect(html).toContain("gap:var(--ui-space-panel, 24px)");
+  expect(html).toContain("gap:var(--ui-space-group, 8px)");
 });
 
 test("layout themes can change spacing independently from structure and uninstall cleanly", () => {

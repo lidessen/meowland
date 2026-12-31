@@ -3,22 +3,24 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Attachments,
-  PromptInput,
-  ChatStatus,
   Select,
   SelectContent,
   SelectIndicator,
   SelectList,
   SelectTrigger,
   SelectValue,
-  Icon,
   Inline,
   Stack,
+} from "meowtail";
+import {
+  Attachments,
+  PromptInput,
+  ChatStatus,
   PromptInputHint,
   PromptInputTrailing,
   PromptInputAttachments,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { Measure } from "./specimen";
 
 export const ComposerFooterStory = defineStory({

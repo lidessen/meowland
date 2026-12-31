@@ -14,6 +14,7 @@ import {
   type ScrollAreaController,
   type ScrollAreaVisibility,
 } from "../internal/scroll-area";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { createScrollAreaController };
 export type { ScrollAreaAxis, ScrollAreaController, ScrollAreaVisibility };
@@ -68,6 +69,7 @@ export function ScrollArea(
     ref: [composePartRef(context.parts.root), ref, engine.attachRoot],
     children: content,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 ScrollArea.meta = {
@@ -83,6 +85,7 @@ export function ScrollAreaViewport({ render, children, ref, ...props }: ScrollAr
     ref: [composePartRef(scope.parts.viewport), ref, scope.engine.attachViewport],
     children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 export function ScrollAreaContent({ render, children, ref, ...props }: ScrollAreaPartProps) {
@@ -92,6 +95,7 @@ export function ScrollAreaContent({ render, children, ref, ...props }: ScrollAre
     ref: [composePartRef(scope.parts.content), ref, scope.engine.attachContent],
     children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 export function ScrollAreaScrollbar({
@@ -113,6 +117,7 @@ export function ScrollAreaScrollbar({
     ],
     children: <axisContext.Provider value={axis}>{children}</axisContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 export function ScrollAreaThumb({
@@ -137,11 +142,13 @@ export function ScrollAreaThumb({
       if (!event.defaultPrevented) scope.engine.drag(axis, event);
     },
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 export function ScrollAreaCorner({ render, children, ref, ...props }: ScrollAreaPartProps) {
   const scope = useScrollArea();
   const bindings: Props = { ...props, ref: [composePartRef(scope.parts.corner), ref], children };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 export function ScrollAreaScrollToEnd({
@@ -162,5 +169,6 @@ export function ScrollAreaScrollToEnd({
       if (!event.defaultPrevented) scope.engine.scrollToEnd();
     },
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <button {...bindings} />;
 }

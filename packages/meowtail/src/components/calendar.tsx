@@ -1,6 +1,6 @@
 import { h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { batch, derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import {
   dateInMonth,
   dayOf,
@@ -25,6 +25,7 @@ import {
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type CalendarValueChangeReason = Exclude<SelectionChangeReason, "arrow-key">;
 export type { CalendarMonthChangeReason };
@@ -467,6 +468,7 @@ export function Calendar(
       children,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 

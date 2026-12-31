@@ -1,6 +1,6 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, isSignal, unwrap } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 
 export interface SpinnerProps extends Props {
   label?: never;

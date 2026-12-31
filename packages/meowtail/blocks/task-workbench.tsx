@@ -8,7 +8,8 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { uiTokens } from "meowtail/theme";
-import { Button, Icon, SearchInput, Stack, type SearchInputProps } from "meowtail";
+import { Button, SearchInput, Stack, type SearchInputProps } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { RecordList, type ConsoleRecord, type ConsoleRecordGroup } from "./console-parts";
 
 export interface TaskWorkbenchProps {

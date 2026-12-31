@@ -5,15 +5,9 @@ import {
   AppBarIdentity,
   AppBarTitle,
   Button,
-  ComposerPanel,
-  Conversation,
-  Icon,
-  Message,
-  MessageList,
   PageFrame,
   PageFrameFooter,
   PageFrameHeader,
-  PromptInputSubmitContent,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -30,6 +24,14 @@ import {
   createSidebarProviderController,
   type SidebarProviderController,
 } from "meowtail";
+import {
+  ComposerPanel,
+  Conversation,
+  Message,
+  MessageList,
+  PromptInputSubmitContent,
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 
 /* Scenario data. A real app loads the history and streams replies from its own model. */
 const history = [

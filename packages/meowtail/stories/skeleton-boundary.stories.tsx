@@ -11,12 +11,12 @@ import {
   Field,
   FieldControl,
   FieldLabel,
-  Icon,
   Inline,
   Input,
   SkeletonBoundary,
   Stack,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { SchemePair } from "./scheme-pair";
 
 const copy = {

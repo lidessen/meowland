@@ -63,18 +63,15 @@
     "./agent": {
       "types": "./dist/src/agent/index.d.ts",
       "import": "./dist/src/agent/index.js"
+    },
+    "./content": {
+      "types": "./dist/src/content/index.d.ts",
+      "import": "./dist/src/content/index.js"
+    },
+    "./tailwind": {
+      "types": "./dist/src/tailwind/index.d.ts",
+      "import": "./dist/src/tailwind/index.js"
     }
-  },
-  "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
-    "@shikijs/langs": "4.6.1",
-    "clsx": "2.1.1",
-    "lucide": "1.59.0",
-    "marked": "18.0.12",
-    "pele": "1.13.0",
-    "shiki": "4.6.1",
-    "tailwind-merge": "3.7.1",
-    "tailwindcss": "4.3.5"
   },
   "peerDependencies": {
     "meowjsx": "^0.3.0-alpha.5",
@@ -94,5 +91,18 @@
     "type": "git",
     "url": "git+https://github.com/lidessen/meowland.git",
     "directory": "packages/meowtail"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
+  },
+  "optionalDependencies": {
+    "@shikijs/langs": "4.6.1",
+    "clsx": "2.1.1",
+    "lucide": "1.59.0",
+    "marked": "18.0.12",
+    "pele": "1.13.0",
+    "shiki": "4.6.1",
+    "tailwind-merge": "3.7.1",
+    "tailwindcss": "4.3.5"
   }
 }

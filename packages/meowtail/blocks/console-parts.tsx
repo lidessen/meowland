@@ -15,12 +15,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Tool,
-  ComposerPanel,
   DescriptionItem,
   DescriptionItemTerm,
   DescriptionList,
-  Icon,
   Inline,
   Item,
   ItemLeading,
@@ -36,8 +33,9 @@ import {
   Text,
   type WorkStatus,
   type TaskListEntry,
-  PromptInputTrailing,
 } from "meowtail";
+import { Tool, ComposerPanel, PromptInputTrailing } from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
 /** The record states an agent console shows. Each maps to one work status. */

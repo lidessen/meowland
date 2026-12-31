@@ -2,6 +2,7 @@ import { type Props, type Context, h } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { nestedHeadingLevel } from "./heading-level";
 import { createPartScope, type PartProps } from "../internal/part-scope";
+import { partAttributes } from "../internal/part-attributes";
 import { resourceCardOptions } from "./resource-card.options";
 
 export { resourceCardOptions } from "./resource-card.options";
@@ -28,11 +29,12 @@ const card = createPartScope<Context<typeof ResourceCard>["parts"]>("ResourceCar
  * `Page` or `Section`.
  */
 export function ResourceCard(
-  { className, children, ...props }: ResourceCardProps,
+  { className, children, variant: _variant, ...props }: ResourceCardProps,
   context: Context<typeof ResourceCard>,
 ) {
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   return (
-    <article {...props} className={className} ref={[context.parts.root, props.ref]}>
+    <article {...props} {...attributes} className={className} ref={[context.parts.root, props.ref]}>
       <card.Provider value={context.parts}>{children}</card.Provider>
     </article>
   );

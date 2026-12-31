@@ -4,7 +4,6 @@ import { render } from "meowjsx/web";
 import { defineStory } from "meowbook";
 import {
   SidebarMenuButton,
-  Conversation,
   Input,
   PageFrame,
   PageHeader,
@@ -24,15 +23,13 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
-  ChatFrame,
-  PromptInput,
   Inline,
-  Icon,
   Grid,
   PageFrameHeader,
   PageFrameToolbar,
-  PromptInputTrailing,
 } from "meowtail";
+import { Conversation, ChatFrame, PromptInput, PromptInputTrailing } from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { SidebarMenuLabel } from "meowtail";
 import { defineMeowtailTheme, uiTokens } from "meowtail/theme";

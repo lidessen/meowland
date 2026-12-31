@@ -16,8 +16,8 @@ import {
   PageHeader,
   Progress,
   Stack,
-  Terminal,
 } from "meowtail";
+import { Terminal } from "meowtail/content";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { uiTokens } from "meowtail/theme";
 

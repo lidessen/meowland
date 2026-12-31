@@ -1,14 +1,13 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
+import { Button, Stack } from "meowtail";
 import {
-  Button,
   ChatHeader,
   ChatStatus,
-  Stack,
   ChatHeaderActions,
   ChatHeaderControls,
   ChatHeaderStatus,
-} from "meowtail";
+} from "meowtail/chat";
 
 export const ChatHeaderStory = defineStory({
   id: "chat-header",

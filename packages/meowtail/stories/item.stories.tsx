@@ -8,9 +8,9 @@ import {
   ItemTrailing,
   ItemLeading,
   ItemMeta,
-  Icon,
   Stack,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Measure } from "./specimen";
 
 export const ItemStory = defineStory({

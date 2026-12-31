@@ -80,7 +80,7 @@ export function tailwindEngine(): ClassEngine {
   if (shared) return shared;
   let compiler: { build(candidates: string[]): string } | undefined;
   // Tailwind's compiler and default theme load on demand, outside the entry chunk.
-  const ready = Promise.all([import("tailwindcss"), import("./tailwind-theme.generated")])
+  const ready = Promise.all([import("tailwindcss"), import("../web/tailwind-theme.generated")])
     .then(([{ compile }, { tailwindThemeCss }]) =>
       compile(tailwindInput, {
         async loadStylesheet(id) {

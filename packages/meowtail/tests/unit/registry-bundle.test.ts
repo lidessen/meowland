@@ -29,8 +29,10 @@ async function bundleSource(contents: string) {
 
 test("Button-only public registry bundle excludes optional engines from every output", async () => {
   const entryPath = Bun.resolveSync("meowtail", repository);
+  const registryPath = Bun.resolveSync("meowtail/registry", repository);
   const outputs = await bundleSource(`
-    import { Button, createMeowtail } from ${JSON.stringify(entryPath)};
+    import { Button } from ${JSON.stringify(entryPath)};
+    import { createMeowtail } from ${JSON.stringify(registryPath)};
     export const plugin = createMeowtail();
     export const component = Button;
   `);
@@ -41,8 +43,10 @@ test("Button-only public registry bundle excludes optional engines from every ou
 
 test("registration alone leaves theme delivery and the focus tracker out", async () => {
   const entryPath = Bun.resolveSync("meowtail", repository);
+  const registryPath = Bun.resolveSync("meowtail/registry", repository);
   const outputs = await bundleSource(`
-    import { Button, createMeowtail } from ${JSON.stringify(entryPath)};
+    import { Button } from ${JSON.stringify(entryPath)};
+    import { createMeowtail } from ${JSON.stringify(registryPath)};
     export const plugin = createMeowtail();
     export const component = Button;
   `);

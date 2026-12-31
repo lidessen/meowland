@@ -3,7 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, Table, type TableRow } from "../../../src/index";
+import { Table, type TableRow } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 const columns = [
   { id: "order", header: "Order", width: 124, minWidth: 88 },

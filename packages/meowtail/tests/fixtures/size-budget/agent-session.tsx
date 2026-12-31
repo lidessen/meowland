@@ -2,7 +2,9 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { Button, Icon, createMeowtail } from "meowtail";
+import { Button } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
 import {
   AssistantView,
   ChatFrame,

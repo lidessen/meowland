@@ -1,17 +1,9 @@
 import { expect, test } from "bun:test";
 import { createRuntime, Fragment, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import {
-  Card,
-  CardContent,
-  CodeBlock,
-  createMeowtail,
-  Grid,
-  ItemGroup,
-  Stack,
-  Table,
-  Terminal,
-} from "../../../src/index";
+import { Card, CardContent, Grid, ItemGroup, Stack, Table } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
+import { CodeBlock, Terminal } from "../../../src/content";
 import { mountComponent } from "./mount";
 
 const columns = [{ id: "name", header: "Name" }];

@@ -1,7 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { bindAgentActions } from "../internal/agent-actions";
 import { defineController } from "../internal/controller";
 import { shortcutLayerPriority } from "../internal/popup";
@@ -22,6 +22,7 @@ import { activeElementInRoot } from "../shared/dom-root";
 import { Button } from "./button";
 import { Drawer, DrawerContent } from "./drawer";
 import { sidebarCompactBelow } from "./sidebar-provider.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type { SidebarProviderState } from "../internal/sidebar-shell";
 export type SidebarOpenChangeReason = PopupChangeReason;
@@ -363,6 +364,7 @@ export function SidebarInset(
     children,
     ref: [composePartRef(context.parts.root), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, shell.state) : <main {...bindings} />;
 }
 SidebarInset.meta = { name: "sidebar-inset", parts: ["root"] } as const;
@@ -422,6 +424,7 @@ export function SidebarTrigger(
         shell.pressTrigger(event.currentTarget, shortcutOrigin(event));
     },
   };
+  attachPartAttributes(bindings);
   if (render) return render({ ...bindings, children }, shell.state);
   return (
     <Button {...bindings} variant="quiet" size="icon">

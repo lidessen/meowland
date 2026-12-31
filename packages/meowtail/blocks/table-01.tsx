@@ -7,7 +7,6 @@ import {
   Container,
   Empty,
   EmptyAction,
-  Icon,
   Inline,
   LayoutItem,
   NativeSelect,
@@ -28,6 +27,7 @@ import {
   type TableRow,
   type TableSort,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 /* Scenario data. A real app queries its backend with the same filter, sort and page. */
 interface Customer {

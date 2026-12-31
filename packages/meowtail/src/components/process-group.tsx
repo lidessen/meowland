@@ -1,7 +1,8 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { createPartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface ProcessGroupProps extends Props {
   open?: MaybeSignal<boolean>;
@@ -25,6 +26,7 @@ export function ProcessGroup(
     ref: [composePartRef(context.parts.root), ref],
     children: <processScope.Provider value={context.parts}>{children}</processScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <details {...bindings} />;
 }
 ProcessGroup.meta = {

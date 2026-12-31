@@ -3,7 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, DeltaBar } from "../../../src/index";
+import { DeltaBar } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 function renderer() {
   return createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));

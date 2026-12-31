@@ -2,7 +2,6 @@ import { h, keyed } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
   Button,
-  CodeBlock,
   Empty,
   Grid,
   Inline,
@@ -20,6 +19,7 @@ import {
   TabsPanel,
   Text,
 } from "meowtail";
+import { CodeBlock } from "meowtail/content";
 import { uiTokens } from "meowtail/theme";
 import {
   exchanges,

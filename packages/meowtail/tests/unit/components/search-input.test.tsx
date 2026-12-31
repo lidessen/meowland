@@ -8,8 +8,8 @@ import {
   FieldError,
   FieldLabel,
   SearchInput,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 test("SearchInput keeps native input semantics and Field associations without a runtime visual plugin", () => {
   const runtime = createRuntime();

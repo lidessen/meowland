@@ -54,11 +54,11 @@ export function ConversationLatest(
  * Do not combine with an application-owned scroll controller. Children can use MessageList.
  */
 export function Conversation(
-  { children, labels, ref, ...props }: ConversationProps,
+  { children, labels, latestPlacement, ref, ...props }: ConversationProps,
   context: Context<typeof Conversation>,
 ) {
   const hidden = signal(true);
-  const reserve = derived(() => unwrap(props.latestPlacement) === "below");
+  const reserve = derived(() => unwrap(latestPlacement) === "below");
   const controller = createScrollAreaController();
   configureScrollAreaForChat(
     controller,

@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { createPartScope } from "../internal/part-scope";
 import { statOptions } from "./stat.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { statOptions } from "./stat.options";
 
@@ -19,7 +20,7 @@ const statScope = createPartScope<Context<typeof Stat>["parts"]>("Stat");
 
 /** A summary figure with a label, a value, and optional supporting detail. */
 export function Stat(
-  { children, ref, render, ...props }: StatProps,
+  { children, density: _density, ref, render, ...props }: StatProps,
   context: Context<typeof Stat>,
 ) {
   const bindings: Props = {
@@ -27,6 +28,7 @@ export function Stat(
     ref: [composePartRef(context.parts.root), ref],
     children: <statScope.Provider value={context.parts}>{children}</statScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Stat.meta = {

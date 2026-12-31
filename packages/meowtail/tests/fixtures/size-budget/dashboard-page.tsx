@@ -9,10 +9,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Chart,
   Container,
   Grid,
-  Icon,
   PageFrame,
   PageHeader,
   PageHeaderActions,
@@ -26,10 +24,12 @@ import {
   StatValue,
   Status,
   Table,
-  createMeowtail,
   type TableColumn,
   type TableRow,
 } from "meowtail";
+import { Chart } from "meowtail/content";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, type MeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 

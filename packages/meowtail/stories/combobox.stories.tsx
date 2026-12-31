@@ -13,9 +13,9 @@ import {
   FieldControl,
   FieldDescription,
   FieldLabel,
-  Icon,
   Stack,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Measure, Specimen, Specimens } from "./specimen";
 
 export const ComboboxStory = defineStory({

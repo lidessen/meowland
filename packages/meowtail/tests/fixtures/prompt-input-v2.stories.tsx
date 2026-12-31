@@ -3,12 +3,12 @@ import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   AssistantView,
-  Button,
   PromptInput,
   createChatComposerController,
   type AssistantDraft,
   type ComposerTrigger,
-} from "meowtail";
+} from "meowtail/chat";
+import { Button } from "meowtail";
 
 export const PromptInputV2Story = defineStory({
   id: "chat-composer-v2",

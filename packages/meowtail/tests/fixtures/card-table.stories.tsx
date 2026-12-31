@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Card, CardContent, CodeBlock, Stack, Table } from "meowtail";
+import { Card, CardContent, Stack, Table } from "meowtail";
+import { CodeBlock } from "meowtail/content";
 import { SystemStatus } from "../../blocks/system-status";
 
 function files(name: string) {

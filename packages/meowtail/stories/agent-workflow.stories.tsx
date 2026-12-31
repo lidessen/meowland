@@ -4,7 +4,6 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  CodeBlock,
   Inline,
   LayoutItem,
   ResourceLink,
@@ -13,11 +12,11 @@ import {
   ResourceLinkDetail,
   ResourceLinkCopy,
   ResourceLinkTrailing,
-  Sources,
   Stack,
   Text,
   type WorkStatus,
 } from "meowtail";
+import { CodeBlock, Sources } from "meowtail/content";
 import {
   AssistantView,
   ChatProcess,

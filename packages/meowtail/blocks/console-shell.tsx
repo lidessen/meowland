@@ -10,7 +10,6 @@ import {
   Card,
   CardContent,
   CommandTrigger,
-  Icon,
   Inline,
   PageFrame,
   Sidebar,
@@ -26,6 +25,7 @@ import {
   PageFrameHeader,
   Button,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 export interface ConsoleShellProps {
   /** Workspace name beside the mark at the top of the sidebar. */

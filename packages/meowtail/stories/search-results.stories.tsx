@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { SearchResults } from "meowtail";
+import { SearchResults } from "meowtail/content";
 import { Specimen, Specimens } from "./specimen";
 
 export const SearchResultsStory = defineStory({

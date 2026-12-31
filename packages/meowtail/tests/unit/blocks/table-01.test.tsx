@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { CustomersTable } from "../../../blocks/table-01";
-import { createMeowtail } from "../../../src/index";
+import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "../components/mount";
 
 async function flush() {

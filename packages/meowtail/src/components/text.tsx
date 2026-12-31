@@ -9,6 +9,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
  * Section and PageHeader, and code with the code components.
  */
 import { textOptions } from "./text.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { textOptions } from "./text.options";
 
 export interface TextProps extends Props, ThemedProps<typeof textOptions> {
@@ -23,10 +24,11 @@ export interface TextProps extends Props, ThemedProps<typeof textOptions> {
  * native elements (`strong`, `em`, `small`) inside it.
  */
 export function Text(
-  { render, children, ref, ...props }: TextProps,
+  { render, children, variant: _variant, ref, ...props }: TextProps,
   context: Context<typeof Text>,
 ) {
   const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <p {...bindings} />;
 }
 Text.meta = {

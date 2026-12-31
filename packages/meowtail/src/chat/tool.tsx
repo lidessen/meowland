@@ -1,5 +1,6 @@
 import { h, type Context, type Props } from "meowjsx";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { toolOptions } from "./tool.options";
 export { toolOptions } from "./tool.options";
@@ -86,6 +87,7 @@ export function Tool(
     retryDisabled = false,
     cancelDisabled = false,
     labels,
+    density: _density,
     ref,
     ...props
   }: ToolProps,
@@ -136,16 +138,18 @@ export function Tool(
     onRetry !== undefined ||
     onCancel !== undefined;
   const headerProps = onActivate !== undefined ? { type: "button", onClick: onActivate } : null;
+  const rootBindings: Props = {
+    ...props,
+    className: props.className,
+    "data-status": status,
+    "data-tool-interactive": interactive ? "true" : undefined,
+    "data-tool-collapsible": reveals ? "true" : undefined,
+    ref: [parts.root, ref],
+  };
+  attachPartAttributes(rootBindings, props);
   return h(
     reveals ? "details" : "div",
-    {
-      ...props,
-      className: props.className,
-      "data-status": status,
-      "data-tool-interactive": interactive ? "true" : undefined,
-      "data-tool-collapsible": reveals ? "true" : undefined,
-      ref: [parts.root, ref],
-    },
+    rootBindings,
     <>
       {h(
         onActivate !== undefined ? "button" : reveals ? "summary" : "div",

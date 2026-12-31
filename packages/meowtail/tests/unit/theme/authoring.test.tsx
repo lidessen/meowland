@@ -3,7 +3,7 @@ import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
 import { auditCSS, cx } from "meowcss";
 import { css, parts } from "meowcss/meowjsx";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import {
   standardAuditRules,
   standardFoundationStyles,

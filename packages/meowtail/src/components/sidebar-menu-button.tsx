@@ -13,6 +13,7 @@ import { createStatePartScope, development } from "../internal/part-scope";
 import { useSidebarShell } from "../internal/sidebar-shell";
 import { useSidebarMenuParts } from "./sidebar-content";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 type MenuButtonParts = {
   [K in keyof Context<typeof SidebarMenuButton>["parts"]]: PartDescriptor<string, string>;
@@ -160,6 +161,7 @@ export function SidebarMenuButton(
     ],
     children: <itemContext.Provider value={scope}>{children}</itemContext.Provider>,
   };
+  attachPartAttributes(bindings);
   const element = (own: Props) =>
     render ? (
       render(
@@ -236,6 +238,7 @@ function textPart(
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   try {
     return render ? render(bindings, item.state) : <span {...bindings} />;
   } catch (error) {

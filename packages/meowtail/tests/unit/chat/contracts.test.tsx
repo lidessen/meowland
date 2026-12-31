@@ -3,17 +3,17 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
+import { Card } from "../../../src";
 import {
   Attachments,
   PromptInput,
   ConversationLatest,
-  Card,
   MessageListItem,
   Tool,
   PromptInputSubmitContent,
   ToolDetail,
   PromptInputHint,
-} from "../../../src/index";
+} from "../../../src/chat";
 
 const { renderToHtml } = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
 

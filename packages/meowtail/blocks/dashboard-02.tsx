@@ -1,5 +1,6 @@
 import { h } from "meowjsx";
-import { Icon, Stack, Status } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { Stack, Status } from "meowtail";
 import { SystemStatus, WorkSummary } from "./system-status";
 import { consoleShell } from "./console-data";
 

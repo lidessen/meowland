@@ -4,7 +4,8 @@ import { createRuntime, defaultRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer, render } from "meowjsx/web";
 import { mountStyles } from "meowcss/web";
-import { Button, createMeowtail } from "meowtail";
+import { Button } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { createMeowtailTheme, focusModalityAttribute } from "meowtail/web";
 

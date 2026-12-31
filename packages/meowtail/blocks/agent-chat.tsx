@@ -10,7 +10,13 @@ import {
   Task,
   Tool,
   ComposerPanel,
-  Icon,
+  MessageAvatar,
+  TaskFooter,
+  PromptInputHint,
+  PromptInputTrailing,
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
+import {
   Inline,
   LayoutItem,
   Stack,
@@ -20,10 +26,6 @@ import {
   Shimmer,
   type WorkStatus,
   type TaskListEntry,
-  MessageAvatar,
-  TaskFooter,
-  PromptInputHint,
-  PromptInputTrailing,
 } from "meowtail";
 import type { RunStep } from "./console-parts";
 

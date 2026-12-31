@@ -6,7 +6,7 @@ import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { containedHost, HostContext, hostEdgeSignal } from "../shared/host-context";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { selectColumnWidth, tableMinWidth } from "./table.options";
 import {
   createActivationOrigin,

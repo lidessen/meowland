@@ -3,6 +3,7 @@ import { h, useContext, type Props, type Context } from "meowjsx";
 import { derived, unwrap } from "meowjsx/signal";
 
 import { CardHostBoundary, HostContext } from "../shared/host-context";
+import { partAttributes } from "../internal/part-attributes";
 import { cardContentOptions } from "./card-content.options";
 export { cardContentOptions } from "./card-content.options";
 
@@ -18,8 +19,9 @@ export function CardContent(
 ) {
   const boundary = useContext(CardHostBoundary);
   const hostEdge = derived(() => (unwrap(boundary) ? "contained" : (unwrap(edge) ?? "contained")));
+  const attributes = partAttributes([context.parts.root, ref], props);
   return (
-    <div {...props} edge={edge} className={className} ref={[context.parts.root, ref]}>
+    <div {...props} {...attributes} className={className} ref={[context.parts.root, ref]}>
       <HostContext.Provider value={hostEdge}>{children}</HostContext.Provider>
     </div>
   );

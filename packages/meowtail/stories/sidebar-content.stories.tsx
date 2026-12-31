@@ -2,7 +2,8 @@ import { NavigationData } from "../blocks/navigation-data";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Icon, Stack, Badge } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { Stack, Badge } from "meowtail";
 import { Measure } from "./specimen";
 
 export const SidebarContentStory = defineStory({

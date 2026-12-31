@@ -7,7 +7,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Icon,
   Input,
   Item,
   ItemLeading,
@@ -24,6 +23,7 @@ import {
   AppBarActions,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ui } from "meowtail/theme";
 import { NavigationData } from "../blocks/navigation-data";
 

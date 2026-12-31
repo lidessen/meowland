@@ -241,10 +241,15 @@ const entry = path.join(sourceRoot, "index.ts");
 const theme = path.join(sourceRoot, "theme/index.ts");
 const highlighter = path.join(sourceRoot, "syntax-highlight.ts");
 
-test("theme and registry imports do not reach the syntax highlighter", () => {
+const registry = path.join(sourceRoot, "registry/index.ts");
+const content = path.join(sourceRoot, "content/index.ts");
+const chat = path.join(sourceRoot, "chat/index.ts");
+
+test("theme, root components and registry registration do not reach the syntax highlighter", () => {
   const reached = new Set<string>([
     ...reach(theme, ["defineMeowtailTheme", "chatStyles"]),
-    ...reach(entry, ["Button", "createMeowtail"]),
+    ...reach(entry, ["Button"]),
+    ...reach(registry, ["createMeowtail"]),
   ]);
   expect(reached.has(highlighter)).toBe(false);
   expect([...reached].some((file) => file.endsWith(`${path.sep}code-block.tsx`))).toBe(false);
@@ -252,7 +257,10 @@ test("theme and registry imports do not reach the syntax highlighter", () => {
 });
 
 test("code surfaces still reach the syntax highlighter", () => {
-  for (const binding of ["CodeBlock", "AssistantView"]) {
-    expect(reach(entry, [binding]).has(highlighter)).toBe(true);
+  for (const [root, binding] of [
+    [content, "CodeBlock"],
+    [chat, "AssistantView"],
+  ] as const) {
+    expect(reach(root, [binding]).has(highlighter)).toBe(true);
   }
 });

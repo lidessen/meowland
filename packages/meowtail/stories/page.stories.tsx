@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Container,
-  Icon,
   ItemGroup,
   Item,
   ItemContent,
@@ -34,6 +33,7 @@ import {
   SectionTitle,
   Toolbar,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { AlertDescription, AlertActions } from "meowtail";
 
 export const PageStory = defineStory({

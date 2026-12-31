@@ -1,5 +1,6 @@
 import { h } from "meowjsx";
-import { Button, Icon, Page, Text } from "meowtail";
+import { Button, Page, Text } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { WorkbenchShell } from "./workbench-shell";
 import { ActivityList } from "./activity-list";
 

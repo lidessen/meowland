@@ -6,7 +6,7 @@ import {
   ComposerPanel,
   createAssistantViewController,
   createComposerPanelController,
-} from "../../../src";
+} from "../../../src/chat";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "../components/mount";
 

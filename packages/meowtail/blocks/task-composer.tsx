@@ -11,10 +11,6 @@ import {
   SelectSearch,
   SelectList,
   SelectEmpty,
-  ComposerPanel,
-  createChatComposerController,
-  type PromptInputProps,
-  Icon,
   Grid,
   Inline,
   Item,
@@ -34,11 +30,17 @@ import {
   Badge,
   Text,
   type SelectItemData,
+} from "meowtail";
+import {
+  ComposerPanel,
+  createChatComposerController,
+  type PromptInputProps,
   type ComposerTrigger,
   PromptInputHint,
   PromptInputAttachments,
   PromptInputTrailing,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { PageHeaderCopy, PageHeaderTitle } from "meowtail";
 import {
   SegmentedControlLabel,

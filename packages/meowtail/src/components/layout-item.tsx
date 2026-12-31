@@ -1,6 +1,7 @@
 import { composePartRef, h, type Props, type Context, type Child } from "meowjsx";
 import type { LayoutAlign } from "./layout-types";
 import { layoutStyle } from "../shared/layout-style";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 /** Placement belongs to the direct child, independently of its content's layout. */
 export interface LayoutItemProps extends Props {
@@ -40,6 +41,7 @@ export function LayoutItem(
       minHeight: 0,
     }),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 LayoutItem.meta = { name: "layout-item", parts: ["root"] } as const;

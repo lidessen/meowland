@@ -3,6 +3,7 @@ import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
+import { partAttributes } from "../internal/part-attributes";
 import { progressOptions } from "./progress.options";
 export { progressOptions } from "./progress.options";
 
@@ -33,14 +34,16 @@ function normalizeProgress(rawValue: number | undefined, rawMax: number) {
 
 /** Native progress: a known amount, or an indeterminate bar when value is omitted. */
 export function Progress(
-  { value, max = 1, className, children, ref, ...props }: ProgressProps,
+  { value, max = 1, className, children, shape: _shape, tone: _tone, ref, ...props }: ProgressProps,
   context: Context<typeof Progress>,
 ) {
   // Normalize once so the native bar and the ring agree on clamping and invalid values.
   const state = derived(() => normalizeProgress(unwrap(value), unwrap(max)));
   warnWithoutName("Progress", props);
+  const attributes = partAttributes([context.parts.root, ref], props);
   return (
     <div
+      {...attributes}
       className={className}
       style={derived(() => `--progress-share: ${state.value.share}`)}
       ref={[context.parts.root, ref]}

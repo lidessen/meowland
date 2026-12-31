@@ -1,8 +1,9 @@
 import { defineStyleProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Context, type Props } from "meowjsx";
 import { layoutOptions, justifyStyle, type LayoutProps } from "./layout-types";
-import { layoutStyle } from "../shared/layout-style";
+import { gapStyle, layoutStyle } from "../shared/layout-style";
 import { containedHost } from "../shared/host-context";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface InlineProps extends LayoutProps {
   wrap?: boolean;
@@ -13,6 +14,9 @@ export function Inline(
     align = "center",
     justify = "start",
     wrap = true,
+    gap = "section",
+    rowGap = "auto",
+    columnGap = "auto",
     render,
     children,
     ref,
@@ -32,8 +36,10 @@ export function Inline(
       justifyContent: justifyStyle(justify),
       minWidth: 0,
       minHeight: 0,
+      ...gapStyle(gap, rowGap, columnGap),
     }),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Inline.meta = {

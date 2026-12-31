@@ -8,10 +8,10 @@ import {
   FieldDescription,
   FieldLabel,
   PathPicker,
-  createMeowtail,
   createPathPickerController,
   type PathPickerProps,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "./mount";
 

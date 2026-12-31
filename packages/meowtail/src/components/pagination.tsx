@@ -1,6 +1,6 @@
 import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
@@ -8,6 +8,7 @@ import {
   createChangeDetails,
   type ChangeDetails,
 } from "../shared/change-details";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type PaginationEntry =
   | { kind: "page"; page: number }
@@ -272,6 +273,7 @@ export function Pagination(
     ],
     children: content,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <nav {...bindings} />;
 }
 Pagination.meta = {

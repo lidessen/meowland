@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { TokenInput, createMeowtail, createTokenInputController } from "../../../src/index";
+import { TokenInput, createTokenInputController } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { defineMeowtailTheme } from "../../../src/theme";
 import { mountComponent } from "./mount";
 

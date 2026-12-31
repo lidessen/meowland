@@ -6,7 +6,6 @@ import {
   AppBarTitle,
   Badge,
   Button,
-  Icon,
   Item,
   ItemContent,
   ItemDescription,
@@ -33,8 +32,8 @@ import {
   Stack,
   Status,
   Text,
-  type IconName,
 } from "meowtail";
+import { Icon, type IconName } from "meowtail/icons";
 
 /* Scenario data. A real app supplies its own destinations and products. */
 const destinations: readonly { id: string; label: string; icon: IconName; badge?: string }[] = [

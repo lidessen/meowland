@@ -15,6 +15,7 @@ import {
   type ToggleState,
 } from "../internal/toggle";
 import type { ChangeDetails, ToggleChangeReason } from "../shared/change-details";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type SwitchCheckedChangeReason = ToggleChangeReason;
 export type SwitchState = ToggleState<boolean>;
@@ -129,6 +130,7 @@ export function Switch(
       </toggleContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
 Switch.meta = {
@@ -139,6 +141,7 @@ Switch.meta = {
 export function SwitchInput({ render, ref, ...props }: SwitchPartProps) {
   const scope = useToggle("switch");
   const bindings = toggleInputBindings(scope, scope.parts.input!, props, ref, true);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state as SwitchState) : <input {...bindings} />;
 }
 export function SwitchLabel({ render, ref, ...props }: SwitchPartProps) {
@@ -148,6 +151,7 @@ export function SwitchLabel({ render, ref, ...props }: SwitchPartProps) {
     htmlFor: deferStaticAttribute(scope.inputId),
     ref: [composePartRef(scope.parts.label!), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state as SwitchState) : <label {...bindings} />;
 }
 export function SwitchTrack({ render, ref, ...props }: SwitchPartProps) {
@@ -158,6 +162,7 @@ export function SwitchTrack({ render, ref, ...props }: SwitchPartProps) {
     "data-checked": derived(() => scope.state.checked.value === true),
     ref: [composePartRef(scope.parts.track!), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state as SwitchState) : <span {...bindings} />;
 }
 export function SwitchThumb({ render, ref, ...props }: SwitchPartProps) {
@@ -167,5 +172,6 @@ export function SwitchThumb({ render, ref, ...props }: SwitchPartProps) {
     "aria-hidden": "true",
     ref: [composePartRef(scope.parts.thumb!), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state as SwitchState) : <span {...bindings} />;
 }

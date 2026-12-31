@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import {
   NavigationData as SidebarContent,
   type BlockNavigationItem,

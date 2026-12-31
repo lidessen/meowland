@@ -11,21 +11,6 @@ import {
   ActionRailSubmit,
   ActionRailTrailing,
   Button,
-  PromptInput,
-  PromptInputAttachments,
-  PromptInputHint,
-  PromptInputSubmitContent,
-  PromptInputTrailing,
-  Message,
-  MessageAvatar,
-  MessageFooter,
-  MessageHeader,
-  Task,
-  TaskFooter,
-  Tool,
-  ToolDetail,
-  ComposerPanel,
-  ComposerPanelMeta,
   DescriptionItem,
   DescriptionItemTerm,
   Collapsible,
@@ -41,8 +26,25 @@ import {
   Sidebar,
   SidebarFooter,
   SidebarHeader,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
+import {
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputHint,
+  PromptInputSubmitContent,
+  PromptInputTrailing,
+  Message,
+  MessageAvatar,
+  MessageFooter,
+  MessageHeader,
+  Task,
+  TaskFooter,
+  Tool,
+  ToolDetail,
+  ComposerPanel,
+  ComposerPanelMeta,
+} from "../../../src/chat";
 
 function render(view: unknown) {
   const runtime = createRuntime();

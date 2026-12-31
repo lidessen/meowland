@@ -6,18 +6,15 @@ import {
   AppBarIdentity,
   AppBarTitle,
   Button,
-  ChatFrame,
-  Conversation,
-  Icon,
   Inline,
   LayoutItem,
-  MessageList,
-  MessageListContent,
   PageFrame,
   PageFrameFooter,
   Separator,
   Stack,
 } from "meowtail";
+import { ChatFrame, Conversation, MessageList, MessageListContent } from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { chatTokens, uiTokens } from "meowtail/theme";
 
 /** The transcript and the optional document keep their own scroll position and drafts. */

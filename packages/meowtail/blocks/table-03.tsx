@@ -4,7 +4,6 @@ import {
   Button,
   Checkbox,
   CheckboxInput,
-  CodeBlock,
   Empty,
   Grid,
   Inline,
@@ -17,6 +16,7 @@ import {
   Status,
   Text,
 } from "meowtail";
+import { CodeBlock } from "meowtail/content";
 import { uiTokens } from "meowtail/theme";
 import {
   gatewayShell,

@@ -1,5 +1,6 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type PresenceStatus = "online" | "busy" | "waiting" | "error" | "idle";
 
@@ -35,6 +36,7 @@ export function ChatStatus(
       </span>,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <span {...bindings} />;
 }
 

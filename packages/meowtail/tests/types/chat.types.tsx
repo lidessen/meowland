@@ -14,10 +14,10 @@ import {
   MessageList,
   ChatStatus,
   Tool,
-  Sources,
   ToolDetail,
   PromptInputHint,
-} from "../../src/index";
+} from "../../src/chat";
+import { Sources } from "../../src/content";
 
 const chat: JSX.Element = (
   <ChatFrame>

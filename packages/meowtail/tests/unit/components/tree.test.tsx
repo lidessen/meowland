@@ -5,7 +5,8 @@ import { createWebRenderer } from "meowjsx/web";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
 import { createAgentBridge } from "../../../src/agent";
-import { Tree, createMeowtail, createTreeController, type TreeItem } from "../../../src/index";
+import { Tree, createTreeController, type TreeItem } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 function html(view: unknown) {
   const runtime = createRuntime();

@@ -1,6 +1,6 @@
 import { h, defaultRuntime } from "meowjsx";
 import { render } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 import { standardOptions, defineMeowtailTheme, chatStyles } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";

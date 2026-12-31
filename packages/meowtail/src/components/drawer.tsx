@@ -3,6 +3,7 @@ import { dialogAgentOwner } from "../internal/dialog-agent";
 import { HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
 import type { MaybeSignal } from "meowjsx/signal";
 import { projectDialogPart } from "../internal/dialog-preset";
+import { layoutStyle } from "../shared/layout-style";
 import {
   Dialog,
   createDialogController,
@@ -93,6 +94,18 @@ export function DrawerContent({
   ...props
 }: DrawerContentProps) {
   const parts = useDrawer();
+  // The start-edge sheet keeps its position even when no stylesheet is loaded.
+  const placement: Record<string, string | number> = {
+    position: "fixed",
+    inset: "0 auto 0 0",
+    boxSizing: "border-box",
+    width: "min(300px, 86vw)",
+    maxWidth: "none",
+    height: "100dvh",
+    maxHeight: "none",
+    margin: 0,
+    overflow: "hidden",
+  };
   return (
     <DialogContent
       {...props}
@@ -100,7 +113,8 @@ export function DrawerContent({
         <HostContext.Provider value={hostEdgeSignal(edge)}>{children}</HostContext.Provider>
       }
       render={(bindings, state) => {
-        const value = projectDialogPart(bindings, parts.content, ref);
+        const projected = projectDialogPart(bindings, parts.content, ref);
+        const value = { ...projected, style: layoutStyle(projected.style, placement) };
         return render ? render(value, state) : <dialog {...value} />;
       }}
     />

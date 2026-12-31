@@ -16,7 +16,6 @@ import {
   FieldLabel,
   Form,
   FormActions,
-  Icon,
   Input,
   Select,
   SelectContent,
@@ -27,6 +26,7 @@ import {
   type ComboboxItemData,
   type SelectItemData,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
 const defaultFilterStatus = "pending-owner-review";

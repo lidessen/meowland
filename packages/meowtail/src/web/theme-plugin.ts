@@ -5,18 +5,11 @@ import type { MeowtailTheme } from "../theme";
 import { chatFamilyComponents } from "../theme/families";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "./focus-modality";
-import { createTailwind } from "./tailwind";
 import { pageAttribute } from "../shared/page-attribute";
 
 export interface MeowtailThemeOptions {
   /** The theme every Web mount delivers, from `defineMeowtailTheme` in `meowtail/theme`. */
   readonly theme: MeowtailTheme;
-  /**
-   * Whether Tailwind utility classes on rendered elements get their CSS, compiled at runtime by
-   * Tailwind's own compiler with Meowland tokens under shadcn's names. Defaults to true; await
-   * the plugin's `ready` before the first render to avoid a flash of unstyled utilities.
-   */
-  readonly tailwind?: boolean;
   /** The root selection, such as `standardOptions.select({ scheme: "dark" })`; a Signal stays live. */
   readonly config?: MaybeSignal<Selection>;
   /**
@@ -27,7 +20,7 @@ export interface MeowtailThemeOptions {
   readonly page?: boolean;
 }
 
-/** The theme plugin; `ready` settles once utility CSS can be built (at once without Tailwind). */
+/** The theme plugin; `ready` settles once the theme delivery is available. */
 export type MeowtailThemePlugin = RuntimePlugin & { readonly ready: Promise<void> };
 
 /** The documents whose page a theme plugin paints, with the number of mounts holding it. */
@@ -129,8 +122,7 @@ function prepare(
  * The runtime plugin that makes each Web mount render styled: it puts the theme's stylesheet in
  * the container's document (shared with any other holder of the same text), binds the theme
  * attributes to the container, paints the page with the theme's canvas and color scheme (unless
- * `page: false`) and tracks focus modality. It also gives Tailwind utility classes their CSS
- * (see `tailwind`). Install it next to `createMeowtail`:
+ * `page: false`) and tracks focus modality. Install it next to `createMeowtail`:
  *
  * ```ts
  * const theme = createMeowtailTheme({ theme: defineMeowtailTheme({ families: [chatStyles] }) });
@@ -140,39 +132,23 @@ function prepare(
  * await theme.ready;
  * ```
  *
- * Static output does not mount it; deliver the theme CSS at build time, use `themeAttributes`
- * there, and build utility CSS with `createTailwind().cssText()` after its `ready`.
+ * Tailwind utilities are a separate opt-in plugin from `meowtail/tailwind`. Static output does
+ * not mount the theme plugin; deliver the theme CSS at build time and use `themeAttributes`
+ * there.
  */
 export function createMeowtailTheme(options: MeowtailThemeOptions): MeowtailThemePlugin {
-  const scanner = options.tailwind === false ? undefined : createTailwind();
   const missingFamily = familyWarning(options.theme);
   return {
     name: "meowtail-theme",
-    ready: scanner?.ready ?? Promise.resolve(),
-    render:
-      missingFamily && scanner?.render
-        ? (context, next) => {
-            missingFamily(context.vnode);
-            return scanner.render!(context, next);
-          }
-        : missingFamily
-          ? (context, next) => {
-              missingFamily(context.vnode);
-              return next(context.vnode);
-            }
-          : scanner?.render,
+    ready: Promise.resolve(),
+    render: missingFamily
+      ? (context, next) => {
+          missingFamily(context.vnode);
+          return next(context.vnode);
+        }
+      : undefined,
     prepareContainer(context) {
-      const releaseTheme = prepare(options, context);
-      try {
-        const releaseScanner = scanner?.prepareContainer?.(context);
-        return () => {
-          releaseScanner?.();
-          releaseTheme?.();
-        };
-      } catch (error) {
-        releaseTheme?.();
-        throw error;
-      }
+      return prepare(options, context);
     },
   };
 }

@@ -23,6 +23,7 @@ import {
 } from "../shared/change-details";
 import { focusElementIfAvailable } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 const interactiveDescendantSelector =
   'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], iframe, [contenteditable]:not([contenteditable="false" i]), [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="treeitem"]';
@@ -346,6 +347,7 @@ export function RadioGroup(
       </radioGroupPresentation.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <fieldset {...bindings} />;
 }
 RadioGroup.meta = {
@@ -556,6 +558,7 @@ export function RadioGroupItem({
       </itemContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   try {
     return render ? render(bindings, state) : <label {...bindings} />;
   } catch (error) {

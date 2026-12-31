@@ -2,6 +2,7 @@ import { type Props, type Context, h } from "meowjsx";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
+import { partAttributes } from "../internal/part-attributes";
 import { descriptionListOptions } from "./description-list.options";
 export { descriptionListOptions } from "./description-list.options";
 
@@ -11,11 +12,12 @@ export interface DescriptionListProps extends Props, ThemedProps<typeof descript
 
 /** Related terms and values share a natural label column within the available width. */
 export function DescriptionList(
-  { children, ...props }: DescriptionListProps,
+  { children, layout: _layout, ...props }: DescriptionListProps,
   context: Context<typeof DescriptionList>,
 ) {
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   return (
-    <dl {...props} ref={[context.parts.root, props.ref]}>
+    <dl {...props} {...attributes} ref={[context.parts.root, props.ref]}>
       {children}
     </dl>
   );

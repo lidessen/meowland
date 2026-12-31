@@ -10,6 +10,7 @@ import {
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { HostContext, hostEdgeSignal } from "../shared/host-context";
 import { itemGroupOptions } from "./item-group.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { itemGroupOptions } from "./item-group.options";
 
 export interface ItemGroupProps extends Props, ThemedProps<typeof itemGroupOptions> {
@@ -20,7 +21,7 @@ export const itemGroupScope = createContext(false);
 
 /** Groups records in one frame with dividers, inset highlights or a contiguous selection. */
 export function ItemGroup(
-  { render, ref, children, ...props }: ItemGroupProps,
+  { render, ref, children, variant: _variant, ...props }: ItemGroupProps,
   context: Context<typeof ItemGroup>,
 ) {
   const hostEdge = hostEdgeSignal(useContext(HostContext));
@@ -31,6 +32,7 @@ export function ItemGroup(
     ref: [composePartRef(context.parts.root), ref],
     children: <itemGroupScope.Provider value={true}>{children}</itemGroupScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 ItemGroup.meta = {

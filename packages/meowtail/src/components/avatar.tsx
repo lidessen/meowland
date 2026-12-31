@@ -2,6 +2,7 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Props, type Context } from "meowjsx";
 import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 
+import { partAttributes } from "../internal/part-attributes";
 import { avatarOptions } from "./avatar.options";
 export { avatarOptions } from "./avatar.options";
 
@@ -30,9 +31,10 @@ export function initialsFromName(name: string): string {
 
 /** A face or the initials that remain while the image is missing or fails to load. */
 export function Avatar(
-  { name, src, alt, className, ...props }: AvatarProps,
+  { name, src, alt, className, size: _size, ...props }: AvatarProps,
   context: Context<typeof Avatar>,
 ) {
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   const state = signal<"loading" | "loaded" | "error">("loading");
   const decorative = alt === "";
   let image: HTMLImageElement | undefined;
@@ -50,6 +52,7 @@ export function Avatar(
       aria-label={decorative ? undefined : alt || name}
       aria-hidden={decorative ? "true" : undefined}
       {...props}
+      {...attributes}
       className={className}
       ref={[context.parts.root, props.ref]}
     >

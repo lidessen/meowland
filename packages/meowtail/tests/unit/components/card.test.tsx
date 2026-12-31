@@ -10,8 +10,8 @@ import {
   CardHeader,
   CardTitle,
   Button,
-  createMeowtail,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("composed cards retain heading hierarchy, host semantics and actions without a runtime visual plugin", () => {
   const runtime = createRuntime();

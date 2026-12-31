@@ -1,7 +1,7 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors/roving-focus";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { warnControlledConflict } from "../internal/part-scope";

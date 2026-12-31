@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { css, defineOptions, defineTheme, defineTokens, themeAttributes } from "meowcss";
 import { compile } from "tailwindcss";
-import { tailwindInput } from "../../../src/web/tailwind";
+import { tailwindInput } from "../../../src/tailwind/index";
 import { tailwindThemeCss } from "../../../src/web/tailwind-theme.generated";
 
 test("layered utilities beat theme defaults while unlayered host rules keep precedence", async ({

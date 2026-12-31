@@ -35,6 +35,7 @@ import {
   type TabsListObserver,
 } from "./tabs.layout";
 import { tabsCount, tabsIndex } from "./tabs.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { tabsCount, tabsIndex } from "./tabs.options";
 
 export type TabsChangeReason = SelectionChangeReason;
@@ -298,6 +299,7 @@ export function Tabs(
     ],
     children: <tabsScope.Provider value={scope}>{containedHost(children)}</tabsScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Tabs.meta = {
@@ -379,6 +381,7 @@ export function TabsList({ render, ref, ...props }: TabsPartProps) {
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 
@@ -397,6 +400,7 @@ export function TabsIndicator({ render, ref, ...props }: TabsPartProps) {
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
 
@@ -464,6 +468,7 @@ export function TabsTab({ render, ref, id, value, disabled = false, ...props }: 
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <button type="button" {...bindings} />;
 }
 
@@ -503,5 +508,6 @@ export function TabsPanel({
     children: <HostContext.Provider value={hostEdgeSignal(edge)}>{children}</HostContext.Provider>,
     ref: [composePartRef(scope.parts.panel), () => release, ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }

@@ -3,6 +3,7 @@ import { Button, type ButtonProps } from "./button";
 import { createRovingFocus } from "../behaviors";
 import { createStatePartScope } from "../internal/part-scope";
 import { activeElementInRoot } from "../shared/dom-root";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface ToolbarProps extends Props {
   /** Supply the name with aria-label or aria-labelledby. */
@@ -193,6 +194,7 @@ export function Toolbar(
     ],
     children: <toolbarScope.Provider value={scope}>{children}</toolbarScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Toolbar.meta = { name: "toolbar", parts: ["root", "group", "separator", "item"] } as const;

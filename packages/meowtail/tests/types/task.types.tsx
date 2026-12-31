@@ -1,17 +1,15 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import {
-  Task,
   Button,
   ResourceLink,
   ResourceLinkIcon,
   ResourceLinkTitle,
   ResourceLinkCopy,
   ResourceLinkTrailing,
-  type TaskProgress,
   type WorkStatus,
-  TaskFooter,
-} from "../../src/index";
+} from "../../src";
+import { Task, type TaskProgress, TaskFooter } from "../../src/chat";
 
 const state = signal<WorkStatus>("queued");
 const progress = signal<TaskProgress | undefined>(undefined);

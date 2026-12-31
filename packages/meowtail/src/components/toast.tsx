@@ -1,7 +1,9 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
+import { layoutStyle } from "../shared/layout-style";
 import { Button, type ButtonProps, type ButtonState } from "./button";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type ToastPriority = "normal" | "high";
 export interface ToastState {
@@ -48,6 +50,7 @@ export function Toast(
     ref: [composePartRef(context.parts.root), ref],
     children: <toastScope.Provider value={scope}>{children}</toastScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Toast.meta = { name: "toast", parts: ["root", "title", "description", "action", "close"] } as const;
@@ -102,14 +105,31 @@ export function ToastRegion(
   context: Context<typeof ToastRegion>,
 ) {
   const state: ToastRegionState = { side: signal(side), align: signal(align) };
+  // Positioned structurally so notifications stay anchored with or without a stylesheet.
+  const placement: Record<string, string | number> = {
+    position: "fixed",
+    zIndex: 1000,
+    maxWidth: "calc(100vw - 32px)",
+    pointerEvents: "none",
+    ...(side === "top"
+      ? { top: "var(--ui-space-panel, 24px)" }
+      : { bottom: "var(--ui-space-panel, 24px)" }),
+    ...(align === "start"
+      ? { insetInlineStart: "var(--ui-space-panel, 24px)", alignItems: "flex-start" }
+      : align === "center"
+        ? { insetInlineStart: "50%", transform: "translateX(-50%)", alignItems: "center" }
+        : { insetInlineEnd: "var(--ui-space-panel, 24px)", alignItems: "flex-end" }),
+  };
   const bindings: Props = {
     "aria-label": derived(() => unwrap(labels)?.region ?? "Notifications"),
     ...props,
+    style: layoutStyle(props.style, placement),
     "data-side": state.side,
     "data-align": state.align,
     ref: [composePartRef(context.parts.root), ref],
     children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <section {...bindings} />;
 }
 ToastRegion.meta = { name: "toast-region", parts: ["root"] } as const;

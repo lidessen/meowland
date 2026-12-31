@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
-import { Status, createMeowtail } from "../../../src";
+import { Status } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 defaultRuntime.use(createMeowtail());
 

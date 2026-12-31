@@ -25,6 +25,7 @@ import {
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import type { PopoverAnchor } from "./popover";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type MenuOpenChangeReason = PopupChangeReason;
 /** How an `open()` request ended: the next close, an abort, or the menu unmounting. */
@@ -312,6 +313,7 @@ export function Menu(
     ],
     children: <menuContext.Provider value={scope}>{children}</menuContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: state }) : <div {...bindings} />;
 }
 Menu.meta = {
@@ -430,6 +432,7 @@ export function MenuTrigger({
       if (scope.state.value) scope.focusEdge();
     },
   };
+  attachPartAttributes(bindings);
   return render ? (
     render(bindings, { open: scope.state })
   ) : (
@@ -542,6 +545,7 @@ export function MenuContent({
       if (match) scope.roving.focus(match.key);
     },
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
 }
 export interface MenuSubContentProps extends MenuContentProps {}
@@ -704,6 +708,7 @@ export function MenuItem(
       scope.closeTree("close-press", clickOrigin, details.source);
     },
   };
+  attachPartAttributes(bindings);
   return render ? (
     render(bindings, { disabled: unavailable, pending, error })
   ) : (
@@ -801,6 +806,7 @@ function part(
   return ({ children, render, ref, ...props }: MenuPartProps) => {
     const scope = useMenuScope();
     const bindings: Props = { ...props, role, ref: [composePartRef(scope.parts[name]), ref] };
+    attachPartAttributes(bindings);
     return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
   };
 }

@@ -11,21 +11,23 @@ import {
   SelectSearch,
   SelectTrigger,
   SelectValue,
-  ComposerPanel,
-  Icon,
   Menu,
   MenuTrigger,
   MenuContent,
   MenuItem,
   Stack,
   StatusDot,
+  Button,
+} from "meowtail";
+import {
+  ComposerPanel,
   type ComposerSuggestion,
   type ComposerTrigger,
   PromptInputHint,
   PromptInputAttachments,
   PromptInputTrailing,
-  Button,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { Measure } from "./specimen";
 
 const tasks = [

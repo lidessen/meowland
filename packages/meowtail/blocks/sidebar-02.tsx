@@ -11,12 +11,8 @@ import {
   Avatar,
   Badge,
   Button,
-  ChatStatus,
   Collapsible,
   CollapsibleSummary,
-  ComposerPanel,
-  Conversation,
-  Icon,
   Inline,
   Menu,
   MenuContent,
@@ -25,14 +21,10 @@ import {
   MenuLabel,
   MenuSeparator,
   MenuTrigger,
-  Message,
-  MessageList,
-  MessageListDate,
   PageFrame,
   PageFrameFooter,
   PageFrameHeader,
   PageFrameNotice,
-  PromptInputSubmitContent,
   SearchInput,
   Sidebar,
   SidebarContent,
@@ -51,6 +43,16 @@ import {
   SidebarTrigger,
   Text,
 } from "meowtail";
+import {
+  ChatStatus,
+  ComposerPanel,
+  Conversation,
+  Message,
+  MessageList,
+  MessageListDate,
+  PromptInputSubmitContent,
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 
 /* Scenario data. A real app supplies its own groups, user and messages. */
 const groups = [

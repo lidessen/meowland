@@ -1,6 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { createPartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface ResourceLinkPartProps extends Props {
   render?: (props: Props) => Child;
@@ -28,6 +29,7 @@ export function ResourceLink(
     ref: [composePartRef(context.parts.root), ref],
     children: <linkScope.Provider value={context.parts}>{children}</linkScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <button type="button" {...bindings} />;
 }
 ResourceLink.meta = {

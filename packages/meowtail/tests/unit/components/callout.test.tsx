@@ -3,7 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Callout, CalloutBody, CalloutIcon, CalloutTitle, createMeowtail } from "meowtail";
+import { Callout, CalloutBody, CalloutIcon, CalloutTitle } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 
 function renderer() {

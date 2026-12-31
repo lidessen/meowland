@@ -2,7 +2,6 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Icon,
   ItemGroup,
   Item,
   ItemContent,
@@ -27,6 +26,7 @@ import {
   Badge,
   Status,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import {
   PageHeaderCopy,
   PageHeaderTitle,

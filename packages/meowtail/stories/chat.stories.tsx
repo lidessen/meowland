@@ -1,9 +1,8 @@
 import { h, signal } from "meowjsx/runtime";
 import { derived } from "meowjsx/signal";
 import { defineStory } from "meowbook";
+import { Button, createButtonController } from "meowtail";
 import {
-  Button,
-  createButtonController,
   Attachments,
   PromptInput,
   ChatFrame,
@@ -16,15 +15,14 @@ import {
   MessageActions,
   MessageList,
   ChatProcess,
-  Sources,
   ChatStatus,
   Tool,
-  Icon,
-  AssistantMark,
   MessageAvatar,
   PromptInputHint,
   ToolDetail,
-} from "meowtail";
+} from "meowtail/chat";
+import { Sources } from "meowtail/content";
+import { Icon, AssistantMark } from "meowtail/icons";
 import { Note } from "./specimen";
 
 export const MessagePartsStory = defineStory({

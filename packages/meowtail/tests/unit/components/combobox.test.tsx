@@ -18,8 +18,8 @@ import {
   Field,
   FieldControl,
   FieldLabel,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 function mount(view: unknown, shadow = false) {
   const before = Object.getOwnPropertyDescriptors(globalThis);
   const dom = new Window();

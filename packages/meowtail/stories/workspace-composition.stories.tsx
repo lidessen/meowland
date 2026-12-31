@@ -10,7 +10,6 @@ import {
   FieldControl,
   FieldDescription,
   FieldLabel,
-  Icon,
   Inline,
   Input,
   ItemGroup,
@@ -31,6 +30,7 @@ import {
   Status,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
 export const WorkspaceCompositionStory = defineStory({

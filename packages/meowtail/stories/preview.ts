@@ -5,7 +5,8 @@ import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, NativeSelect, NativeSelectOption } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
+import { NativeSelect, NativeSelectOption } from "meowtail";
 import { css } from "meowcss/meowjsx";
 import { compileTokens, type TokenSet } from "meowcss";
 import {

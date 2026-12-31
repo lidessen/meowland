@@ -1,6 +1,6 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 
 export interface ImagePreviewLabels {
   /** The status text while the image loads. Defaults to "Loading image". */

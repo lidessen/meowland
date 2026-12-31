@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Progress, createMeowtail } from "../../../src/index";
+import { Progress } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { progressStyles } from "../../../src/theme/components/progress.styles";
 
 function html(view: unknown) {

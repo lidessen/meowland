@@ -8,7 +8,6 @@ import {
   Avatar,
   Badge,
   CommandTrigger,
-  Icon,
   Kbd,
   PageFrame,
   PageFrameHeader,
@@ -31,8 +30,8 @@ import {
   SidebarSearch,
   SidebarTrigger,
   Text,
-  type IconName,
 } from "meowtail";
+import { Icon, type IconName } from "meowtail/icons";
 
 const frame = {
   height: "min(480px, var(--workshop-story-height))",

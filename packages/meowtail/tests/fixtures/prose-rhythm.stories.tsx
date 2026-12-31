@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { ChatBubble, Message, Prose, Stack } from "meowtail";
+import { ChatBubble, Message } from "meowtail/chat";
+import { Prose, Stack } from "meowtail";
 import { AssistantMarkdown } from "../../src/chat/assistant-markdown";
 
 function readingBlocks() {

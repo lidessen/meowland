@@ -23,7 +23,6 @@ import {
   FieldsetLegend,
   Form,
   FormActions,
-  Icon,
   Input,
   Select,
   SelectContent,
@@ -38,8 +37,9 @@ import {
   SwitchThumb,
   SwitchTrack,
   Textarea,
-  createMeowtail,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, type MeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 

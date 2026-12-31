@@ -4,7 +4,6 @@ import {
   Button,
   Collapsible,
   CollapsibleSummary,
-  Icon,
   Inline,
   Item,
   ItemContent,
@@ -20,6 +19,7 @@ import {
   Stack,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 const notes = [
   {

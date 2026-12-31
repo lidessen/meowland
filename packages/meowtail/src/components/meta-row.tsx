@@ -3,6 +3,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
 import { derived, mapSignal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
 import { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 
 export interface MetaRowLabels {
@@ -49,6 +50,7 @@ export function MetaRow(
       </metaRowScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 MetaRow.meta = {
@@ -108,6 +110,7 @@ export function MetaRowProgress(
           <span aria-hidden="true">{derived(() => `${percent.value}%`)}</span>,
         ],
       };
+      attachPartAttributes(bindings);
       return render ? render(bindings, state) : <span {...bindings} />;
     },
   );

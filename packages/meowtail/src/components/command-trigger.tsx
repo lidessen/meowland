@@ -1,6 +1,6 @@
 import { h, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { shortcutLayerPriority } from "../internal/popup";
 import { registerElementShortcut } from "../internal/shortcuts";
 import { Kbd } from "./kbd";

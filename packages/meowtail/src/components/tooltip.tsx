@@ -20,6 +20,7 @@ import type { PopupAnchor } from "../internal/popup";
 import type { ChangeDetails } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type TooltipOpenChangeReason = HoverPopupChangeReason;
 export type TooltipController = HoverPopupController;
@@ -126,6 +127,7 @@ export function Tooltip(
     "data-open": derived(() => (popup.state.open.value ? "" : undefined)),
     children: <tooltipScope.Provider value={scope}>{children}</tooltipScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <span {...bindings} />;
 }
 Tooltip.meta = {
@@ -160,6 +162,7 @@ export function TooltipTrigger({ render, ref, ...props }: TooltipPartProps) {
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <button type="button" {...bindings} />;
 }
 
@@ -223,5 +226,6 @@ export function TooltipContent({
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, popup.state) : <span {...bindings} />;
 }

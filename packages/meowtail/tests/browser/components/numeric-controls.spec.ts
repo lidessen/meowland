@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { NumberInput, NumberInputControl, createMeowtail } from "meowtail";
+import { NumberInput, NumberInputControl } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 const numberFixture = Bun.build({
   entrypoints: [resolve(import.meta.dir, "number-input-edit.fixture.tsx")],

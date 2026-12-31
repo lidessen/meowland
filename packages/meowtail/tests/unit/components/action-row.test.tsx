@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import { ActionRow, Button, CardFooter, createMeowtail, DialogFooter } from "meowtail";
+import { ActionRow, Button, CardFooter, DialogFooter } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("action rows render as plain rows; only a client measurement stacks them", () => {
   const html = renderToHtmlWithRuntime(

@@ -22,6 +22,7 @@ import {
 import { promptInputOptions } from "./prompt-input.options";
 import { Icon } from "../icons/icon";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
+import { partAttributes } from "../internal/part-attributes";
 
 export type PromptInputSubmit = (event: SubmitEvent) => void;
 export type PromptInputInput = (event: Event) => void;
@@ -138,6 +139,8 @@ export function PromptInput(
     suggestionSide = "top",
     onSubmit,
     onInput,
+    layout: _layout,
+    surface: _surface,
     children,
     className,
     ref,
@@ -519,9 +522,11 @@ export function PromptInput(
       field = undefined;
     };
   };
+  const attributes = partAttributes([parts.root, ref], props);
   return (
     <form
       {...props}
+      {...attributes}
       className={className}
       onSubmit={onSubmit}
       ref={[

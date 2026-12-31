@@ -1,7 +1,8 @@
 import type { BlockNavigationGroup as SidebarGroup, BlockNavigationItem } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Icon, Inline, SegmentedControl, Stack, StatusDot, Text, Shimmer } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { Inline, SegmentedControl, Stack, StatusDot, Text, Shimmer } from "meowtail";
 import {
   SegmentedControlLabel,
   SegmentedControlList,

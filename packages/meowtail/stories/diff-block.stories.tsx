@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { CodeBlock } from "meowtail";
+import { CodeBlock } from "meowtail/content";
 import { Specimen, Specimens } from "./specimen";
 
 export const SemanticDiffStory = defineStory({

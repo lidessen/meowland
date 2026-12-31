@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { createPartScope } from "../internal/part-scope";
 import { alertOptions } from "./alert.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { alertOptions } from "./alert.options";
 
 export interface AlertProps extends Props, ThemedProps<typeof alertOptions> {
@@ -20,7 +21,16 @@ export interface AlertPartProps extends Props {
 const alertScope = createPartScope<Context<typeof Alert>["parts"]>("Alert");
 /** One live message. Its priority controls the native announcement role. */
 export function Alert(
-  { children, priority = "polite", render, ref, ...props }: AlertProps,
+  {
+    children,
+    priority = "polite",
+    tone: _tone,
+    layout: _layout,
+    marker: _marker,
+    render,
+    ref,
+    ...props
+  }: AlertProps,
   context: Context<typeof Alert>,
 ) {
   const bindings: Props = {
@@ -30,6 +40,7 @@ export function Alert(
     ref: [composePartRef(context.parts.root), ref],
     children: <alertScope.Provider value={context.parts}>{children}</alertScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 Alert.meta = {

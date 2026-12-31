@@ -3,7 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h, signal } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { cn, defineMeowtailTheme, irisPreset, ui, uiTokens } from "meowtail/theme";
-import { createMeowtailTheme, createTailwind, tailwindEngine } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
+import { createTailwind, tailwindEngine } from "meowtail/tailwind";
 import { tailwindThemeSource } from "../../../../../scripts/tailwind-theme";
 import { tailwindThemeCss, tailwindThemeVersion } from "../../../src/web/tailwind-theme.generated";
 import { corpus } from "./shadcn-corpus";
@@ -88,7 +89,7 @@ test("createTailwind fills one sheet after ready, follows signals and leaves wit
   expect(style.isConnected).toBe(false);
 });
 
-test("createMeowtailTheme compiles utilities by default and opts out with tailwind: false", async () => {
+test("Tailwind utilities are an opt-in plug-in from meowtail/tailwind, separate from theme delivery", async () => {
   const document = documentForTest();
   const root = document.createElement("main");
   const assembled = defineMeowtailTheme({ preset: irisPreset });
@@ -98,18 +99,18 @@ test("createMeowtailTheme compiles utilities by default and opts out with tailwi
     root,
   );
   await theme.ready;
-  expect(document.querySelector("style[data-meowtail-tailwind]")?.textContent).toContain(
-    ".bg-muted",
-  );
-  mounted.unmount();
   expect(document.querySelector("style[data-meowtail-tailwind]")).toBeNull();
+  mounted.unmount();
 
-  const plain = createMeowtailTheme({ theme: assembled, tailwind: false });
-  await plain.ready;
-  const disabled = createWebRenderer(createRuntime({ plugins: [plain] })).render(
+  const scanner = createTailwind();
+  const scanned = createWebRenderer(createRuntime({ plugins: [theme, scanner] })).render(
     h("div", { className: "bg-muted" }),
     root,
   );
+  await scanner.ready;
+  expect(document.querySelector("style[data-meowtail-tailwind]")?.textContent).toContain(
+    ".bg-muted",
+  );
+  scanned.unmount();
   expect(document.querySelector("style[data-meowtail-tailwind]")).toBeNull();
-  disabled.unmount();
 });

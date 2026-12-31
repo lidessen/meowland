@@ -9,7 +9,7 @@ import { registerElementShortcut } from "../internal/shortcuts";
 import { createAnnouncements } from "../internal/announcer";
 import { dialogAgentOwner } from "../internal/dialog-agent";
 import { projectDialogPart } from "../internal/dialog-preset";
-import { Icon, type IconName } from "../icons/icon";
+import { Icon, type IconName } from "../internal/icons";
 import {
   createChangeDetails,
   type ActionChangeReason,

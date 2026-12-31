@@ -148,7 +148,9 @@ test("an inset's render receives the shell state", () => {
       </SidebarInset>
     </SidebarProvider>,
   );
-  expect(text).toContain('<section data-compact="false"');
+  expect(text).toMatch(
+    /<section(?=[^>]*data-slot="sidebar-inset")(?=[^>]*data-compact="false")[^>]*>/,
+  );
 });
 
 test("open changes report details, can be canceled and follow a controlled owner", async () => {

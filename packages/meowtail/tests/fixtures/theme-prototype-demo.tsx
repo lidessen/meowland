@@ -8,8 +8,8 @@ import {
   Input,
   NativeSelect,
   NativeSelectOption,
-  createMeowtail,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { defineTokens, themeAttributes, type Selection } from "meowcss";
 import { css, defineStyleProps, defineTheme, parts, type ThemedProps } from "meowcss/meowjsx";

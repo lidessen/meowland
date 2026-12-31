@@ -8,7 +8,6 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
-  Icon,
   Input,
   Link,
   NativeSelect,
@@ -16,6 +15,7 @@ import {
   Stack,
   Toolbar,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Specimen, Note } from "./specimen";
 
 export const IconActionStory = defineStory({

@@ -19,9 +19,9 @@ import {
   Field,
   FieldControl,
   FieldLabel,
-  Icon,
   Input,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 export const DialogFormStory = defineStory({
   id: "dialog-form",

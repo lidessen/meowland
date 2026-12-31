@@ -3,7 +3,6 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Task,
   Inline,
   ResourceLink,
   ResourceLinkIcon,
@@ -13,9 +12,8 @@ import {
   ResourceLinkTrailing,
   Stack,
   type WorkStatus,
-  type TaskProgress,
-  TaskFooter,
 } from "meowtail";
+import { Task, type TaskProgress, TaskFooter } from "meowtail/chat";
 
 export const TaskFixture = defineStory({
   id: "chat-task-boundaries",

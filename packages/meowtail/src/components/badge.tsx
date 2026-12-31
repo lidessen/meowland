@@ -1,9 +1,10 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 
 import { badgeOptions } from "./badge.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { badgeOptions } from "./badge.options";
 
 export interface BadgeLabels {
@@ -28,7 +29,18 @@ export interface BadgeProps extends Props, ThemedProps<typeof badgeOptions> {
  * interactive filter and a status carrier for a status.
  */
 export function Badge(
-  { children, render, ref, onRemove, removeLabel, labels, ...props }: BadgeProps,
+  {
+    children,
+    render,
+    ref,
+    onRemove,
+    removeLabel,
+    labels,
+    variant: _variant,
+    tone: _tone,
+    size: _size,
+    ...props
+  }: BadgeProps,
   context: Context<typeof Badge>,
 ) {
   const bindings: Props = {
@@ -49,6 +61,7 @@ export function Badge(
         ]
       : children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <span {...bindings} />;
 }
 Badge.meta = {

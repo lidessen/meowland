@@ -26,6 +26,7 @@ import { elementId } from "../shared/element-id";
 import { activeElementInRoot } from "../shared/dom-root";
 import { sectionLevelContext } from "./heading-level";
 import { containedHost } from "../shared/host-context";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type DialogOpenChangeReason = PopupChangeReason;
 export interface DialogResult {
@@ -403,6 +404,7 @@ export function DialogContent({
         if (event.key !== "Escape") onKeyDown?.(event);
       },
     };
+    attachPartAttributes(bindings);
     return render ? render(bindings, { open: scope.state }) : <dialog {...bindings} />;
   };
   return keepMounted ? content() : mapSignal(scope.present, (shown) => (shown ? content() : null));
@@ -423,6 +425,7 @@ export function DialogTitle({ render, children, ref, ...props }: DialogPartProps
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <h2 {...bindings}>{children}</h2>;
 }
 export function DialogDescription({ render, children, ref, ...props }: DialogPartProps) {
@@ -441,6 +444,7 @@ export function DialogDescription({ render, children, ref, ...props }: DialogPar
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <p {...bindings}>{children}</p>;
 }
 export function DialogClose({ render, children, ref, ...props }: DialogPartProps) {
@@ -457,6 +461,7 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
         scope.request(false, "close-press", event, typeof value === "string" ? value : undefined);
     },
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, { open: scope.state }) : <button {...bindings} />;
 }
 

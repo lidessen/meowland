@@ -427,13 +427,19 @@ export async function audit(readSource = read): Promise<Audit> {
   const registeredSymbols = new Set(registered.map((entry) => entry.split(".").at(-1)));
   const exports = new Map<string, string>();
   const controllers = new Set<string>();
-  for (const dir of ["components", "chat"]) {
-    const index = readSource(`src/${dir}/index.ts`);
+  for (const [indexPath, prefix] of [
+    ["src/components/index.ts", "src/components"],
+    ["src/chat/index.ts", "src/chat"],
+    ["src/content/index.ts", "src/components"],
+  ] as const) {
+    const index = readSource(indexPath);
     for (const match of index.matchAll(/\b(create\w+Controller)\b/g)) controllers.add(match[1]!);
-    for (const match of index.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["']/gs)) {
+    for (const match of index.matchAll(
+      /export\s*\{([^}]+)\}\s*from\s*["'](?:\.\/|\.\.\/components\/)([^"']+)["']/gs,
+    )) {
       for (const name of match[1]!.split(",").map((part) => part.trim())) {
         if (/^[A-Z]\w*$/.test(name) && !registeredSymbols.has(name))
-          exports.set(name, `src/${dir}/${match[2]}.tsx`);
+          exports.set(name, `${prefix}/${match[2]}.tsx`);
       }
     }
   }
@@ -457,9 +463,7 @@ export async function audit(readSource = read): Promise<Audit> {
     const meta = source.text.match(
       new RegExp(`${metaOwner}\\s*=\\s*\\{[\\s\\S]*?\\bname\\s*:\\s*["']([^"']+)["']`),
     );
-    const name = exports.has(symbol)
-      ? symbol.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
-      : meta?.[1];
+    const name = meta?.[1] ?? symbol.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
     if (!name) throw new Error(`Cannot resolve metadata for ${entry}`);
     components.push({ name, symbol, source: source.path });
 

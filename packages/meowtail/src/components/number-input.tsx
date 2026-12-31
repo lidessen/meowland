@@ -9,7 +9,7 @@ import {
 } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { warnControlledConflict, warnWhenUnnamed } from "../internal/part-scope";
@@ -25,6 +25,7 @@ import {
   type NumericCommitReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type NumberInputValueChangeReason = NumericChangeReason;
 export type NumberInputValueCommitReason = NumericCommitReason;
@@ -426,6 +427,7 @@ export function NumberInput(
     ],
     children: <numberContext.Provider value={scope}>{children}</numberContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 NumberInput.meta = {
@@ -507,6 +509,7 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
       (element: HTMLInputElement) => scope.attach(element),
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 function stepPart(direction: 1 | -1, { render, ref, children, ...props }: NumberInputPartProps) {
@@ -585,6 +588,7 @@ function stepPart(direction: 1 | -1, { render, ref, children, ...props }: Number
     ],
     children: children ?? <Icon name={direction > 0 ? "plus" : "minus"} size={16} />,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <button {...bindings} />;
 }
 export function NumberInputIncrement(props: NumberInputPartProps) {
@@ -602,5 +606,6 @@ export function NumberInputValue({ render, ref, children, ...props }: NumberInpu
       children ??
       derived(() => (scope.state.value.value === null ? "" : String(scope.state.value.value))),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <output {...bindings} />;
 }

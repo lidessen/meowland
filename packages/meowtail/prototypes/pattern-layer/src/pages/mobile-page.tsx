@@ -3,13 +3,6 @@ import {
   Alert,
   AppBar,
   Button,
-  Conversation,
-  Message,
-  MessageList,
-  MessageListDate,
-  ChatStatus,
-  ComposerPanel,
-  Icon,
   PageFrame,
   AppBarIdentity,
   AppBarTitle,
@@ -18,9 +11,18 @@ import {
   PageFrameHeader,
   PageFrameNotice,
   PageFrameFooter,
+} from "meowtail";
+import {
+  Conversation,
+  Message,
+  MessageList,
+  MessageListDate,
+  ChatStatus,
+  ComposerPanel,
   PromptInputHint,
   PromptInputSubmitContent,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { AlertDescription, AlertActions } from "meowtail";
 
 /**

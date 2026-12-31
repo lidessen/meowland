@@ -9,7 +9,6 @@ import {
   ActionRow,
   Button,
   Grid,
-  Icon,
   MetaRow,
   Page,
   PageFrame,
@@ -21,6 +20,7 @@ import {
   Stack,
   type SearchInputProps,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
 export interface BlockMetaItem {

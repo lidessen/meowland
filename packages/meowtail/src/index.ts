@@ -1,7 +1,4 @@
 export * from "./components";
-export * from "./chat";
-export * from "./icons";
-export * from "./registry";
 export { copyTextToClipboard } from "./clipboard";
 export {
   isDismissal,
@@ -20,5 +17,3 @@ export {
   type ToastOptions,
   type ToastHandle,
 } from "./internal/overlay-host";
-/** CodeBlock's highlighter, for hosts that render code ahead of time (a static site build). */
-export { highlightCode, highlightLanguage, type HighlightSpan } from "./syntax-highlight";

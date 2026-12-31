@@ -1,5 +1,6 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { createPartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface DialogHeaderPartProps extends Props {
   render?: (bindings: Props) => Child;
@@ -26,6 +27,7 @@ export function DialogHeader(
     ref: [composePartRef(context.parts.root), ref],
     children: <headerScope.Provider value={context.parts}>{children}</headerScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <header {...bindings} />;
 }
 DialogHeader.meta = {

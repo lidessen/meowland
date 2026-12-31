@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Props, type Context } from "meowjsx
 import { PageFrame } from "./page-frame";
 import { HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
 import type { MaybeSignal } from "meowjsx/signal";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface DialogPanelProps extends Props {
   as?: never;
@@ -29,6 +30,7 @@ export function DialogPanel(
       </HostContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;
 }
 DialogPanel.meta = { name: "dialog-panel", parts: ["root"] } as const;

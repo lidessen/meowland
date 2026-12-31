@@ -1,5 +1,7 @@
 import { h } from "meowjsx";
-import { Alert, Button, CodeBlock, Icon, Inline, Badge } from "meowtail";
+import { Alert, Button, Inline, Badge } from "meowtail";
+import { CodeBlock } from "meowtail/content";
+import { Icon } from "meowtail/icons";
 import { AlertTitle, AlertDescription } from "meowtail";
 import { ConsoleShell } from "./console-shell";
 import { TaskWorkbench } from "./task-workbench";

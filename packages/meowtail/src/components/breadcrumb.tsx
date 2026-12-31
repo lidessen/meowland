@@ -1,6 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createPartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface BreadcrumbLabels {
   /** The navigation landmark's accessible name when no `aria-label` or `aria-labelledby` is given. Defaults to "Current location". */
@@ -40,6 +41,7 @@ export function Breadcrumb(
     ref: [composePartRef(context.parts.root), ref],
     children: <breadcrumbScope.Provider value={context.parts}>{children}</breadcrumbScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <nav {...bindings} />;
 }
 Breadcrumb.meta = {

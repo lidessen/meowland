@@ -7,6 +7,7 @@ import {
   type Props,
   type PartDescriptor,
 } from "meowjsx";
+import { attachPartAttributes } from "./part-attributes";
 
 /** Props every composition part takes: a host element through `render`, plus element props. */
 export interface PartProps extends Props {
@@ -84,6 +85,7 @@ export function createStatePartScope<Value extends { parts: object; state: unkno
         ref,
       ],
     };
+    attachPartAttributes(bindings, props);
     return render ? render(bindings, value.state) : h(tag, bindings);
   };
   return { Provider: scope.Provider, use, peek: () => useContext(scope), part };
@@ -114,6 +116,7 @@ export function createPartScope<Parts extends object>(owner: string) {
       ...props,
       ref: [composePartRef(use()[name] as unknown as PartDescriptor), ref],
     };
+    attachPartAttributes(bindings, props);
     return render ? render(bindings) : h(tag, bindings);
   };
   return {

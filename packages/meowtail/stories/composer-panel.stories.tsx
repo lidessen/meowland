@@ -1,17 +1,14 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
+import { Badge, Button, MetaRow, Stack } from "meowtail";
 import {
-  Badge,
-  Button,
   ComposerPanel,
-  Icon,
-  MetaRow,
-  Stack,
   PromptInputHint,
   PromptInputSubmitContent,
   PromptInputTrailing,
   ComposerPanelMeta,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "./specimen";
 

@@ -6,10 +6,10 @@ import {
   ActionRailSubmit,
   ActionRailTrailing,
   Button,
-  Icon,
   MetaRow,
   Stack,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "../specimen";
 

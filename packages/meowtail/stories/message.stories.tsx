@@ -1,8 +1,8 @@
 // oxlint-disable-next-line no-unused-vars -- Fragment is the JSX fragment factory.
 import { h, Fragment, signal, type Child } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
+import { Button, Stack } from "meowtail";
 import {
-  Button,
   Attachments,
   ChatBubble,
   ChatFrame,
@@ -13,15 +13,14 @@ import {
   MessageListContent,
   MessageListItem,
   ChatProcess,
-  Sources,
   Tool,
-  Stack,
-  AssistantMark,
   MessageFooter,
   MessageHeader,
   ToolDetail,
   MessageAvatar,
-} from "meowtail";
+} from "meowtail/chat";
+import { Sources } from "meowtail/content";
+import { AssistantMark } from "meowtail/icons";
 import { Measure, Note } from "./specimen";
 
 const reference = {

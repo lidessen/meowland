@@ -3,7 +3,6 @@ import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   Button,
   CommandTrigger,
-  Icon,
   Inline,
   PageFrame,
   PageFrameHeader,
@@ -11,6 +10,7 @@ import {
   Status,
   Text,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { uiTokens } from "meowtail/theme";
 import type { ConsoleShellProps } from "./console-shell";
 import type { BlockNavigationItem } from "./navigation-data";

@@ -2,13 +2,6 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Question,
-  QuestionActions,
-  QuestionContent,
-  QuestionDescription,
-  QuestionEyebrow,
-  QuestionFeedback,
-  QuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -16,6 +9,15 @@ import {
   RadioGroupItemDescription,
   Textarea,
 } from "meowtail";
+import {
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionDescription,
+  QuestionEyebrow,
+  QuestionFeedback,
+  QuestionTitle,
+} from "meowtail/chat";
 import { Note } from "./specimen";
 
 export const QuestionStory = defineStory({

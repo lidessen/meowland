@@ -1,5 +1,6 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { createPartScope } from "../internal/part-scope";
+import { attachPartAttributes } from "../internal/part-attributes";
 export interface PageHeaderProps extends Props {
   title?: never;
   description?: never;
@@ -22,6 +23,7 @@ export function PageHeader(
     ref: [composePartRef(context.parts.root), ref],
     children: <headerScope.Provider value={context.parts}>{children}</headerScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <header {...bindings} />;
 }
 PageHeader.meta = {

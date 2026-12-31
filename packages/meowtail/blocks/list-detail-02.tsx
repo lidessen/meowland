@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
-import { Button, Icon, Inline, Badge } from "meowtail";
+import { Button, Inline, Badge } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ConsoleShell } from "./console-shell";
 import { TaskWorkbench } from "./task-workbench";
 import { AcceptancePlan, AgentRun, FollowUp, RecordDocument, StateMark } from "./console-parts";

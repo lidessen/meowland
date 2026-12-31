@@ -8,11 +8,6 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-  Question,
-  QuestionActions,
-  QuestionContent,
-  QuestionEyebrow,
-  QuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -33,6 +28,13 @@ import {
   NativeSelectOption,
   Stack,
 } from "meowtail";
+import {
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionEyebrow,
+  QuestionTitle,
+} from "meowtail/chat";
 import { Measure } from "../specimen";
 
 export const ScaleStory = defineStory({

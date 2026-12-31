@@ -1,9 +1,5 @@
 import * as Components from "../components";
-import * as Chat from "../chat";
-import { AssistantComposer } from "../chat/assistant-composer";
-import { AssistantMarkdown } from "../chat/assistant-markdown";
-import { AssistantQuestionView } from "../chat/assistant-question";
-import { AssistantSteps } from "../chat/assistant-content";
+import * as Content from "../content";
 import { RegionLayoutShell } from "../components/region-layout";
 import type { RegisteredComponent } from "meowjsx";
 export { createMeowtail } from "./factory";
@@ -168,8 +164,8 @@ export const meowtailComponents = [
   Components.Shimmer,
   Components.RiskConfirmation,
   Components.AlertDialog,
-  Components.Sources,
-  Components.JsonTree,
+  Content.Sources,
+  Content.JsonTree,
   Components.ImageLightbox,
   Components.Kbd,
   Components.PathLabel,
@@ -178,8 +174,8 @@ export const meowtailComponents = [
   Components.ContextMenu,
   Components.Toast,
   Components.ToastRegion,
-  Components.Terminal,
-  Components.SearchResults,
+  Content.Terminal,
+  Content.SearchResults,
   Components.Checkbox,
   Components.Switch,
   Components.Slider,
@@ -194,20 +190,16 @@ export const meowtailComponents = [
   Components.Accordion,
   Components.Table,
   Components.NumberInput,
-  Components.CodeBlock,
-  Components.MermaidDiagram,
+  Content.CodeBlock,
+  Content.MermaidDiagram,
   Components.RadioGroup,
-  Chat.Question,
   Components.Item,
-  Chat.ChatBubble,
-  Chat.Conversation,
-  Chat.ConversationLatest,
   Components.Tabs,
   Components.Breadcrumb,
   Components.Pagination,
   Components.Calendar,
-  Components.Markdown,
-  Components.Chart,
+  Content.Markdown,
+  Content.Chart,
   Components.Form,
   Components.Command,
   Components.CommandTrigger,
@@ -265,27 +257,6 @@ export const meowtailComponents = [
   Components.DialogHeader,
   Components.DialogFooter,
   Components.SidebarMenuButton,
-  Chat.ChatFrame,
-  Chat.AssistantView,
-  AssistantSteps,
-  AssistantMarkdown,
-  AssistantComposer,
-  AssistantQuestionView,
-  Chat.Attachments,
-  Chat.ChatProcess,
-  Chat.Reasoning,
-  Chat.ChatHeader,
-  Chat.ChatStatus,
-  Chat.MessageList,
-  Chat.MessageListContent,
-  Chat.MessageListDate,
-  Chat.MessageListItem,
-  Chat.Message,
-  Chat.MessageActions,
-  Chat.PromptInput,
-  Chat.ComposerPanel,
-  Chat.Tool,
-  Chat.Task,
   Components.StatusDot,
   Components.Status,
   Components.ProcessGroup,
@@ -451,7 +422,6 @@ declare module "meowjsx" {
     prose: { parts: ComponentParts<typeof import("../components/prose").Prose> };
     callout: { parts: ComponentParts<typeof import("../components/callout").Callout> };
     "task-list": { parts: ComponentParts<typeof import("../components/task-list").TaskList> };
-    reasoning: { parts: ComponentParts<typeof import("../chat/reasoning").Reasoning> };
     "native-select": {
       parts: ComponentParts<typeof import("../components/native-select").NativeSelect>;
     };
@@ -481,43 +451,6 @@ declare module "meowjsx" {
     "sidebar-menu-button": {
       parts: ComponentParts<typeof import("../components/sidebar-menu-button").SidebarMenuButton>;
     };
-    "chat-frame": { parts: ComponentParts<typeof import("../chat/frame").ChatFrame> };
-    conversation: {
-      parts: ComponentParts<typeof import("../chat/conversation").Conversation>;
-    };
-    "conversation-latest": {
-      parts: ComponentParts<typeof import("../chat/conversation").ConversationLatest>;
-    };
-    "assistant-view": { parts: ComponentParts<typeof import("../chat/assistant").AssistantView> };
-    attachments: {
-      parts: ComponentParts<typeof import("../chat/attachments").Attachments>;
-    };
-    "chat-process": { parts: ComponentParts<typeof import("../chat/process").ChatProcess> };
-    question: { parts: ComponentParts<typeof import("../chat/question").Question> };
-    "chat-header": { parts: ComponentParts<typeof import("../chat/header").ChatHeader> };
-    "chat-status": { parts: ComponentParts<typeof import("../chat/status").ChatStatus> };
-    "message-list": {
-      parts: ComponentParts<typeof import("../chat/message-list").MessageList>;
-    };
-    "message-list-content": {
-      parts: ComponentParts<typeof import("../chat/message-list").MessageListContent>;
-    };
-    "message-list-date": {
-      parts: ComponentParts<typeof import("../chat/message-list").MessageListDate>;
-    };
-    "message-list-item": {
-      parts: ComponentParts<typeof import("../chat/message-list").MessageListItem>;
-    };
-    message: { parts: ComponentParts<typeof import("../chat/message").Message> };
-    "message-actions": {
-      parts: ComponentParts<typeof import("../chat/message-actions").MessageActions>;
-    };
-    "prompt-input": { parts: ComponentParts<typeof import("../chat/prompt-input").PromptInput> };
-    "composer-panel": {
-      parts: ComponentParts<typeof import("../chat/composer-panel").ComposerPanel>;
-    };
-    tool: { parts: ComponentParts<typeof import("../chat/tool").Tool> };
-    task: { parts: ComponentParts<typeof import("../chat/task").Task> };
     "status-dot": { parts: ComponentParts<typeof import("../components/status-dot").StatusDot> };
     status: { parts: ComponentParts<typeof import("../components/status").Status> };
     "process-group": {

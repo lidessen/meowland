@@ -5,11 +5,9 @@ import {
   ActionRow,
   Button,
   CardContent,
-  Chart,
   Container,
   DeltaBar,
   Grid,
-  Icon,
   Inline,
   Item,
   ItemContent,
@@ -39,9 +37,10 @@ import {
   SwitchTrack,
   Table,
   Text,
-  type ChartSeries,
   type TableRow,
 } from "meowtail";
+import { Chart, type ChartSeries } from "meowtail/content";
+import { Icon } from "meowtail/icons";
 import { reportFor } from "./report-data";
 
 type ReportData = ReturnType<typeof reportFor>;

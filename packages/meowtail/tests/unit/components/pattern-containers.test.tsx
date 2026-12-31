@@ -7,10 +7,10 @@ import {
   ActionRailSubmit,
   ActionRailTrailing,
   Button,
-  Icon,
   MetaRow,
-  createMeowtail,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
+import { Icon } from "meowtail/icons";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 function web() {

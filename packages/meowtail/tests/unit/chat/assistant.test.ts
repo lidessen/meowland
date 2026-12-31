@@ -6,7 +6,7 @@ import { AssistantView } from "../../../src/chat/assistant";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 describe("Assistant draft acceptance", () => {
   const sent = { id: "a", name: "sent.txt", url: "https://example.com/a", mediaType: "text/plain" };

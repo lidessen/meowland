@@ -4,6 +4,7 @@ import { isSignal, unwrap } from "meowjsx/signal";
 import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 
+import { partAttributes } from "../internal/part-attributes";
 import { pageFrameOptions } from "./page-frame.options";
 export { pageFrameOptions } from "./page-frame.options";
 
@@ -25,14 +26,22 @@ const frame = createPartScope<Context<typeof PageFrame>["parts"]>("PageFrame");
  * child is the body.
  */
 export function PageFrame(
-  { children, className, ...props }: PageFrameProps,
+  {
+    children,
+    className,
+    variant: _variant,
+    scrollOwner,
+    headerPlacement: _headerPlacement,
+    bodyInset: _bodyInset,
+    ...props
+  }: PageFrameProps,
   context: Context<typeof PageFrame>,
 ) {
   const {
     parts: [toolbar, header, notice, footer],
     rest: body,
   } = takeParts(children, PageFrameToolbar, PageFrameHeader, PageFrameNotice, PageFrameFooter);
-  const scrollOwner = props.scrollOwner;
+  const attributes = partAttributes([context.parts.root, props.ref], props);
   const attachBody = (element: HTMLElement) => {
     let detach: (() => void) | undefined;
     const sync = () => {
@@ -51,7 +60,7 @@ export function PageFrame(
     };
   };
   return (
-    <section {...props} className={className} ref={[context.parts.root, props.ref]}>
+    <section {...props} {...attributes} className={className} ref={[context.parts.root, props.ref]}>
       <frame.Provider value={context.parts}>
         <frame.Lift>
           {toolbar}

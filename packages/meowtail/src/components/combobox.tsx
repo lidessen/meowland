@@ -32,6 +32,7 @@ import {
   type SelectionChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface ComboboxItemData {
   value: string;
@@ -562,6 +563,7 @@ export function Combobox(
       </context.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Combobox.meta = {
@@ -646,6 +648,7 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 export interface ComboboxTriggerProps extends ComboboxPartProps {
@@ -660,6 +663,7 @@ export function ComboboxTrigger({
 }: ComboboxTriggerProps) {
   const scope = useCombobox();
   const bindings = suggestionTriggerBindings(props, scope, ref, children, shortcut, true);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <button {...bindings} />;
 }
 export interface ComboboxContentProps extends ComboboxPartProps {
@@ -701,6 +705,7 @@ export function ComboboxContent({
         }),
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function ComboboxList({ render, ref, children, ...props }: ComboboxPartProps) {
@@ -711,6 +716,7 @@ export function ComboboxList({ render, ref, children, ...props }: ComboboxPartPr
       <ComboboxItemDescription />
     </ComboboxItem>
   ));
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function ComboboxItem({
@@ -765,6 +771,7 @@ export function ComboboxItemDescription(props: ComboboxItemPartProps) {
 export function ComboboxEmpty({ render, ref, children, ...props }: ComboboxPartProps) {
   const scope = useCombobox();
   const bindings = suggestionEmptyBindings(props, scope, scope.state.inputValue, ref, children);
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
 export function ComboboxStatus(props: ComboboxPartProps) {

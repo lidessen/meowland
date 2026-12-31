@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Combobox, ComboboxInput, ComboboxContent, ComboboxList, createMeowtail } from "meowtail";
+import { Combobox, ComboboxInput, ComboboxContent, ComboboxList } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("only a confirmed available choice participates in native form validation", async ({
   page,

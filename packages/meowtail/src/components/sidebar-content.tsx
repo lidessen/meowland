@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Context, type Props } from "meowjsx
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { createPartScope } from "../internal/part-scope";
 import { sidebarContentOptions } from "./sidebar-content.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { sidebarContentOptions } from "./sidebar-content.options";
 
 export interface SidebarContentProps extends Props, ThemedProps<typeof sidebarContentOptions> {
@@ -22,7 +23,7 @@ const sidebarContentScope =
  * @keyboardFrom SidebarMenuButton
  */
 export function SidebarContent(
-  { children, render, ref, ...props }: SidebarContentProps,
+  { children, render, layout: _layout, ref, ...props }: SidebarContentProps,
   context: Context<typeof SidebarContent>,
 ) {
   const bindings: Props = {
@@ -32,6 +33,7 @@ export function SidebarContent(
       <sidebarContentScope.Provider value={context.parts}>{children}</sidebarContentScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <nav {...bindings} />;
 }
 SidebarContent.meta = {

@@ -2,6 +2,7 @@ import { composePartRef, h, type Child, type Props, type Context } from "meowjsx
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { createPartScope } from "../internal/part-scope";
 import { appBarOptions } from "./app-bar.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 export { appBarOptions } from "./app-bar.options";
 
 export interface AppBarPartProps extends Props {
@@ -16,7 +17,7 @@ const appBarScope = createPartScope<Context<typeof AppBar>["parts"]>("AppBar");
 
 /** Compact application chrome for a screen's identity and actions. */
 export function AppBar(
-  { render, children, ref, ...props }: AppBarProps,
+  { surface: _surface, render, children, ref, ...props }: AppBarProps,
   context: Context<typeof AppBar>,
 ) {
   const bindings: Props = {
@@ -24,6 +25,7 @@ export function AppBar(
     ref: [composePartRef(context.parts.root), ref],
     children: <appBarScope.Provider value={context.parts}>{children}</appBarScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <header {...bindings} />;
 }
 AppBar.meta = {

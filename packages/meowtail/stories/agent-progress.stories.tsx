@@ -1,7 +1,8 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, Reasoning, TaskList, type TaskListEntry } from "meowtail";
+import { ActionRow, Button, TaskList, type TaskListEntry } from "meowtail";
+import { Reasoning } from "meowtail/chat";
 import { Measure, Specimen, Specimens } from "./specimen";
 
 const steps = [

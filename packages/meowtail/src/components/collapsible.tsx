@@ -1,6 +1,6 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { createPartScope, takeParts } from "../internal/part-scope";
 
 export interface CollapsibleProps extends Props {

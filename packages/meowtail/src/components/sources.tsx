@@ -1,7 +1,8 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
+import { partAttributes } from "../internal/part-attributes";
 import { sourcesOptions } from "./sources.options";
 export { sourcesOptions } from "./sources.options";
 
@@ -58,6 +59,7 @@ export function Sources(
   context: Context<typeof Sources>,
 ) {
   const parts = context.parts;
+  const attributes = partAttributes([parts.root, ref], props);
   const disclosure = unwrap(variant) === "disclosure";
   const link = (source: Source) => {
     const href = sourceHref(source.url);
@@ -91,7 +93,7 @@ export function Sources(
     const links = items.filter(({ url }) => sourceHref(url));
     if (!links.length) return null;
     return (
-      <details {...props} ref={[parts.root, ref]}>
+      <details {...props} {...attributes} ref={[parts.root, ref]}>
         <summary ref={parts.summary}>
           <span aria-hidden="true" ref={parts.icon}>
             <Icon name="chevron-right" />
@@ -108,7 +110,7 @@ export function Sources(
   if (fetched) {
     const source = items[0]!;
     return (
-      <section {...props} ref={[parts.root, ref]}>
+      <section {...props} {...attributes} ref={[parts.root, ref]}>
         {link(source)}
         <div ref={parts.meta}>
           {derived(
@@ -121,7 +123,7 @@ export function Sources(
     );
   }
   return (
-    <section {...props} ref={[parts.root, ref]}>
+    <section {...props} {...attributes} ref={[parts.root, ref]}>
       {answer ? <div ref={parts.answer}>{answer}</div> : null}
       {!answer && items.length === 0 ? (
         <div ref={parts.meta}>{derived(() => unwrap(labels)?.empty ?? "No results")}</div>

@@ -1,15 +1,13 @@
 import { h, type Child } from "meowjsx";
+import { Badge, Button, MetaRow } from "meowtail";
 import {
-  Badge,
-  Button,
   ComposerPanel,
-  Icon,
-  MetaRow,
   PromptInputHint,
   PromptInputSubmitContent,
   PromptInputTrailing,
   ComposerPanelMeta,
-} from "meowtail";
+} from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 /**

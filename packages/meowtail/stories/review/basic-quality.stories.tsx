@@ -3,7 +3,6 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  PromptInput,
   Checkbox,
   CheckboxInput,
   CheckboxLabel,
@@ -13,7 +12,6 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
-  Icon,
   Inline,
   Input,
   NumberInput,
@@ -34,6 +32,8 @@ import {
   SwitchThumb,
   SwitchLabel,
 } from "meowtail";
+import { PromptInput } from "meowtail/chat";
+import { Icon } from "meowtail/icons";
 import { Specimen } from "../specimen";
 
 /**

@@ -9,7 +9,7 @@ import {
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
@@ -19,6 +19,7 @@ import {
   type SelectionChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type AccordionMode = "single" | "multiple";
 export type AccordionValue = string | readonly string[] | null;
@@ -235,6 +236,7 @@ export function Accordion(
     ],
     children: <accordionScope.Provider value={scope}>{children}</accordionScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Accordion.meta = {
@@ -276,6 +278,7 @@ export function AccordionItem({
     ref: [composePartRef(scope.parts.item), () => release, ref],
     children: <itemScope.Provider value={{ scope, entry, state }}>{children}</itemScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <details {...bindings} />;
 }
 
@@ -315,6 +318,7 @@ export function AccordionTrigger({ render, ref, ...props }: AccordionPartProps) 
       ref,
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <summary {...bindings} />;
 }
 
@@ -327,6 +331,7 @@ export function AccordionIndicator({ render, ref, children, ...props }: Accordio
     children: children ?? <Icon name="chevron-right" />,
     ref: [composePartRef(scope.parts.indicator), ref],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <span {...bindings} />;
 }
 
@@ -334,5 +339,6 @@ export function AccordionIndicator({ render, ref, children, ...props }: Accordio
 export function AccordionContent({ render, ref, ...props }: AccordionPartProps) {
   const { scope, state } = useItem();
   const bindings: Props = { ...props, ref: [composePartRef(scope.parts.content), ref] };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }

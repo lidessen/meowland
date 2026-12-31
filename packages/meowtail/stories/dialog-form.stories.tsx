@@ -19,10 +19,10 @@ import {
   Field,
   FieldControl,
   FieldLabel,
-  Icon,
   Input,
   PageFrameHeader,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Note } from "./specimen";
 
 export const DialogFormStory = defineStory({

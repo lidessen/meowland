@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
-import { Button, Input, Stack, createMeowtail } from "meowtail";
+import { Button, Input, Stack } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { standardOptions, defineMeowtailTheme } from "meowtail/theme";
 
 const theme = defineMeowtailTheme();

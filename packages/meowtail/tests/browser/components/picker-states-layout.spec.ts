@@ -1,15 +1,9 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxInput,
-  ComboboxList,
-  ComboboxTrigger,
-  Icon,
-  createMeowtail,
-} from "meowtail";
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxList, ComboboxTrigger } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
 import { themeAttributes } from "meowcss";
 import { defineMeowtailTheme, standardPreset, standardOptions } from "meowtail/theme";
 
@@ -28,12 +22,9 @@ const fixture = Bun.build({
             import { h, createRuntime } from "meowjsx";
             import { createWebRenderer } from "meowjsx/web";
             import { themeAttributes } from "meowcss";
-            import {
-              Select, SelectTrigger, SelectValue, SelectIndicator, SelectContent, SelectList,
-              Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxList,
-              Autocomplete, AutocompleteInput, AutocompleteTrigger, AutocompleteContent,
-              AutocompleteList, Icon, createMeowtail,
-            } from "meowtail";
+            import { Select, SelectTrigger, SelectValue, SelectIndicator, SelectContent, SelectList, Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxList, Autocomplete, AutocompleteInput, AutocompleteTrigger, AutocompleteContent, AutocompleteList } from "meowtail";
+import { Icon } from "meowtail/icons";
+import { createMeowtail } from "meowtail/registry";
             import {
               defineMeowtailTheme, standardOptions, standardPreset, journalPreset, meowPreset,
               ottrPreset, doodlePreset, pinePreset, irisPreset,

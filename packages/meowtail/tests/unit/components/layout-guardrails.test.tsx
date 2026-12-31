@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Table, createMeowtail, type TableColumn } from "../../../src/index";
+import { Table, type TableColumn } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { defineMeowtailTheme } from "../../../src/theme";
 
 test("table minimum width uses defaults and explicit column widths", () => {

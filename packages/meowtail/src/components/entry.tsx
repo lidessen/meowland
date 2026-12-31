@@ -11,6 +11,7 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { createPartScope } from "../internal/part-scope";
 import { entryOptions } from "./entry.options";
 import { nestedHeadingLevel } from "./heading-level";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 /** Whether an Entry sits directly in an EntryList, which makes it a list item. */
 const entryListContext = createContext(false);
@@ -51,7 +52,7 @@ const entryScope = createPartScope<Context<typeof Entry>["parts"]>("Entry");
 
 /** A content summary with the list semantics and heading depth of its surrounding region. */
 export function Entry(
-  { children, ref, render, ...props }: EntryProps,
+  { children, size: _size, ref, render, ...props }: EntryProps,
   context: Context<typeof Entry>,
 ) {
   const Root = useContext(entryListContext) ? "li" : "article";
@@ -60,6 +61,7 @@ export function Entry(
     ref: [composePartRef(context.parts.root), ref],
     children: <entryScope.Provider value={context.parts}>{children}</entryScope.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings) : <Root {...bindings} />;
 }
 Entry.meta = {

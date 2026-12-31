@@ -9,8 +9,8 @@ import {
   StatValue,
   StatDetail,
   StatGroup,
-  Terminal,
 } from "meowtail";
+import { Terminal } from "meowtail/content";
 import { AgentRun, type RunStep } from "./console-parts";
 
 export interface RunDetailProps {

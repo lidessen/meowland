@@ -3,7 +3,6 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   CommandTrigger,
-  Icon,
   Inline,
   Sidebar,
   SidebarFooter,
@@ -13,6 +12,7 @@ import {
   Text,
   Button,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 
 export const SidebarStory = defineStory({
   id: "sidebar",

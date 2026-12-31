@@ -17,8 +17,8 @@ import {
   FieldControl,
   FieldDescription,
   FieldLabel,
-  createMeowtail,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 function html(view: unknown) {
   const runtime = createRuntime();

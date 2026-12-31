@@ -3,7 +3,8 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { chatStyles, defineMeowtailTheme } from "../../../src/theme/index";
-import { Prose, Text, createMeowtail } from "../../../src/index";
+import { Prose, Text } from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 
 const theme = defineMeowtailTheme({ families: [chatStyles] });
 

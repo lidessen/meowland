@@ -43,7 +43,8 @@ import {
   createPickerHighlightModality,
   createPickerItemRegistry,
 } from "../internal/picker-listbox";
-import { Icon } from "../icons/icon";
+import { Icon } from "../internal/icons";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface SelectItemData {
   value: string;
@@ -791,6 +792,7 @@ export function Select(
       </selectContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Select.meta = {
@@ -902,6 +904,7 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
     ],
     children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <button {...bindings} />;
 }
 export function SelectValue({ render, ref, children, ...props }: SelectPartProps) {
@@ -993,6 +996,7 @@ export function SelectContent({
     ],
     children,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 type SelectRow =
@@ -1053,6 +1057,7 @@ export function SelectList({ render, ref, children, ...props }: SelectPartProps)
     ref: [composePartRef(scope.parts.list), ref],
     children: content,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function SelectItem({ value, render, ref, children, shortcut, ...props }: SelectItemProps) {
@@ -1108,6 +1113,7 @@ export function SelectItem({ value, render, ref, children, shortcut, ...props }:
       </itemContext.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <button {...bindings} />;
 }
 export function SelectItemLabel(props: SelectItemPartProps) {
@@ -1137,6 +1143,7 @@ export function SelectGroup({ render, ref, children, ...props }: SelectPartProps
     ref: [composePartRef(scope.parts.group), ref],
     children: <groupContext.Provider value={group}>{children}</groupContext.Provider>,
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function SelectGroupLabel({ render, ref, ...props }: SelectPartProps) {
@@ -1188,6 +1195,7 @@ export function SelectSearch({ render, ref, ...props }: SelectPartProps) {
       },
     ],
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
 export function SelectEmpty(props: SelectPartProps) {

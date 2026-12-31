@@ -17,9 +17,9 @@ import {
   AlertDialogDescription,
   AlertDialogCancel,
   AlertDialogAction,
-  createMeowtail,
   createOverlayHost,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 export const OverlayHostStory = defineStory({
   id: "overlay-host",

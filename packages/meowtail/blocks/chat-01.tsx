@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Button, Icon, Inline } from "meowtail";
+import { Button, Inline } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { ConsoleShell } from "./console-shell";
 import { AgentChat, type AgentTurn } from "./agent-chat";
 import { StateMark } from "./console-parts";

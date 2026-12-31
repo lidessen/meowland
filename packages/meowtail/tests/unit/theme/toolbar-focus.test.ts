@@ -5,7 +5,6 @@ import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
 import {
   Button,
-  createMeowtail,
   Dialog,
   DialogContent,
   Input,
@@ -29,7 +28,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { buttonStyles } from "../../../src/theme/components/button.styles";
 import { toggleStyles } from "../../../src/theme/components/toggle.styles";
 import { toolbarStyles } from "../../../src/theme/components/toolbar.styles";

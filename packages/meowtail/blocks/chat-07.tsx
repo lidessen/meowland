@@ -12,13 +12,13 @@ import {
   DialogPanel,
   DialogTitle,
   Inline,
-  Message,
   PageFrameHeader,
   Stack,
   Status,
   Text,
   Textarea,
 } from "meowtail";
+import { Message } from "meowtail/chat";
 import { ReleaseChatFrame } from "./release-chat";
 
 type Decision = "approve" | "changes";

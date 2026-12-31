@@ -119,23 +119,23 @@ test("a Dialog import leaves the other dialog pieces out", async () => {
   );
 });
 
-test("Button, Table, Chart, and CodeBlock imports leave marked and Markdown components out", async () => {
-  for (const name of ["Button", "Table", "Chart", "CodeBlock"]) {
+test("root and content component imports leave marked and Markdown components out", async () => {
+  for (const name of ["Button", "Table"]) {
     const inputs = await bundleInputs("meowtail", [name]);
     expect(inputs.length).toBeGreaterThan(0);
     expect(markdownHits(inputs)).toEqual([]);
   }
-  const combined = await bundleInputs("meowtail/components", [
-    "Button",
-    "Table",
-    "Chart",
-    "CodeBlock",
-  ]);
+  for (const name of ["Chart", "CodeBlock"]) {
+    const inputs = await bundleInputs("meowtail/content", [name]);
+    expect(inputs.length).toBeGreaterThan(0);
+    expect(markdownHits(inputs)).toEqual([]);
+  }
+  const combined = await bundleInputs("meowtail/components", ["Button", "Table"]);
   expect(combined.length).toBeGreaterThan(0);
   expect(markdownHits(combined)).toEqual([]);
 
   // Positive control: confirm the metafile check catches marked and Markdown components when used.
-  const control = markdownHits(await bundleInputs("meowtail", ["Markdown"]));
+  const control = markdownHits(await bundleInputs("meowtail/content", ["Markdown"]));
   expect(control.some((input) => markedModuleInput.test(input))).toBe(true);
   expect(control.some((input) => markdownComponentInput.test(input))).toBe(true);
 });

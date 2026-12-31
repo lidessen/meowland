@@ -3,7 +3,7 @@ import { createJsonView, parseJsonView, type JsonCatalog } from "meowjsx/json";
 import { derived, signal, type ReadableSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { chatStyles, defineMeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 

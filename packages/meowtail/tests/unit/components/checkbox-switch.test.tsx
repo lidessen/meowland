@@ -15,10 +15,10 @@ import {
   FieldLabel,
   FieldControl,
   FieldError,
-  createMeowtail,
   createCheckboxController,
   createSwitchController,
-} from "../../../src/index";
+} from "../../../src";
+import { createMeowtail } from "../../../src/registry";
 import { auditCSS } from "meowcss";
 import { checkboxSwitchStyles } from "../../../src/theme/components/checkbox-switch.styles";
 import {

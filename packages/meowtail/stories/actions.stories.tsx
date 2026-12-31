@@ -1,7 +1,8 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Icon } from "meowtail";
+import { Button } from "meowtail";
+import { Icon } from "meowtail/icons";
 import { Note, Specimen } from "./specimen";
 
 export const ActionMatrixStory = defineStory({

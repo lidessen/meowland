@@ -4,6 +4,7 @@ import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/
 import { createStatePartScope } from "../internal/part-scope";
 import { itemGroupScope } from "./item-group";
 import { itemOptions } from "./item.options";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export { itemOptions } from "./item.options";
 
@@ -43,7 +44,19 @@ const itemScope = createStatePartScope<{
  * row's content, status and actions, and an `ItemPanel` below it shows detail while `expanded`.
  */
 export function Item(
-  { selected = false, current = false, expanded, render, children, ref, ...props }: ItemProps,
+  {
+    selected = false,
+    current = false,
+    expanded,
+    size: _size,
+    density: _density,
+    variant: _variant,
+    tone: _tone,
+    render,
+    children,
+    ref,
+    ...props
+  }: ItemProps,
   context: Context<typeof Item>,
 ) {
   const grouped = useContext(itemGroupScope);
@@ -70,6 +83,7 @@ export function Item(
       <itemScope.Provider value={{ parts: context.parts, state }}>{children}</itemScope.Provider>
     ),
   };
+  attachPartAttributes(bindings);
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 Item.meta = {

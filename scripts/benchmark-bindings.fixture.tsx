@@ -1,7 +1,9 @@
 import { createRuntime, h, keyed } from "meowjsx";
 import { batch, derived, signal, type WritableSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Markdown, Reasoning, Terminal, createMeowtail } from "meowtail";
+import { Markdown, Terminal } from "meowtail/content";
+import { Reasoning } from "meowtail/chat";
+import { createMeowtail } from "meowtail/registry";
 
 const WARMUP = 5,
   ROUNDS = 25;

@@ -2,7 +2,7 @@ import { defaultRuntime } from "meowjsx";
 import { signal, type ReadableSignal } from "meowjsx/signal";
 import { createJsonView, parseJsonView } from "meowjsx/json";
 import { render } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import type { AssistantDraft, AssistantMessage } from "meowtail/chat";
 import { createMeowtailCatalog } from "meowtail/json";
 import { defineMeowtailTheme, chatStyles } from "meowtail/theme";

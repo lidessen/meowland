@@ -1,7 +1,8 @@
 import { createRuntime, h, type Child, type Context, type VNode } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, createMeowtail } from "meowtail";
+import { Button } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import {

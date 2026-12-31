@@ -32,8 +32,8 @@ import {
   SectionTitle,
   Badge,
   Text,
-  createMeowtail,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { GithubIcon, Icon } from "meowtail/icons";
 import { blogTheme } from "./theme";
 import { translationRecord, withoutLeadingHeading, type ContentItem } from "./content";

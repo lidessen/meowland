@@ -23,6 +23,8 @@ import {
 import { undocumentedKeyboard } from "./parts";
 import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";
+import * as meowtailContent from "meowtail/content";
+import * as meowtailChat from "meowtail/chat";
 import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
 import { blockCategoryMarkdown, blocksIndexMarkdown, blockSuiteMarkdown } from "./block-pages";
@@ -142,7 +144,13 @@ export function storyHelpers(source: string): string[] {
   for (const match of source.matchAll(tags)) {
     const name = match[1]!;
     if (name === "Fragment" || local.has(name)) continue;
-    if (name in meowtail || name in meowtailIcons) continue;
+    if (
+      name in meowtail ||
+      name in meowtailContent ||
+      name in meowtailChat ||
+      name in meowtailIcons
+    )
+      continue;
     helpers.add(name);
   }
   return [...helpers];
@@ -228,7 +236,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
     lines.push(
       borrowed
         ? `${displayName(component.title)} has no story of its own; these stories draw it inside other components.`
-        : "Each example is a story in the playground; the code is what draws it. Components come from `meowtail`, icons from `meowtail/icons` and Signals from `meowjsx/signal`.",
+        : "Each example is a story in the playground; the code is what draws it. Components come from `meowtail`, content components from `meowtail/content`, chat components from `meowtail/chat`, icons from `meowtail/icons` and Signals from `meowjsx/signal`.",
       "",
       stories.map((story) => exampleMarkdown(state, story)).join("\n\n"),
     );

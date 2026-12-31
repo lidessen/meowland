@@ -73,20 +73,22 @@ The advisor advises keeping the full `defineMeowtailTheme` on any of:
    example).
 2. **Local multi-file imports**: relative, absolute, `file:` or drive-letter module specifiers.
 3. **Dynamic references and escape hatches**: `import(...)`, `require(...)`, namespace imports,
-   `meowtail/json`, `meowtail/registry`, `meowjsx/json`, `meowtail/chat`, `overrides`,
+   `meowtail/json`, `meowjsx/json`, `meowtail/chat`, `overrides`,
    `replaceComponent`, JSX spread `{...props}`, `data-slot`, `data-meowcss-part`, direct `meow-*`
    class attributes, `dangerouslySetInnerHTML`, `innerHTML`, `raw(...)`, or dynamic JSX factory
    calls (`h`, `createElement`, `jsx`, `jsxs`, `jsxDEV`, including imported aliases, shadowed
    bindings, and member-expression calls) whose first argument is not a string literal or an
    unshadowed known named import.
 4. **Unrecognized, dynamic, or shadowed JSX components**: any JSX element other than lowercase
-   intrinsic HTML/SVG/custom tags or unshadowed known named imports from `meowtail` — including
+   intrinsic HTML/SVG/custom tags or unshadowed known named imports from `meowtail`,
+   `meowtail/content` or `meowtail/icons` — including
    dynamically assigned or aliased components (e.g. `const C = window.control; <C />`),
    member-expression components (e.g. `<Foo.Bar />`), namespaced JSX elements, components passed
    via parameters or props, and shadowed component imports.
-5. **Unknown or uncovered components**: any `meowtail` value import outside the closed 8-group
-   allowlist (for example `StatGroup`, `Page`, `Section`, `EmptyStack`, `AppBar`, `Sidebar*`,
-   `Badge`, `Dialog`).
+5. **Unknown or uncovered components**: any `meowtail`, `meowtail/content` or `meowtail/icons`
+   value import outside the closed 8-group allowlist (for example `StatGroup`, `Page`, `Section`,
+   `EmptyStack`, `AppBar`, `Sidebar*`, `Badge`, `Dialog`); outside `meowtail/registry`, only
+   `createMeowtail` is accepted.
 6. **Complex theme configuration**: anything other than one direct, unshadowed
    `defineMeowtailTheme()` or `defineMeowtailTheme({ preset: <builtinPreset> })` call — including
    `families`, recipe axes (`palette`, `size`, `radius`, `shadow`, `decoration`, `density`),

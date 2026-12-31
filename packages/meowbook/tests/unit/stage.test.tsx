@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { Stage, LiveStage, StageSources, attachStage, type StageProps } from "meowbook/stage";
 import { withDom } from "./dom-globals";
 

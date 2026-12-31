@@ -27,9 +27,9 @@ const GROUPS =
   );
 const BROAD = set("pageShellStyleGroup dataDisplayStyleGroup formStyleGroup");
 const SAFE_PACKAGES = set(
-  "meowtail meowtail/theme meowtail/web meowjsx meowjsx/signal meowjsx/web meowcss/web",
+  "meowtail meowtail/theme meowtail/web meowtail/registry meowtail/icons meowtail/content meowjsx meowjsx/signal meowjsx/web meowcss/web",
 );
-const ESCAPE_PACKAGES = set("meowtail/json meowtail/registry meowjsx/json meowtail/chat");
+const ESCAPE_PACKAGES = set("meowtail/json meowjsx/json meowtail/chat");
 const PRESETS = set(
   "standardPreset journalPreset meowPreset ottrPreset doodlePreset pinePreset irisPreset",
 );
@@ -281,13 +281,21 @@ export function analyzeMeowtailThemePage(source: string): ThemeAdvice {
         const local = (s.local as AstNode).name as string;
         if (stmt.importKind === "type" || s.importKind === "type") continue;
         if (specifier === "meowtail") {
-          if (name === "createMeowtail") createMeowtailLocals.add(local);
-          else if (name === "Icon" || name === "iconNames") {
-            if (name === "Icon") componentLocals.add(local);
-          } else if (REQUIRED_GROUPS.has(name)) {
+          if (REQUIRED_GROUPS.has(name)) {
             required.add(name);
             componentLocals.add(local);
           } else fail(`uncovered Meowtail component or export "${name}"`);
+        } else if (specifier === "meowtail/registry") {
+          if (name === "createMeowtail") createMeowtailLocals.add(local);
+          else fail(`unsupported meowtail/registry export "${name}"`);
+        } else if (specifier === "meowtail/icons") {
+          if (name === "Icon") componentLocals.add(local);
+          else if (name !== "iconNames") fail(`unsupported meowtail/icons export "${name}"`);
+        } else if (specifier === "meowtail/content") {
+          if (REQUIRED_GROUPS.has(name)) {
+            required.add(name);
+            componentLocals.add(local);
+          } else fail(`uncovered meowtail/content component "${name}"`);
         } else if (specifier === "meowtail/theme") {
           if (name === "defineMeowtailTheme") {
             if (local !== "defineMeowtailTheme")

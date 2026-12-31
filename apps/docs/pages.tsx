@@ -19,6 +19,8 @@ import {
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import * as meowtail from "meowtail";
+import * as meowtailContent from "meowtail/content";
+import * as meowtailChat from "meowtail/chat";
 import { Icon, IconSource } from "meowtail/icons";
 import type { ContentItem, SitePage } from "meowpress/build";
 import type { StoryEntry } from "meowbook";
@@ -458,11 +460,18 @@ export function componentInstall(state: DocsState): string {
   return entry?.install ?? `bun add ${COMPONENT_PACKAGE}@dev`;
 }
 
-/** The line that imports a component, when its name is a public export of the package. */
+/** The line that imports a component, from the entry that publishes its name. */
 export function importLineFor(name: string): string | undefined {
-  return /^[A-Z][A-Za-z0-9]*$/.test(name) && name in meowtail
-    ? `import { ${name} } from "${COMPONENT_PACKAGE}";`
-    : undefined;
+  if (!/^[A-Z][A-Za-z0-9]*$/.test(name)) return undefined;
+  const entry =
+    name in meowtail
+      ? COMPONENT_PACKAGE
+      : name in meowtailContent
+        ? `${COMPONENT_PACKAGE}/content`
+        : name in meowtailChat
+          ? `${COMPONENT_PACKAGE}/chat`
+          : undefined;
+  return entry ? `import { ${name} } from "${entry}";` : undefined;
 }
 
 function PackagePage({

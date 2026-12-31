@@ -66,7 +66,7 @@ focus rings). Rendering is MeowJSX's own `render`, and `unmount()` releases ever
 // src/main.tsx
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 import { App } from "./app";

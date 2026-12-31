@@ -117,7 +117,7 @@ test("bails on opaque and local multi-file dependencies", () => {
 });
 
 test("bails on dynamic and escape-hatch modules", () => {
-  for (const specifier of ["meowtail/json", "meowtail/registry", "meowjsx/json", "meowtail/chat"]) {
+  for (const specifier of ["meowtail/json", "meowjsx/json", "meowtail/chat"]) {
     expectBailWith(
       `import data from "${specifier}";`,
       "void data;",
@@ -141,7 +141,7 @@ test("bails on dynamic and escape-hatch modules", () => {
 test("bails on overrides, replaceComponent, and unclean createMeowtail usage", () => {
   const setup = [
     'import { createRuntime } from "meowjsx";',
-    'import { createMeowtail } from "meowtail";',
+    'import { createMeowtail } from "meowtail/registry";',
     THEME_IMPORT,
     SIMPLE_THEME,
   ];
@@ -302,7 +302,9 @@ test("bails on complex defineMeowtailTheme configurations", () => {
 test("accepts safe built-in presets, allowed tokens, clean createMeowtail, and literal h", () => {
   const advice = analyze([
     'import { createRuntime, h } from "meowjsx";',
-    'import { Button, Icon, createMeowtail, iconNames } from "meowtail";',
+    'import { Button } from "meowtail";',
+    'import { Icon, iconNames } from "meowtail/icons";',
+    'import { createMeowtail } from "meowtail/registry";',
     'import { defineMeowtailTheme, irisPreset, logoTokens, uiTokens } from "meowtail/theme";',
     "const theme = defineMeowtailTheme({ preset: irisPreset });",
     "const runtime = createRuntime({ plugins: [createMeowtail()] });",

@@ -3,7 +3,7 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { PresentationText } from "../../../src/presentation/presentation-text";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 test("presentation text preserves one semantic, native text source", () => {
   const runtime = createRuntime({

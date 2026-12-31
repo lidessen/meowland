@@ -25,7 +25,7 @@ on the runtime rendering the deck so it can bind style options for both presenta
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { Presentation, Reveal, type SlideDefinition } from "meowslides";
 import { presentationTheme } from "meowslides/theme";
 

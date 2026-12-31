@@ -29,7 +29,7 @@ describe("component manifest", () => {
         expect(["signal", "fixed", "unknown"]).toContain(prop.liveness);
       }
     }
-    const markdown = entries.find((entry) => entry.name === "assistant-markdown")!;
+    const markdown = entries.find((entry) => entry.name === "markdown")!;
     expect(markdown.props.find((prop) => prop.name === "text")?.liveness).toBe("signal");
     const sources = entries.find((entry) => entry.name === "sources")!;
     expect(sources.options.variant).toEqual({ values: ["list", "disclosure"], default: "list" });

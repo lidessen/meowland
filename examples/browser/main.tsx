@@ -1,7 +1,8 @@
 import { defaultRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { render } from "meowjsx/web";
-import { Button, Card, createMeowtail } from "meowtail";
+import { Button, Card } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";

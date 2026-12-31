@@ -1,6 +1,6 @@
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import type { PreviewEnvironment } from "meowbook";

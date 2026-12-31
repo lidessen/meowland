@@ -4,7 +4,6 @@ import { css, parts } from "meowcss/meowjsx";
 import { blockStyles } from "./block-styles";
 import type {
   Breadcrumb,
-  CodeBlock,
   SidebarContent,
   Page,
   PageHeader,
@@ -13,6 +12,7 @@ import type {
   Section,
   Table,
 } from "meowtail";
+import type { CodeBlock } from "meowtail/content";
 import {
   defineMeowtailTheme,
   doodleUiTokens,

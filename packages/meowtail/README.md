@@ -41,7 +41,8 @@ to every Web mount. Rendering is then MeowJSX's own `render`.
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, Inline, Stack, createMeowtail } from "meowtail";
+import { Button, Inline, Stack } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
@@ -106,10 +107,12 @@ See [Component installation and style delivery](#component-installation-and-styl
 ```text
 src/
   components/   # Base components such as Button, Card, Input, and Dialog; one component per file
+  content/      # Rich content surfaces: CodeBlock, Markdown, Terminal, JsonTree, Chart, Sources
   chat/         # Conversation components such as ChatFrame, Message, and PromptInput
   icons/        # Brand marks and small icons; one icon per file
   registry/     # Component catalog, meowjsx type declarations, and the installation entry point
   shared/       # Small utilities shared inside components
+  tailwind/     # The Tailwind engine: token mapping, compiled input and the runtime class scanner
   theme/        # Standard theme token definitions and TS styles organized by part
   web/          # Document-level browser behavior: the focus modality tracker
 blocks/         # Complete screens copied into a host app as source, and their typed catalog (catalog.ts)
@@ -1279,7 +1282,8 @@ host can assemble it like this:
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, createMeowtail } from "meowtail";
+import { Button } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 

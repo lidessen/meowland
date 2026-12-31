@@ -310,7 +310,7 @@ Install the style-props adapter and assemble application styles into a Meowtail 
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { mountStyles } from "meowcss/web";
 
@@ -365,16 +365,8 @@ do not arrive a frame late:
 ```tsx
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  createMeowtail,
-  meowtailComponents,
-  Text,
-} from "meowtail";
+import { Button, Card, CardContent, CardHeader, CardTitle, Text } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail/registry";
 import { cn, defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
@@ -425,8 +417,8 @@ earlier ones (`cn("p-2", "p-4")` is `"p-4"`), and `ui` values join by class name
 `meowcss` when the result must also expand inside a theme rule.
 
 Pass `tailwind: false` to `createMeowtailTheme` to leave utilities without CSS. Static output does
-not mount the plugin: create `createTailwind()`, render with it, await its `ready` and inline its
-`cssText()` as a `<style>` after the theme's. If Tailwind cannot load, `ready` still settles, one error is
+not mount the plugin: create `createTailwind()` from `meowtail/tailwind`, render with it, await its
+`ready` and inline its `cssText()` as a `<style>` after the theme's. If Tailwind cannot load, `ready` still settles, one error is
 logged and components keep their theme.
 
 ## Class values and theme rules

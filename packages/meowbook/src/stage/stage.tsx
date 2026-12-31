@@ -1,16 +1,13 @@
 import { attachStage } from "./controller";
 import { Fragment, h, type Child } from "meowjsx";
+import { Button, NativeSelect, NativeSelectOption, type TreeItem } from "meowtail";
 import {
-  Button,
-  NativeSelect,
-  NativeSelectOption,
-  type TreeItem,
   CodeBlock,
   CodeBlockHeading,
   CodeBlockTitle,
   CodeBlockLanguage,
   CodeBlockCaption,
-} from "meowtail";
+} from "meowtail/content";
 import { Icon, IconSource } from "meowtail/icons";
 import { Maximize, Minimize } from "meowtail/icons/lucide";
 export const MIN_BLOCK_WIDTH = 320;

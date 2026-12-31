@@ -4,7 +4,6 @@ import { h, createRuntime, keyed, type Child, type ComponentRenderContext } from
 import { createWebRenderer } from "meowjsx/web";
 import { batch as flush, derived, mapSignal, signal } from "meowjsx/signal";
 import {
-  createMeowtail,
   Button,
   SidebarContent,
   SearchInput,
@@ -23,6 +22,7 @@ import {
   SidebarMenuButton,
   SidebarMenuLabel,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { Icon, IconSource } from "meowtail/icons";
 import { BookOpen, Monitor, Moon, Sun, Type } from "meowtail/icons/lucide";
 import { defineMeowtailTheme } from "meowtail/theme";

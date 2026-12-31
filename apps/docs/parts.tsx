@@ -1,18 +1,15 @@
 import { galleryThemes } from "../../packages/meowtail/stories/preview-themes";
 import { StoryPreview } from "meowbook/press";
 import { Fragment, h, type Child } from "meowjsx";
+import { Card, Stack, Table, Button } from "meowtail";
 import {
-  Card,
   CodeBlock,
   CodeBlockActions,
   CodeBlockCaption,
   CodeBlockHeading,
   CodeBlockLanguage,
   CodeBlockTitle,
-  Stack,
-  Table,
-  Button,
-} from "meowtail";
+} from "meowtail/content";
 import { Icon } from "meowtail/icons";
 import {
   displayName,

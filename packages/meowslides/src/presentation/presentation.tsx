@@ -15,8 +15,8 @@ import {
   PopoverTrigger,
   PopoverContent,
   Stack,
-  Icon,
 } from "meowtail";
+import { Icon } from "meowtail/icons";
 import {
   PresentationActivity,
   PresentationSlide,

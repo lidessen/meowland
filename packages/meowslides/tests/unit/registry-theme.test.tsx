@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme, standardOptions, ui, utilityStyles } from "meowtail/theme";
 import { PresentationText } from "../../src/index";
 import {

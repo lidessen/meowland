@@ -143,7 +143,7 @@ Mount the JSON child with the Web renderer and release every host resource when 
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 

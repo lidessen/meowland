@@ -20,9 +20,9 @@ import {
   MenuItem,
   PageFrame,
   mountRegionLayout,
-  createMeowtail,
   PageFrameHeader,
 } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 
 const LabelContext = createContext("missing-context");
 function CaptureButton({ label }: { label?: string }) {

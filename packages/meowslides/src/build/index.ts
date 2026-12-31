@@ -24,7 +24,7 @@ export interface BuildSlidesResult {
 
 const host = `import { h, createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 import { Presentation } from "meowslides";

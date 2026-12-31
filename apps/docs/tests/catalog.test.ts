@@ -158,11 +158,20 @@ describe("the component catalog", () => {
   });
 
   test("a registered part without a component borrows the stories that cover it", () => {
-    const catalog = buildCatalog([
-      story({ id: "assistant", component: "AssistantView", covers: ["assistant-steps"] }),
-    ]);
-    const steps = catalog.components.find((entry) => entry.slug === "assistant-steps");
-    expect(steps?.title).toBe("AssistantSteps");
+    const registry = [
+      {
+        name: "SectionSteps",
+        meta: { name: "section-steps", parts: ["root"] },
+        status: "Beta",
+      },
+    ] as const;
+    const catalog = buildCatalog(
+      [story({ id: "assistant", component: "AssistantView", covers: ["section-steps"] })],
+      () => undefined,
+      registry,
+    );
+    const steps = catalog.components.find((entry) => entry.slug === "section-steps");
+    expect(steps?.title).toBe("SectionSteps");
     expect(steps?.usedIn.map((entry) => entry.id)).toEqual(["assistant"]);
   });
 

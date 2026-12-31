@@ -96,7 +96,7 @@ The style lifecycle is owned by the environment; switching stories in the same d
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { chatStyles, defineMeowtailTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import type { PreviewEnvironment } from "meowbook";

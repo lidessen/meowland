@@ -1,6 +1,6 @@
 import { createRuntime, h } from "meowjsx";
 import type { PreviewEnvironment } from "../../src";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 

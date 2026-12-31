@@ -1,5 +1,5 @@
 import { createRuntime } from "meowjsx";
-import { createMeowtail } from "meowtail";
+import { createMeowtail } from "meowtail/registry";
 import { chatStyles, defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 import { applyTheme, mountStyles } from "meowcss/web";

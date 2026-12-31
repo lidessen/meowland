@@ -121,6 +121,14 @@ test("the audit entry imports only the message parser, never the runtime, render
 
 const distRoot = resolve(fileURLToPath(new URL("../../dist/", import.meta.url)));
 
+/**
+ * This suite intentionally evaluates the source and built copies side by side to compare their
+ * identities. Clear the realm sentinel so that controlled dual load does not trip the guard.
+ */
+function allowBuiltCopyInTestRealm(): void {
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for("meowjsx.realm")];
+}
+
 type TestNode = {
   value: string;
   kind: "element" | "text" | "marker";
@@ -160,6 +168,7 @@ function createTestStrategy() {
 }
 
 test("built entries share exact runtime and VNode helper identities and bind CreateContext.runtime", async () => {
+  allowBuiltCopyInTestRealm();
   const [builtRoot, builtRuntime, builtJsx, builtJsxDev, builtWeb] = await Promise.all([
     import("../../dist/src/index.js"),
     import("../../dist/src/runtime.js"),
@@ -264,6 +273,7 @@ test("built entries share exact runtime and VNode helper identities and bind Cre
 
 test("built explicit runtimes stay isolated while recognizing built-in and cross-runtime Fragments", async () => {
   expect(typeof document).toBe("undefined");
+  allowBuiltCopyInTestRealm();
   const [builtRoot, builtJsx] = await Promise.all([
     import("../../dist/src/index.js"),
     import("../../dist/src/jsx-runtime.js"),

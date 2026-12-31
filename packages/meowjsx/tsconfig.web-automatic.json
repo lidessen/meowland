@@ -8,6 +8,7 @@
     "paths": {
       "meowjsx": ["./src/index.ts"],
       "meowjsx/signal": ["./src/signal.ts"],
+      "meowjsx/tags": ["./src/tags.ts"],
       "meowjsx/jsx-runtime": ["./src/jsx-runtime.ts"],
       "meowjsx/jsx-dev-runtime": ["./src/jsx-dev-runtime.ts"],
       "meowjsx/web": ["./web/index.ts"]

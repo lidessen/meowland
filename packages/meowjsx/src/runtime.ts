@@ -13,6 +13,7 @@ export {
 } from "./parts";
 export type { PartDescriptor, RefBinding, RefCallback, RefCleanup } from "./parts";
 import { isContextProvider } from "./context";
+import { assertHProps } from "./guard";
 import {
   createRenderer as createTargetRenderer,
   type RenderableComponent,
@@ -306,8 +307,10 @@ function createRuntimeInstance(options: RuntimeOptions, shared?: SharedVNodeDefa
 
   const h: HFactory = shared
     ? shared.h
-    : (type: string | Component<any, any>, props: object | null, ...children: Child[]): VNode =>
-        createVNode(state.createHooks, type, props, children, runtime);
+    : (type: string | Component<any, any>, props: object | null, ...children: Child[]): VNode => {
+        assertHProps(type, props);
+        return createVNode(state.createHooks, type, props, children, runtime);
+      };
 
   const raw = shared
     ? shared.raw

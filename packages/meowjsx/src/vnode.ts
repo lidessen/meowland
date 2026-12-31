@@ -1,4 +1,6 @@
+import { assertHProps } from "./guard";
 import { isNormalizedRef, normalizeRefBinding, partSlot } from "./parts";
+import { claimRealmModule } from "./realm";
 import type {
   Child,
   Component,
@@ -11,6 +13,8 @@ import type {
   RuntimePluginEnforce,
   VNode,
 } from "./types";
+
+claimRealmModule("vnode", {});
 
 export interface HookEntry<Hook> {
   readonly handler: Hook;
@@ -125,7 +129,10 @@ export const h: HFactory = (
   type: string | Component<any, any>,
   props: object | null,
   ...children: Child[]
-): VNode => createVNode(defaultCreateHooks, type, props, children);
+): VNode => {
+  assertHProps(type, props);
+  return createVNode(defaultCreateHooks, type, props, children);
+};
 
 export const raw = (type: string, props: Props | null, ...children: Child[]): VNode =>
   createRawVNode(type, props, children);

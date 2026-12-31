@@ -3,7 +3,20 @@
   "version": "0.3.0-alpha.10",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/src/realm.js",
+    "./dist/src/vnode.js",
+    "./dist/src/reactive.js",
+    "./dist/src/index.js",
+    "./dist/src/signal.js",
+    "./dist/src/jsx-runtime.js",
+    "./dist/src/jsx-dev-runtime.js",
+    "./dist/src/tags.js",
+    "./dist/src/router.js",
+    "./dist/src/i18n.js",
+    "./dist/src/json/index.js",
+    "./dist/web/index.js"
+  ],
   "scripts": {
     "test": "bun test tests/unit",
     "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.renderer.json && tsc -p tsconfig.web.json"
@@ -28,6 +41,10 @@
     "./signal": {
       "types": "./dist/src/signal.d.ts",
       "import": "./dist/src/signal.js"
+    },
+    "./tags": {
+      "types": "./dist/src/tags.d.ts",
+      "import": "./dist/src/tags.js"
     },
     "./router": {
       "types": "./dist/src/router.d.ts",

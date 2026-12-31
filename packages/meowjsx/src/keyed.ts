@@ -1,8 +1,7 @@
 import { outsideComponentBody } from "./context";
+import { keyedBrand, isKeyedLike } from "./guard";
 import { isSignal } from "./reactive";
 import type { Child, Key, MaybeSignal, ReadableSignal } from "./types";
-
-const keyedBrand = Symbol("meowjsx.keyed");
 
 export interface KeyedChild<T> {
   readonly [keyedBrand]: true;
@@ -26,7 +25,7 @@ export function keyed<T>(
 }
 
 export function isKeyedChild(value: unknown): value is KeyedChild<unknown> {
-  return typeof value === "object" && value !== null && keyedBrand in value;
+  return isKeyedLike(value);
 }
 
 export function readKeyedItems<T>(

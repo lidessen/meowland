@@ -14,6 +14,7 @@
     "paths": {
       "meowjsx": ["./src/index.ts"],
       "meowjsx/signal": ["./src/signal.ts"],
+      "meowjsx/tags": ["./src/tags.ts"],
       "meowjsx/i18n": ["./src/i18n.ts"],
       "meowjsx/i18n/audit": ["./src/i18n-audit.ts"],
       "meowjsx/web": ["./web/index.ts"],
@@ -27,10 +28,12 @@
     "src/renderer.ts",
     "src/jsx-runtime.ts",
     "src/jsx-dev-runtime.ts",
+    "src/tags.ts",
     "src/i18n.ts",
     "src/i18n-audit.ts",
     "tests/types/i18n.types.ts",
     "tests/types/runtime.types.tsx",
+    "tests/types/tags.types.ts",
     "tests/types/metadata.types.ts",
     "tests/types/json.types.ts",
     "src/json/index.ts"

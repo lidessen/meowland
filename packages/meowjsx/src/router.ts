@@ -1,8 +1,11 @@
 import { createAbortController, type AbortControllerLike, type AbortSignalLike } from "./abort";
 import type { LazyComponent } from "./async";
 import { createContext, useContext } from "./context";
+import { claimRealmModule } from "./realm";
 import { batch, derived, mapSignal, signal } from "./signal";
 import type { Child, Component, ComponentRenderContext, Props, ReadableSignal } from "./types";
+
+claimRealmModule("router", {});
 
 /** The standard URLSearchParams interface available in browsers and modern server runtimes. */
 export interface RouterQuery {

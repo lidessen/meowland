@@ -134,6 +134,11 @@ meowjsx (this package: core + JSX contract)
 - `./signal`: `signal`, `batch`, `mapSignal`, `derived`, `isSignal`, `unwrap`, and the
   `ReadableSignal`, `WritableSignal`, `Signal` and `MaybeSignal` types. This DOM-free entry loads
   the reactive implementation without creating a runtime or renderer.
+- `./tags`: Proxy-based `tags` helpers for HTML/SVG elements (`tags.div(...)`, `tags.svg(...)`) and
+  the generic `tag(Component)` combinator. A first argument is props only when it is a plain
+  object; signals, VNodes (including raw VNodes), keyed children, arrays, DOM nodes, functions and
+  primitives always stay children. `h` validates non-plain-object props in development and fails
+  fast with a fix hint; production skips the check, and automatic JSX creates VNodes directly.
 - `./i18n`: `createI18n`, `t`, `defineMessages`, `I18nProvider`, `useI18n` and the `Catalog`,
   `Message`, `MessageDescriptor` and `I18n` types; see [Internationalization](#internationalization).
   DOM-free (ECMAScript and `Intl` only) and not re-exported from the root.
@@ -145,8 +150,13 @@ meowjsx (this package: core + JSX contract)
   render hooks, overrides and `key`/`componentPart` identity; the target only implements node and attribute placement.
 - `./jsx-runtime`: `jsx`/`jsxs`/`jsxDEV`/`Fragment`.
 - `./jsx-dev-runtime`: the `jsxDEV`/`Fragment` needed by development automatic JSX, reusing the same implementation.
-- `./web`: DOM mount, static HTML, instance-observation sources and skeleton visual controls.
+- `./web`: DOM mount, static HTML, instance-observation sources and skeleton visual controls, plus
+  single-entry re-exports of `h`, `tags`, `tag`, `Fragment`, `signal`, `derived`, `batch` and
+  `render` for browser usage without a separate core import.
 - `./json`: finite descriptions, host binding/action references, single-source metadata validation and catalog descriptions; see [JSON entry](JSON.md).
+- Core evaluation claims `globalThis[Symbol.for("meowjsx.realm")]`; evaluating a second copy in the
+  same realm throws immediately with importmap and `?external` guidance, while multiple
+  `createRuntime()` calls in one module copy remain supported.
 - `Runtime.targetHooks`: when the target owns the output path (Web's static HTML), reuse the runtime's
   component calls, render hooks and override semantics instead of copying a set into the target.
 

@@ -1,7 +1,10 @@
 import { createContext, isInComponentBody, useContext } from "./context";
 import { type MessageNode, ParseFailure, parseTemplate } from "./i18n-message";
 import { derived, isSignal, signal, unwrap } from "./reactive";
+import { claimRealmModule } from "./realm";
 import type { Child, MaybeSignal, ReadableSignal, WritableSignal } from "./types";
+
+claimRealmModule("i18n", {});
 
 /**
  * Internationalization for MeowJSX. DOM-free: it uses only ECMAScript and `Intl`.

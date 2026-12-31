@@ -1,4 +1,5 @@
 import { outsideComponentBody } from "./context";
+import "./realm";
 import type { Cleanup, Effect, MaybeSignal, ReadableSignal, WritableSignal } from "./types";
 
 type Job = () => void;

@@ -1,3 +1,7 @@
+import { claimRealmModule } from "../realm";
+
+claimRealmModule("json", {});
+
 export {
   cloneJsonValue,
   jsonSchema,

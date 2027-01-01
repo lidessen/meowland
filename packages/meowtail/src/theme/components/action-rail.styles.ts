@@ -12,22 +12,19 @@ export const actionRailStyles = css`
     gap: ${uiTokens.space.group};
     min-width: 0;
   }
-  ${actionRailPartRefs.leading} {
+  ${actionRailPartRefs.leading}, ${actionRailPartRefs.trailing} {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex: 0 1 auto;
     flex-wrap: wrap;
+    gap: 6px;
     min-width: min-content;
   }
+  ${actionRailPartRefs.leading} {
+    flex: 0 1 auto;
+  }
   ${actionRailPartRefs.trailing} {
-    display: flex;
-    align-items: center;
     justify-content: flex-end;
     flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-width: min-content;
   }
   :is(${actionRailPartRefs.leading}, ${actionRailPartRefs.trailing}) > ${buttonPartRefs.root} {
     min-width: 0;

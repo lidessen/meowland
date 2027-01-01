@@ -9,6 +9,7 @@ export const tokenInputStyles = css`
   }
   /* Surface, height and states come from the shared field surface; tokens sit inside its box. */
   ${tokenInput.control} {
+    --token-row: calc(${uiTokens.control.regular} - 8px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -43,7 +44,7 @@ export const tokenInputStyles = css`
     gap: 2px;
     min-width: 0;
     max-width: 100%;
-    min-height: calc(${uiTokens.control.regular} - 8px);
+    min-height: var(--token-row);
     padding: 0 2px 0 8px;
     border-radius: ${uiTokens.radius.md};
     background: ${uiTokens.surface.fill};
@@ -100,15 +101,16 @@ export const tokenInputStyles = css`
   ${tokenInput.remove}:focus-visible {
     outline: none;
   }
+  :is(${tokenInput.remove}:hover, ${tokenInput.remove}:active):not(:disabled) {
+    color: ${uiTokens.ink.primary};
+  }
   @media (hover: hover) {
     ${tokenInput.remove}:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
-      color: ${uiTokens.ink.primary};
     }
   }
   ${tokenInput.remove}:active:not(:disabled) {
     background: ${uiTokens.state.active};
-    color: ${uiTokens.ink.primary};
   }
   ${tokenInput.remove}:disabled {
     cursor: not-allowed;
@@ -121,7 +123,7 @@ export const tokenInputStyles = css`
     flex: 1 1 96px;
     /* Keep the draft comfortable at normal widths without overflowing a narrow field. */
     min-width: min(96px, 100%);
-    min-height: calc(${uiTokens.control.regular} - 8px);
+    min-height: var(--token-row);
     padding: 0 6px;
     border: 0;
     outline: none;
@@ -136,19 +138,18 @@ export const tokenInputStyles = css`
     cursor: not-allowed;
   }
   @media (pointer: coarse) {
-    ${tokenInput.token},
-    ${tokenInput.input} {
-      min-height: calc(${uiTokens.control.large} - 8px);
+    ${tokenInput.control} {
+      --token-row: calc(${uiTokens.control.large} - 8px);
     }
     ${tokenInput.remove} {
       position: relative;
-      width: calc(${uiTokens.control.large} - 8px);
-      height: calc(${uiTokens.control.large} - 8px);
-    }
-    ${tokenInput.remove}::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
+      width: var(--token-row);
+      height: var(--token-row);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+      }
     }
   }
 `;

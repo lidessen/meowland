@@ -377,7 +377,9 @@ test("checkbox paints a 14px theme-accented silhouette inside the 16px hit box w
   expect(css).not.toContain(`box-shadow: 0 0 0 3px ${uiTokens.state.hover};`);
   expect(css).toContain('[data-meowtail-focus-modality="pointer"]');
   expect(css).toMatch(/outline: 2px solid var\(--ui-state-focus\);\s*outline-offset: -1px;/);
-  expect(css).toMatch(/outline-color: var\(--ui-ink-primary\);\s*outline-offset: 0;/);
+  expect(css).toMatch(
+    /&:is\(\[data-checked\], \[data-indeterminate\]\)::before\s*\{\s*outline-offset: 2px;/,
+  );
   expect(css).toMatch(/forced-colors: active\)\s*\{[\s\S]*content: none;[\s\S]*opacity: 1;/);
   expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[\s\S]*?transition: none;/);
 });
@@ -394,18 +396,17 @@ test("switch aligns its checked state with the theme accent and hugs keyboard fo
   expect(css).toContain(`background: ${uiTokens.control.knob};`);
   expect(css).toContain("transform: translateX(16px);");
   expect(css).toContain("transform: translateX(-16px);");
-  // Checked hover stays on the accent ladder instead of flipping to the inverse action fill.
+  // Checked hover mixes toward surface.canvas so monochrome themes visibly respond in both schemes.
   expect(css.replace(/\s+/g, " ")).toContain(
-    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});`,
+    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});`,
   );
   expect(css.replace(/\s+/g, " ")).toContain(
-    `background: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});`,
+    `background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});`,
   );
-  // Keyboard focus hugs the track, pointer modality shows no ring, and checked focus flips to ink.
+  // Keyboard focus hugs the track, pointer modality shows no ring, and checked focus offsets outward in state.focus.
   expect(css).toMatch(
-    /:not\(:where\(\[data-meowtail-focus-modality="pointer"\] \*\)\):has\([^{]*?data-slot="switch-input"[^{]*?:focus-visible\)\s+:where\(\[data-slot="switch-track"\][^{]*?\)\s*\{\s*outline: 2px solid var\(--ui-state-focus\);\s*outline-offset: -1px;\s*&\[data-checked\]\s*\{\s*outline-color: var\(--ui-ink-primary\);\s*outline-offset: 0;/,
+    /:not\(:where\(\[data-meowtail-focus-modality="pointer"\] \*\)\):has\([^{]*?data-slot="switch-input"[^{]*?:focus-visible\)\s+:where\(\[data-slot="switch-track"\][^{]*?\)\s*\{\s*outline: 2px solid var\(--ui-state-focus\);\s*outline-offset: -1px;\s*&\[data-checked\]\s*\{\s*outline-offset: 2px;/,
   );
-  expect(css).not.toContain("outline-offset: 2px");
 });
 
 test.each([

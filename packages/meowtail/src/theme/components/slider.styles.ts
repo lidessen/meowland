@@ -10,11 +10,10 @@ const track = sliderPartRefs.track;
 const thumb = sliderPartRefs.thumb;
 const value = sliderPartRefs.value;
 const invalid = `:is(${selectorForPart(root)}:is([aria-invalid="true"], [data-invalid]), ${selectorForPart(root)}:has(${selectorForPart(control)}:is([aria-invalid="true"], [data-invalid])))`;
-const rangeFill = (dir: string) =>
-  `linear-gradient(${dir}, var(--slider-color, ${uiTokens.accent.base}) 0%, var(--slider-color, ${uiTokens.accent.base}) var(--slider-fill, 0%), ${uiTokens.surface.fill} var(--slider-fill, 0%), ${uiTokens.surface.fill} 100%)`;
 
 export const sliderStyles = css`
   ${root} {
+    --slider-dir: to right;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -47,7 +46,13 @@ export const sliderStyles = css`
     overflow: visible;
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;
-    background: ${rangeFill("to right")};
+    background: linear-gradient(
+      var(--slider-dir),
+      var(--slider-color, ${uiTokens.accent.base}) 0%,
+      var(--slider-color, ${uiTokens.accent.base}) var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} 100%
+    );
     pointer-events: none;
   }
   ${thumb} {
@@ -65,8 +70,8 @@ export const sliderStyles = css`
     box-shadow: ${uiTokens.shadow.knob};
     transition: box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${root}:dir(rtl) ${track} {
-    background: ${rangeFill("to left")};
+  ${root}:dir(rtl) {
+    --slider-dir: to left;
   }
   ${root}:dir(rtl) ${thumb} {
     left: auto;
@@ -85,10 +90,10 @@ export const sliderStyles = css`
   ${control}[data-readonly]:not(:disabled) {
     cursor: default;
   }
-  ${root}[data-readonly]:not(:has(${control}:is(:disabled, :focus-visible))) ${thumb} {
-    box-shadow: none;
-  }
-  ${root}:has(${control}:active:not(:disabled):not(:focus-visible)) ${thumb} {
+  :is(
+  ${root}[data-readonly]:not(:has(${control}:is(:disabled, :focus-visible))),
+  ${root}:has(${control}:active:not(:disabled, :focus-visible))
+  ) ${thumb} {
     box-shadow: none;
   }
   /* Offset outline is transparent, so the track would show through the gap.

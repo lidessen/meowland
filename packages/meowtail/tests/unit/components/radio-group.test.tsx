@@ -657,7 +657,7 @@ test("radio group paints a 14px ring and 6px knockout dot inside the 16px grid c
   expect(css).toContain("@media (hover: hover)");
   expect(compact).toContain(`color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);`);
   expect(compact).toContain(
-    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});`,
+    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});`,
   );
   expect(compact).toMatch(/input:disabled[\s\S]*::before\s*\{[^}]*opacity:\s*0\.55;/);
   expect(css).toMatch(/input:checked:disabled[\s\S]*surface-fill/);

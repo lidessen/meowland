@@ -48,37 +48,37 @@ export const nativeInputStyles = css`
     background-position: right 10px center;
     background-size: 14px 14px;
     background-repeat: no-repeat;
-  }
-  :where(${selectPartRefs.root}:not([multiple]):is(:not([size]), [size="0"], [size="1"]):not(:disabled)) {
-    cursor: pointer;
-  }
-  :where(${selectPartRefs.root}:dir(rtl):not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
-    background-position: left 10px center;
+    &:not(:disabled) {
+      cursor: pointer;
+    }
+    &:dir(rtl) {
+      background-position: left 10px center;
+    }
   }
   :where(${selectPartRefs.root}[data-readonly]) {
     background-image: none;
+    &:not(:disabled) {
+      cursor: default;
+    }
   }
-  :where(${selectPartRefs.root}[data-readonly]:not(:disabled)) {
-    cursor: default;
-  }
-  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) {
+  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"], [size="1"]))) {
     padding: ${uiTokens.space.group};
-  }
-  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"])):not(:focus-visible)) {
-    box-shadow: none;
-  }
-  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) option {
-    padding: ${uiTokens.space.group} ${uiTokens.control.inset};
-    border-radius: max(0px, calc(${uiTokens.radius.lg} - 3px));
-    font: inherit;
-  }
-  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) option:checked {
-    color: ${uiTokens.ink.primary};
-    background: ${uiTokens.accent.selected};
-    font-weight: ${uiTokens.type.weight.semibold};
-  }
-  ${selectPartRefs.root} option:disabled {
-    color: ${uiTokens.ink.tertiary};
+    &:not(:focus-visible) {
+      box-shadow: none;
+    }
+    option {
+      padding: ${uiTokens.space.group} ${uiTokens.control.inset};
+      border-radius: max(0px, calc(${uiTokens.radius.lg} - 3px));
+      font: inherit;
+      &:checked {
+        color: ${uiTokens.ink.primary};
+        background: ${uiTokens.accent.selected};
+        font-weight: ${uiTokens.type.weight.semibold};
+      }
+      &:disabled {
+        color: ${uiTokens.ink.tertiary};
+      }
+    }
   }
   @media (forced-colors: active) {
     ${selectPartRefs.root} {

@@ -7,7 +7,7 @@ const root = selectorForPart(autocomplete.root);
 const input = selectorForPart(autocomplete.input);
 const triggerPart = selectorForPart(autocomplete.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
-const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
+const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${trigger}))`;
 export const autocompleteStyles = css`
   ${autocomplete.root} {
     min-width: 0;
@@ -77,9 +77,9 @@ export const autocompleteStyles = css`
   }
   ${autocomplete.list} {
     display: grid;
-  }
-  ${autocomplete.list}:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
   ${autocomplete.item} {
     box-sizing: border-box;
@@ -94,14 +94,14 @@ export const autocompleteStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
     overflow-wrap: anywhere;
-  }
-  /* The keyboard position is independent of pointer hover. */
-  ${autocomplete.item}[data-highlighted]:not([aria-disabled="true"]) {
-    background-color: ${uiTokens.state.active};
-  }
-  ${autocomplete.item}[aria-disabled="true"] {
-    color: ${uiTokens.ink.tertiary};
-    cursor: not-allowed;
+    /* The keyboard position is independent of pointer hover. */
+    &[data-highlighted]:not([aria-disabled="true"]) {
+      background-color: ${uiTokens.state.active};
+    }
+    &[aria-disabled="true"] {
+      color: ${uiTokens.ink.tertiary};
+      cursor: not-allowed;
+    }
   }
   @media (hover: hover) {
     ${autocomplete.item}:hover:not([aria-disabled="true"]):where(:not([data-highlighted])) {

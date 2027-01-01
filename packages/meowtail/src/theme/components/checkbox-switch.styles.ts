@@ -125,7 +125,6 @@ export const checkboxSwitchStyles = css`
         outline-offset: -1px;
       }
       &:is([data-checked], [data-indeterminate])::before {
-        outline-color: ${uiTokens.state.focus};
         outline-offset: 2px;
       }
     }
@@ -202,13 +201,15 @@ export const checkboxSwitchStyles = css`
     border-color: ${uiTokens.status.danger};
   }
   @media (hover: hover) {
-    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}:not([data-checked]) {
-      border-color: ${uiTokens.line.controlHover};
-      background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
-    }
-    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}[data-checked] {
-      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
-      background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
+    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track} {
+      &:not([data-checked]) {
+        border-color: ${uiTokens.line.controlHover};
+        background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
+      }
+      &[data-checked] {
+        border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
+        background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
+      }
     }
   }
   ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
@@ -218,7 +219,6 @@ export const checkboxSwitchStyles = css`
     outline: 2px solid ${uiTokens.state.focus};
     outline-offset: -1px;
     &[data-checked] {
-      outline-color: ${uiTokens.state.focus};
       outline-offset: 2px;
     }
   }
@@ -273,18 +273,20 @@ export const checkboxSwitchStyles = css`
     :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {
       color: GrayText;
     }
-    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track} {
-      border-color: GrayText;
-      opacity: 1;
-    }
-    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.thumb} {
-      background: GrayText;
-    }
-    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track}[data-checked] {
-      background: GrayText;
-    }
-    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
-      background: Canvas;
+    ${switchPartRefs.root}:has(input:disabled) {
+      ${switchPartRefs.track} {
+        border-color: GrayText;
+        opacity: 1;
+        &[data-checked] {
+          background: GrayText;
+          ${switchPartRefs.thumb} {
+            background: Canvas;
+          }
+        }
+      }
+      ${switchPartRefs.thumb} {
+        background: GrayText;
+      }
     }
   }
 `;

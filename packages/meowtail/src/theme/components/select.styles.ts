@@ -40,23 +40,14 @@ export const selectStyles = css`
   ${selectPartRefs.value}[data-empty] {
     color: ${uiTokens.ink.secondary};
   }
-  ${selectPartRefs.icon} {
+  ${selectPartRefs.icon}, ${selectPartRefs.indicator} {
     display: flex;
     flex: none;
     color: ${uiTokens.ink.secondary};
-  }
-  ${selectPartRefs.icon} svg {
-    width: ${uiTokens.icon.small};
-    height: ${uiTokens.icon.small};
-  }
-  ${selectPartRefs.indicator} {
-    display: flex;
-    flex: none;
-    color: ${uiTokens.ink.secondary};
-  }
-  ${selectPartRefs.indicator} svg {
-    width: ${uiTokens.icon.small};
-    height: ${uiTokens.icon.small};
+    & svg {
+      width: ${uiTokens.icon.small};
+      height: ${uiTokens.icon.small};
+    }
   }
   ${selectPartRefs.content} {
     padding: 6px;
@@ -112,11 +103,11 @@ export const selectStyles = css`
     font-weight: ${uiTokens.type.weight.medium};
     letter-spacing: ${uiTokens.type.trackingCaps};
     text-transform: uppercase;
-  }
-  ${selectPartRefs.groupLabel}:not(:first-child) {
-    border-top: 1px solid ${uiTokens.line.divider};
-    margin: 4px -6px 0;
-    padding-inline: 16px;
+    &:not(:first-child) {
+      border-top: 1px solid ${uiTokens.line.divider};
+      margin: 4px -6px 0;
+      padding-inline: 16px;
+    }
   }
   /* Label above an optional description, with the selection mark in its own column. */
   ${selectPartRefs.item} {
@@ -138,14 +129,32 @@ export const selectStyles = css`
     cursor: pointer;
     overflow-wrap: anywhere;
     transition: color ${uiTokens.motion.response} ${uiTokens.motion.ease};
-  }
-  ${selectPartRefs.item}::after {
-    content: "";
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    line-height: 1;
-    text-align: center;
+    &::after {
+      content: "";
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      line-height: 1;
+      text-align: center;
+    }
+    &[aria-selected="true"] {
+      font-weight: ${uiTokens.type.weight.medium};
+      &::after {
+        content: "✓";
+        color: ${uiTokens.accent.ink};
+      }
+    }
+    &:focus {
+      outline: none;
+    }
+    /* Keep keyboard position visible independently of the selection mark. */
+    &[data-highlighted]:not(:disabled) {
+      background-color: ${uiTokens.state.active};
+    }
+    &:disabled {
+      color: ${uiTokens.ink.tertiary};
+      cursor: not-allowed;
+    }
   }
   ${selectPartRefs.itemLabel},
   ${selectPartRefs.itemDescription} {
@@ -159,24 +168,6 @@ export const selectStyles = css`
   }
   ${selectPartRefs.itemDescription}[hidden] {
     display: none;
-  }
-  ${selectPartRefs.item}[aria-selected="true"]::after {
-    content: "✓";
-    color: ${uiTokens.accent.ink};
-  }
-  ${selectPartRefs.item}[aria-selected="true"] {
-    font-weight: ${uiTokens.type.weight.medium};
-  }
-  ${selectPartRefs.item}:focus {
-    outline: none;
-  }
-  /* Keep keyboard position visible independently of the selection mark. */
-  ${selectPartRefs.item}[data-highlighted]:not(:disabled) {
-    background-color: ${uiTokens.state.active};
-  }
-  ${selectPartRefs.item}:disabled {
-    color: ${uiTokens.ink.tertiary};
-    cursor: not-allowed;
   }
   ${selectPartRefs.native} {
     position: absolute;
@@ -195,12 +186,12 @@ export const selectStyles = css`
     margin-top: ${uiTokens.space.group};
     color: ${uiTokens.status.danger};
     font-size: ${uiTokens.type.caption};
-  }
-  ${selectPartRefs.validation}:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
   @media (hover: hover) {
-    ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]):not([aria-expanded="true"]) {
+    ${selectPartRefs.trigger}:hover:not(:disabled, [data-readonly], [aria-invalid="true"], [aria-expanded="true"]) {
       border-color: ${uiTokens.line.controlHover};
     }
     ${pointerContent} ${hoveredItem}:where(:not([data-highlighted])) {

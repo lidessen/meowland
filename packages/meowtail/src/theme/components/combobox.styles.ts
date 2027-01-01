@@ -8,7 +8,7 @@ const native = selectorForPart(combobox.native);
 const input = selectorForPart(combobox.input);
 const triggerPart = selectorForPart(combobox.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
-const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
+const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${trigger}))`;
 const pointerContent = `:where(${selectorForPart(combobox.content)}:not([data-keyboard-navigation]))`;
 const hoveredItem = `${selectorForPart(combobox.item)}:hover:not([aria-disabled="true"])`;
 export const comboboxStyles = css`
@@ -30,12 +30,12 @@ export const comboboxStyles = css`
     background-position: right 10px center;
     background-size: 14px 14px;
     background-repeat: no-repeat;
-  }
-  :where(${native}:dir(rtl)) {
-    background-position: left 10px center;
-  }
-  :where(${native}:not(:disabled)) {
-    cursor: pointer;
+    &:dir(rtl) {
+      background-position: left 10px center;
+    }
+    &:not(:disabled) {
+      cursor: pointer;
+    }
   }
   @media (forced-colors: active) {
     ${native} {
@@ -116,9 +116,9 @@ export const comboboxStyles = css`
   }
   ${combobox.list} {
     display: grid;
-  }
-  ${combobox.list}:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
   ${combobox.item} {
     box-sizing: border-box;
@@ -133,29 +133,29 @@ export const comboboxStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
     overflow-wrap: anywhere;
-  }
-  ${combobox.item}::after {
-    content: "";
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    line-height: 1;
-    text-align: center;
-  }
-  ${combobox.item}[data-selected]::after {
-    content: "✓";
-    color: ${uiTokens.accent.ink};
-  }
-  ${combobox.item}[data-selected] {
-    font-weight: ${uiTokens.type.weight.medium};
-  }
-  /* The keyboard position is independent of pointer hover. */
-  ${combobox.item}[data-highlighted]:not([aria-disabled="true"]) {
-    background-color: ${uiTokens.state.active};
-  }
-  ${combobox.item}[aria-disabled="true"] {
-    color: ${uiTokens.ink.tertiary};
-    cursor: not-allowed;
+    &::after {
+      content: "";
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      line-height: 1;
+      text-align: center;
+    }
+    &[data-selected] {
+      font-weight: ${uiTokens.type.weight.medium};
+      &::after {
+        content: "✓";
+        color: ${uiTokens.accent.ink};
+      }
+    }
+    /* The keyboard position is independent of pointer hover. */
+    &[data-highlighted]:not([aria-disabled="true"]) {
+      background-color: ${uiTokens.state.active};
+    }
+    &[aria-disabled="true"] {
+      color: ${uiTokens.ink.tertiary};
+      cursor: not-allowed;
+    }
   }
   @media (hover: hover) {
     ${pointerContent} ${hoveredItem}:where(:not([data-highlighted])) {

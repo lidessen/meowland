@@ -182,33 +182,35 @@ export const radioGroupStyles = css`
     }
   }
   @media (forced-colors: active) {
-    ${radioGroupPartRefs.item}::before,
-    ${radioGroupPartRefs.item}::after {
-      content: none;
-    }
-    ${radioGroupPartRefs.item} > input {
-      opacity: 1;
-      &:focus-visible {
-        outline: revert;
-        outline-offset: revert;
-      }
-    }
     /* The row already paints the keyboard focus outline; keep the input's own native ring only as a fallback. */
     :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) > input:focus-visible {
       outline: none;
       outline-offset: 0;
     }
-    :where(${radioGroupPartRefs.item}:has(input:checked)) {
-      border-color: Highlight;
-    }
-    :where(${radioGroupPartRefs.item}:has(input:disabled)) {
-      color: GrayText;
-    }
-    :where(${radioGroupPartRefs.item}:has(input:disabled)) ${radioGroupPartRefs.itemDescription} {
-      color: GrayText;
-    }
-    :where(${radioGroupPartRefs.item}:has(input:checked:disabled)) {
-      border-color: GrayText;
+    ${radioGroupPartRefs.item} {
+      &::before,
+      &::after {
+        content: none;
+      }
+      & > input {
+        opacity: 1;
+        &:focus-visible {
+          outline: revert;
+          outline-offset: revert;
+        }
+      }
+      &:has(input:checked) {
+        border-color: Highlight;
+      }
+      &:has(input:disabled) {
+        color: GrayText;
+        ${radioGroupPartRefs.itemDescription} {
+          color: GrayText;
+        }
+      }
+      &:has(input:checked:disabled) {
+        border-color: GrayText;
+      }
     }
   }
 `;

@@ -1018,9 +1018,9 @@ single realm:
       "meowjsx/signal": "https://esm.sh/meowjsx@0.3.0-alpha.10/signal",
       "meowjsx/tags": "https://esm.sh/meowjsx@0.3.0-alpha.10/tags",
       "meowjsx/web": "https://esm.sh/meowjsx@0.3.0-alpha.10/web",
-      "meowcss": "https://esm.sh/meowcss@0.3.0-alpha.6",
-      "meowcss/meowjsx": "https://esm.sh/meowcss@0.3.0-alpha.6/meowjsx",
-      "meowcss/web": "https://esm.sh/meowcss@0.3.0-alpha.6/web",
+      "meowcss": "https://esm.sh/meowcss@0.3.0-alpha.7",
+      "meowcss/meowjsx": "https://esm.sh/meowcss@0.3.0-alpha.7/meowjsx",
+      "meowcss/web": "https://esm.sh/meowcss@0.3.0-alpha.7/web",
       "meowtail": "https://esm.sh/meowtail@0.4.0-alpha.21",
       "meowtail/themes/pine": "https://esm.sh/meowtail@0.4.0-alpha.21/themes/pine"
     }

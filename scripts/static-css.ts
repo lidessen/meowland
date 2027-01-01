@@ -204,9 +204,9 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const baseStylesPath = pathToFileURL(
     resolve(root, "packages/meowtail/dist/src/theme/base.styles.js"),
   ).href;
-  const coreStylesPath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/core-styles.js"),
-  ).href;
+  const themeDistPath = (path: string) =>
+    pathToFileURL(resolve(root, "packages/meowtail/dist/src/theme", path)).href;
+  const coreStylesPath = themeDistPath("core-styles.js");
   const utilitiesPath = pathToFileURL(
     resolve(root, "packages/meowtail/dist/src/theme/utilities.js"),
   ).href;
@@ -265,7 +265,30 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const { baseStyles, cornerShapeStyles, foundationStyles, responsiveTypeStyles } = await import(
     baseStylesPath
   );
-  const { contentComponentStyles, coreComponentStyles } = await import(coreStylesPath);
+  const { coreComponentStyles } = await import(coreStylesPath);
+  // Rich content component fragments served incrementally by `meowtail/content.css` and excluded
+  // from `meowtail/styles.css`. They remain inside `coreComponentStyles` so
+  // `defineMeowtailTheme()` keeps its exact canonical cascade order.
+  const { codeHighlightStyles } = await import(themeDistPath("shared/code-highlight.styles.js"));
+  const { sourcesStyles } = await import(themeDistPath("components/sources.styles.js"));
+  const { jsonStyles } = await import(themeDistPath("components/json.styles.js"));
+  const { terminalStyles } = await import(themeDistPath("components/terminal.styles.js"));
+  const { codeBlockStyles } = await import(themeDistPath("components/code-block.styles.js"));
+  const { mermaidDiagramStyles } = await import(
+    themeDistPath("components/mermaid-diagram.styles.js")
+  );
+  const { markdownStyles } = await import(themeDistPath("components/markdown.styles.js"));
+  const { chartStyles } = await import(themeDistPath("components/chart.styles.js"));
+  const contentComponentStyles = new Set([
+    codeHighlightStyles,
+    sourcesStyles,
+    jsonStyles,
+    terminalStyles,
+    codeBlockStyles,
+    mermaidDiagramStyles,
+    markdownStyles,
+    chartStyles,
+  ]);
   const { utilityStyles } = await import(utilitiesPath);
   const { chatStyles } = await import(chatFamilyPath);
   const { chatTokens } = await import(chatTokensPath);

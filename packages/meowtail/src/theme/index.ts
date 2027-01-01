@@ -13,12 +13,14 @@ import {
 } from "./tokens";
 import { chatTokens } from "./chat/tokens";
 import { alertTokens } from "./shared/alert.tokens";
+// Preset modules carry their token modules; keep token modules ahead of style modules so CSS
+// templates stay contiguous across gzip's 32KB sliding window.
 import { journalPreset } from "../themes/journal";
-import { meowPreset } from "../themes/meow";
 import { ottrPreset } from "../themes/ottr";
 import { doodlePreset } from "../themes/doodle";
 import { pinePreset } from "../themes/pine";
 import { irisPreset } from "../themes/iris";
+import { meowPreset } from "../themes/meow";
 import { codeHighlightTokens } from "./shared/code-highlight.tokens";
 import { chartTokens } from "./shared/chart.tokens";
 import { standardPreset, type MeowtailPreset, type MeowtailTheme } from "./assemble";

@@ -43,6 +43,11 @@ export const imageLightboxStyles = css`
     box-shadow: ${uiTokens.shadow.float};
   }
   ${imageLightboxPartRefs.caption} {
+    margin: ${uiTokens.space.group} 0 0;
+    padding: 4px 12px;
+    border-radius: ${uiTokens.radius.md};
+    background: ${uiTokens.inverse.surface};
+    color: ${uiTokens.inverse.ink};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
     text-align: center;
   }
@@ -52,15 +57,34 @@ export const imageLightboxStyles = css`
     top: 20px;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: ${uiTokens.control.regular};
+    height: ${uiTokens.control.regular};
     border: 1px solid ${uiTokens.line.divider};
-    border-radius: 50%;
-    corner-shape: round;
+    border-radius: ${uiTokens.radius.full};
     background: ${uiTokens.surface.raised};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.pageTitle} / 1 ${uiTokens.type.sans};
     cursor: pointer;
+    transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  @media (hover: hover) {
+    ${imageLightboxPartRefs.close}:hover {
+      background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
+    }
+  }
+  ${imageLightboxPartRefs.close}:active {
+    background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
+  }
+  @media (pointer: coarse) {
+    ${imageLightboxPartRefs.close} {
+      width: ${uiTokens.control.large};
+      height: ${uiTokens.control.large};
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ${imageLightboxPartRefs.close} {
+      transition: none;
+    }
   }
   ${imageLightboxPartRefs.close}:focus-visible, ${imageLightboxPartRefs.trigger}:focus-visible {
     ${ui.focus.ring}

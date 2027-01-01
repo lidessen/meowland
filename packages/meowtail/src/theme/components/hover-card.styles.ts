@@ -95,4 +95,9 @@ export const hoverCardStyles = css`
   ${hoverCardPartRefs.copy}[data-copy-state="failed"] ${hoverCardPartRefs.feedback} {
     color: ${uiTokens.status.danger};
   }
+  @media (forced-colors: active) {
+    ${hoverCardPartRefs.content} {
+      border: 1px solid CanvasText;
+    }
+  }
 `;

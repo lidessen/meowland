@@ -141,6 +141,9 @@ export const menuStyles = css`
     line-height: ${uiTokens.type.line.micro};
     white-space: nowrap;
   }
+  ${menuPartRefs.item}:is(:focus-visible, [data-open], [aria-expanded="true"])${enabled} ${menuPartRefs.shortcut} {
+    color: ${uiTokens.ink.secondary};
+  }
   ${menuPartRefs.heading} {
     padding: 8px 10px 4px;
     font-size: ${uiTokens.type.micro};
@@ -152,7 +155,7 @@ export const menuStyles = css`
   }
   /* Separators run to the panel edges, so groups read as bands. */
   ${menuPartRefs.separator} {
-    height: 0.5px;
+    height: ${uiTokens.line.width};
     background: ${uiTokens.line.divider};
     margin: 4px -6px;
   }

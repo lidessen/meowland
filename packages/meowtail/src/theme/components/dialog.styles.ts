@@ -137,4 +137,9 @@ export const dialogStyles = css`
       min-height: 44px;
     }
   }
+  @media (forced-colors: active) {
+    ${dialogPartRefs.content} {
+      border: 1px solid CanvasText;
+    }
+  }
 `;

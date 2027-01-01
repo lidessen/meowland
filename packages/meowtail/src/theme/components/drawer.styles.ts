@@ -54,4 +54,9 @@ export const drawerStyles = css`
       animation: none;
     }
   }
+  @media (forced-colors: active) {
+    ${drawerPartRefs.content} {
+      border: 1px solid CanvasText;
+    }
+  }
 `;

@@ -35,7 +35,7 @@ export const treeStyles = css`
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   @media (hover: hover) {
-    ${tree.row}:hover {
+    ${tree.item}:not([data-disabled]) > ${tree.row}:hover {
       background: ${uiTokens.state.hover};
     }
   }
@@ -46,6 +46,9 @@ export const treeStyles = css`
   ${tree.item}[data-selected] > ${tree.row} {
     background: ${uiTokens.accent.selected};
     font-weight: ${uiTokens.type.weight.medium};
+  }
+  ${tree.item}[data-selected] > ${tree.row} :is(${tree.toggle}, ${tree.description}) {
+    color: ${uiTokens.ink.secondary};
   }
   ${tree.item}[data-disabled] > ${tree.row} {
     color: ${uiTokens.ink.tertiary};
@@ -67,6 +70,9 @@ export const treeStyles = css`
   }
   ${tree.toggle}[data-open] {
     transform: rotate(90deg);
+  }
+  ${tree.toggle}:dir(rtl):not([data-open]) {
+    transform: scaleX(-1);
   }
   ${tree.toggle} svg {
     width: ${uiTokens.icon.small};
@@ -95,6 +101,27 @@ export const treeStyles = css`
   }
   ${tree.description}[hidden] {
     display: none;
+  }
+  @media (pointer: coarse) {
+    ${tree.row} {
+      min-height: ${uiTokens.control.large};
+    }
+  }
+  @media (forced-colors: active) {
+    ${tree.item}[data-selected] > ${tree.row} {
+      background: Highlight;
+      color: HighlightText;
+    }
+    ${tree.item}[data-selected] > ${tree.row} :is(${tree.toggle}, ${tree.icon}, ${tree.description}) {
+      color: HighlightText;
+    }
+    ${tree.item}:focus-visible > ${tree.row} {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    ${tree.item}[data-disabled] > ${tree.row} {
+      color: GrayText;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ${tree.row},

@@ -75,12 +75,12 @@ export const sidebarContentStyles = css`
     background: transparent;
     font: inherit;
     line-height: inherit;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
   }
   ${list("menuButton")}:focus-visible {
-    ${ui.focus.ring}
+    ${ui.focus.inset}
   }
   ${list("menuButton")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
     color: ${uiTokens.ink.primary};
@@ -156,6 +156,9 @@ export const sidebarContentStyles = css`
     line-height: ${uiTokens.type.line.caption};
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+  ${list("menuButton")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) ${list("menuMeta")} {
+    color: ${uiTokens.ink.secondary};
   }
 
   @media (pointer: coarse) {

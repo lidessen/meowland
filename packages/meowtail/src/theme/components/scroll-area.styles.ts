@@ -1,6 +1,7 @@
 import { css, parts } from "meowcss/meowjsx";
 import type { ScrollArea } from "../../components/scroll-area";
 import { uiTokens } from "../tokens";
+import { ui } from "../utilities";
 
 const part = parts<typeof ScrollArea>("scroll-area");
 export const scrollAreaStyles = css`
@@ -29,6 +30,15 @@ export const scrollAreaStyles = css`
     min-height: 0;
     overflow: auto;
   }
+  ${part.root}:has(> ${part.scrollbar}) > ${part.viewport} {
+    scrollbar-width: none;
+  }
+  ${part.root}:has(> ${part.scrollbar}) > ${part.viewport}::-webkit-scrollbar {
+    display: none;
+  }
+  ${part.viewport}:focus-visible {
+    ${ui.focus.inset}
+  }
   ${part.content} {
     min-width: 0;
   }
@@ -45,6 +55,7 @@ export const scrollAreaStyles = css`
     user-select: none;
     opacity: 0;
     pointer-events: none;
+    transition: opacity ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${part.scrollbar}[data-visible] {
     opacity: 1;
@@ -52,7 +63,7 @@ export const scrollAreaStyles = css`
   }
   ${part.scrollbar}[data-orientation="vertical"] {
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
     width: 10px;
   }
@@ -67,6 +78,15 @@ export const scrollAreaStyles = css`
     border-radius: ${uiTokens.radius.full};
     background: ${uiTokens.ink.tertiary};
     opacity: 0.55;
+    transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  @media (hover: hover) {
+    ${part.thumb}:hover {
+      opacity: 0.8;
+    }
+  }
+  ${part.thumb}:active {
+    opacity: 1;
   }
   ${part.scrollbar}[data-orientation="vertical"] ${part.thumb} {
     width: 100%;
@@ -76,9 +96,15 @@ export const scrollAreaStyles = css`
   }
   ${part.corner} {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
     width: 10px;
     height: 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ${part.scrollbar},
+    ${part.thumb} {
+      transition: none;
+    }
   }
 `;

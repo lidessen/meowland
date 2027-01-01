@@ -92,13 +92,13 @@ export const commandStyles = css`
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
-    min-height: 36px;
+    min-height: ${uiTokens.control.regular};
     padding: 6px 10px;
     border-radius: ${uiTokens.radius.md};
     cursor: pointer;
   }
   ${palette.item}[aria-selected="true"] {
-    background: ${uiTokens.state.hover};
+    background: ${uiTokens.accent.selected};
   }
   ${palette.item}[aria-disabled="true"] {
     opacity: 0.4;
@@ -135,6 +135,19 @@ export const commandStyles = css`
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  @media (pointer: coarse) {
+    ${palette.input} {
+      font-size: ${uiTokens.type.touchField};
+    }
+    ${palette.item} {
+      min-height: ${uiTokens.control.large};
+    }
+  }
+  @media (forced-colors: active) {
+    ${palette.content} {
+      border: 1px solid CanvasText;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ${palette.content}[open] {

@@ -8,9 +8,12 @@ export const alertDialogStyles = css`
   }
   ${alert.title} {
     margin: 0;
+    font-family: ${uiTokens.type.display};
     font-size: ${uiTokens.type.title};
-    font-weight: ${uiTokens.type.weight.medium};
-    line-height: ${uiTokens.type.line.body};
+    font-weight: ${uiTokens.type.weight.display};
+    letter-spacing: ${uiTokens.type.trackingTight};
+    line-height: ${uiTokens.type.line.title};
+    overflow-wrap: anywhere;
   }
   ${alert.description} {
     margin: ${uiTokens.space.group} 0 ${uiTokens.space.section};
@@ -26,16 +29,44 @@ export const alertDialogStyles = css`
     cursor: pointer;
   }
   ${alert.cancel} {
+    border: ${uiTokens.line.width} solid ${uiTokens.line.control};
     background: transparent;
     color: ${uiTokens.ink.primary};
+  }
+  @media (hover: hover) {
+    ${alert.cancel}:hover:not(:disabled) {
+      border-color: ${uiTokens.line.controlHover};
+      background: ${uiTokens.state.hover};
+    }
+  }
+  ${alert.cancel}:active:not(:disabled) {
+    background: ${uiTokens.state.active};
+  }
+  ${alert.cancel}:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
   ${alert.action} {
     background: ${uiTokens.action.primary};
     color: ${uiTokens.action.onPrimary};
     margin-inline-start: ${uiTokens.space.group};
   }
+  @media (hover: hover) {
+    ${alert.action}:hover:not(:disabled) {
+      background: ${uiTokens.action.primaryHover};
+    }
+  }
+  ${alert.action}:active:not(:disabled) {
+    background: ${uiTokens.action.primaryHover};
+    box-shadow: ${uiTokens.shadow.pressed};
+  }
   ${alert.action}:disabled {
     opacity: 0.5;
-    cursor: default;
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    :where(${alert.action}, ${alert.cancel}) {
+      min-height: ${uiTokens.control.large};
+    }
   }
 `;

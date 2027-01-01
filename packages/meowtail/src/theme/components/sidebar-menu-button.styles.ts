@@ -10,20 +10,20 @@ export const sidebarMenuButtonStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
   }
   :where(${sidebarMenuButtonPartRefs.root}):focus-visible {
-    ${ui.focus.ring}
+    ${ui.focus.inset}
   }
   ${sidebarMenuButtonPartRefs.root} {
     display: flex;
     width: 100%;
     align-items: center;
-    gap: 8px;
-    min-height: 36px;
+    gap: ${uiTokens.space.group};
+    min-height: ${uiTokens.control.regular};
     padding: 6px 12px;
     border: 0;
     border-radius: ${uiTokens.radius.lg};
     color: ${uiTokens.ink.primary};
     background: transparent;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
   }

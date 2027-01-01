@@ -7,7 +7,7 @@ const root = selectorForPart(autocomplete.root);
 const input = selectorForPart(autocomplete.input);
 const triggerPart = selectorForPart(autocomplete.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
-const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${trigger}))`;
+const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
 export const autocompleteStyles = css`
   ${autocomplete.root} {
     min-width: 0;

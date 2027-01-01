@@ -6,6 +6,7 @@ import { ui } from "../utilities";
 const calendar = parts<typeof Calendar>("calendar");
 export const calendarStyles = css`
   ${calendar.root} {
+    --cal-size: ${uiTokens.control.regular};
     min-inline-size: 0;
     inline-size: 100%;
     max-inline-size: 30rem;
@@ -30,8 +31,8 @@ export const calendarStyles = css`
   ${calendar.previous}, ${calendar.today}, ${calendar.next} {
     display: inline-grid;
     place-items: center;
-    min-inline-size: ${uiTokens.control.regular};
-    min-block-size: ${uiTokens.control.regular};
+    min-inline-size: var(--cal-size);
+    min-block-size: var(--cal-size);
     padding-inline: 6px;
     border: 0;
     border-radius: ${uiTokens.radius.control};
@@ -65,7 +66,7 @@ export const calendarStyles = css`
     font-weight: ${uiTokens.type.weight.medium};
   }
   ${calendar.day} {
-    height: ${uiTokens.control.regular};
+    height: var(--cal-size);
     box-sizing: border-box;
     padding: 3px;
     border: ${uiTokens.line.width} solid transparent;
@@ -106,12 +107,8 @@ export const calendarStyles = css`
     margin-block-start: ${uiTokens.space.section};
   }
   @media (pointer: coarse) {
-    ${calendar.previous}, ${calendar.today}, ${calendar.next} {
-      min-inline-size: ${uiTokens.control.large};
-      min-block-size: ${uiTokens.control.large};
-    }
-    ${calendar.day} {
-      height: ${uiTokens.control.large};
+    ${calendar.root} {
+      --cal-size: ${uiTokens.control.large};
     }
   }
 `;

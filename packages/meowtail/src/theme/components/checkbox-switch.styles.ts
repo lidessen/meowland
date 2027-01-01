@@ -93,10 +93,6 @@ export const checkboxSwitchStyles = css`
         opacity: 1;
       }
     }
-    &:is([aria-invalid="true"], [data-invalid])::before,
-    &:has(${checkboxInput}:is([aria-invalid="true"], [data-invalid]))::before {
-      border-color: ${uiTokens.status.danger};
-    }
     &[data-checked]::after {
       mask: ${uiTokens.glyph.check} center / 11px 11px no-repeat;
     }
@@ -104,12 +100,12 @@ export const checkboxSwitchStyles = css`
       mask: ${checkboxDashGlyph} center / 11px 11px no-repeat;
     }
     @media (hover: hover) {
-      &:not([data-disabled], [data-readonly]):has(${checkboxInput}:not(:disabled)):hover {
+      &:where(:not([data-disabled], [data-readonly]):has(${checkboxInput}:not(:disabled)):hover) {
         &::before {
           border-color: color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);
           background-color: ${uiTokens.state.hover};
         }
-        &:is([data-checked], [data-indeterminate])::before {
+        &:where([data-checked], [data-indeterminate])::before {
           border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
           background-color: color-mix(
             in srgb,
@@ -118,6 +114,10 @@ export const checkboxSwitchStyles = css`
           );
         }
       }
+    }
+    &:is([aria-invalid="true"], [data-invalid])::before,
+    &:has(${checkboxInput}:is([aria-invalid="true"], [data-invalid]))::before {
+      border-color: ${uiTokens.status.danger};
     }
     &:not(:where([data-meowtail-focus-modality="pointer"] *)):has(${checkboxInput}:focus-visible) {
       &::before {
@@ -188,20 +188,16 @@ export const checkboxSwitchStyles = css`
   ${switchPartRefs.track}[data-checked] {
     border-color: ${uiTokens.accent.base};
     background: ${uiTokens.accent.base};
-  }
-  ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
-    transform: translateX(16px);
-    background: ${uiTokens.surface.knockout};
-  }
-  ${switchPartRefs.track}[data-checked]:dir(rtl) ${switchPartRefs.thumb} {
-    transform: translateX(-16px);
-  }
-  ${switchPartRefs.root}:is([aria-invalid="true"], [data-invalid]) ${switchPartRefs.track},
-  ${switchPartRefs.root}:has(${switchPartRefs.input}:is([aria-invalid="true"], [data-invalid])) ${switchPartRefs.track} {
-    border-color: ${uiTokens.status.danger};
+    ${switchPartRefs.thumb} {
+      transform: translateX(16px);
+      background: ${uiTokens.surface.knockout};
+    }
+    &:dir(rtl) ${switchPartRefs.thumb} {
+      transform: translateX(-16px);
+    }
   }
   @media (hover: hover) {
-    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track} {
+    :where(${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover) ${switchPartRefs.track} {
       &:not([data-checked]) {
         border-color: ${uiTokens.line.controlHover};
         background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
@@ -211,6 +207,10 @@ export const checkboxSwitchStyles = css`
         background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
       }
     }
+  }
+  ${switchPartRefs.root}:is([aria-invalid="true"], [data-invalid]) ${switchPartRefs.track},
+  ${switchPartRefs.root}:has(${switchPartRefs.input}:is([aria-invalid="true"], [data-invalid])) ${switchPartRefs.track} {
+    border-color: ${uiTokens.status.danger};
   }
   ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
     box-shadow: ${uiTokens.shadow.pressed};

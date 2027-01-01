@@ -8,7 +8,7 @@ const native = selectorForPart(combobox.native);
 const input = selectorForPart(combobox.input);
 const triggerPart = selectorForPart(combobox.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
-const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${trigger}))`;
+const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
 const pointerContent = `:where(${selectorForPart(combobox.content)}:not([data-keyboard-navigation]))`;
 const hoveredItem = `${selectorForPart(combobox.item)}:hover:not([aria-disabled="true"])`;
 export const comboboxStyles = css`

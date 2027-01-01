@@ -166,25 +166,25 @@ ${buttonPartRefs.root} {
   }
 }
 :where(${buttonPartRefs.root}):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
-  &[${buttonOptions.attribute("variant")}="quiet"] {
+  &:where([${buttonOptions.attribute("variant")}="quiet"]) {
     background: ${uiTokens.state.active};
   }
   /* A momentary press adds a translucent fill step over the hover color, so filled and tinted
      actions stay distinguishable even without a label or a resting shadow. Colored tones tint
      in their hover direction so labels keep contrast and mouse down never reverses hover. */
-  &:is([${buttonOptions.attribute("variant")}="outline"], [${buttonOptions.attribute("variant")}="soft"]) {
+  &:where([${buttonOptions.attribute("variant")}="outline"], [${buttonOptions.attribute("variant")}="soft"]) {
     background-image: linear-gradient(var(--btn-press, ${uiTokens.state.active}), var(--btn-press, ${uiTokens.state.active}));
   }
-  &[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="accent"] {
+  &:where([${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="accent"]) {
     --btn-press: color-mix(in srgb, ${uiTokens.accent.base} 8%, transparent);
   }
-  &[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="danger"] {
+  &:where([${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="danger"]) {
     --btn-press: color-mix(in srgb, ${uiTokens.status.danger} 6%, transparent);
   }
-  &[${buttonOptions.attribute("variant")}="solid"] {
+  &:where([${buttonOptions.attribute("variant")}="solid"]) {
     --btn-press: color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent);
     background-image: linear-gradient(var(--btn-press), var(--btn-press));
-    &:is([${buttonOptions.attribute("tone")}="accent"], [${buttonOptions.attribute("tone")}="danger"]) {
+    &:where([${buttonOptions.attribute("tone")}="accent"], [${buttonOptions.attribute("tone")}="danger"]) {
       --btn-press: color-mix(in srgb, ${uiTokens.ink.primary} 12%, transparent);
     }
   }

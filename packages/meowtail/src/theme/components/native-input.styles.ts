@@ -75,10 +75,10 @@ export const nativeInputStyles = css`
         background: ${uiTokens.accent.selected};
         font-weight: ${uiTokens.type.weight.semibold};
       }
-      &:disabled {
-        color: ${uiTokens.ink.tertiary};
-      }
     }
+  }
+  ${selectPartRefs.root} option:disabled {
+    color: ${uiTokens.ink.tertiary};
   }
   @media (forced-colors: active) {
     ${selectPartRefs.root} {

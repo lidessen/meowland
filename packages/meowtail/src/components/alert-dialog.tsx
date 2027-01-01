@@ -24,6 +24,7 @@ import {
   type DialogPartState,
 } from "./dialog";
 import { Button, type ButtonProps, type ButtonState } from "./button";
+import { attachPartAttributes } from "../internal/part-attributes";
 import { derived, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 
 export interface AlertDialogLabels extends DialogLabels {
@@ -100,6 +101,7 @@ export function AlertDialog(
           scope.generation++;
         });
         const root = { ...bindings, ref: [bindings.ref, composePartRef(scope.parts.root), ref] };
+        attachPartAttributes(root);
         return render ? render(root, state) : <div {...root} />;
       }}
     >
@@ -117,7 +119,7 @@ function project(
   part: Context<typeof AlertDialog>["parts"][keyof Context<typeof AlertDialog>["parts"]],
   ref?: Props["ref"],
 ): Props {
-  return { ...bindings, ref: [bindings.ref, composePartRef(part), ref] };
+  return attachPartAttributes({ ...bindings, ref: [bindings.ref, composePartRef(part), ref] });
 }
 export function AlertDialogTrigger({ render, children, ref, ...props }: DialogPartProps) {
   const scope = useAlert();

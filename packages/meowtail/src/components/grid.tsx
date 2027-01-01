@@ -35,17 +35,20 @@ export function Grid(
     ...props,
     children: containedHost(children),
     ref: [composePartRef(context.parts.root), ref],
-    style: layoutStyle(props.style, {
-      display: "grid",
-      gridTemplateColumns:
-        columns === "auto"
-          ? `repeat(auto-fit, minmax(min(100%, var(${gridMinColumn.name}, 100%)), 1fr))`
-          : `repeat(${columns}, minmax(0, 1fr))`,
-      alignItems: align,
-      minWidth: 0,
-      minHeight: 0,
-      ...gapStyle(gap, rowGap, columnGap),
-    }),
+    style: layoutStyle(
+      props.style,
+      {
+        display: "grid",
+        gridTemplateColumns:
+          columns === "auto"
+            ? `repeat(auto-fit, minmax(min(100%, var(${gridMinColumn.name}, 100%)), 1fr))`
+            : `repeat(${columns}, minmax(0, 1fr))`,
+        alignItems: align,
+        minWidth: 0,
+        minHeight: 0,
+      },
+      gapStyle(gap, rowGap, columnGap),
+    ),
   };
   attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;

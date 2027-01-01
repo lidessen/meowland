@@ -28,16 +28,19 @@ export function Inline(
     ...props,
     children: containedHost(children),
     ref: [composePartRef(context.parts.root), ref],
-    style: layoutStyle(props.style, {
-      display: "flex",
-      flexDirection: "row",
-      flexWrap: wrap ? "wrap" : "nowrap",
-      alignItems: align,
-      justifyContent: justifyStyle(justify),
-      minWidth: 0,
-      minHeight: 0,
-      ...gapStyle(gap, rowGap, columnGap),
-    }),
+    style: layoutStyle(
+      props.style,
+      {
+        display: "flex",
+        flexDirection: "row",
+        flexWrap: wrap ? "wrap" : "nowrap",
+        alignItems: align,
+        justifyContent: justifyStyle(justify),
+        minWidth: 0,
+        minHeight: 0,
+      },
+      gapStyle(gap, rowGap, columnGap),
+    ),
   };
   attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;

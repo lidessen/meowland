@@ -8,6 +8,7 @@ import {
   type AlertDialogProps,
   type AlertDialogActionProps,
 } from "./alert-dialog";
+import { attachPartAttributes } from "../internal/part-attributes";
 
 export type RiskConfirmationController = AlertDialogController;
 export function createRiskConfirmationController(): RiskConfirmationController {
@@ -50,6 +51,7 @@ export function RiskConfirmation(
       {...props}
       render={(bindings, state) => {
         const root = { ...bindings, ref: [bindings.ref, composePartRef(context.parts.root), ref] };
+        attachPartAttributes(root);
         return render ? render(root, state) : <div {...root} />;
       }}
     >
@@ -77,11 +79,11 @@ export function RiskConfirmationAction({
         else if (typeof props.onClick === "function") props.onClick(event);
       }}
       render={(bindings, state) => {
-        const action = {
+        const action = attachPartAttributes({
           ...bindings,
           disabled: scope.blocked,
           ref: [bindings.ref, composePartRef(scope.parts.action), ref],
-        };
+        });
         return render ? render(action, state) : <button {...action} />;
       }}
     />

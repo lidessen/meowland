@@ -1,7 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
-import { layoutStyle } from "../shared/layout-style";
+import { fallbackStyle } from "../shared/layout-style";
 import { Button, type ButtonProps, type ButtonState } from "./button";
 import { attachPartAttributes } from "../internal/part-attributes";
 
@@ -109,6 +109,9 @@ export function ToastRegion(
   const placement: Record<string, string | number> = {
     position: "fixed",
     zIndex: 1000,
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--ui-space-group, 8px)",
     maxWidth: "calc(100vw - 32px)",
     pointerEvents: "none",
     ...(side === "top"
@@ -123,7 +126,7 @@ export function ToastRegion(
   const bindings: Props = {
     "aria-label": derived(() => unwrap(labels)?.region ?? "Notifications"),
     ...props,
-    style: layoutStyle(props.style, placement),
+    style: fallbackStyle(props.style, placement),
     "data-side": state.side,
     "data-align": state.align,
     ref: [composePartRef(context.parts.root), ref],

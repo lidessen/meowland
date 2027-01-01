@@ -243,19 +243,19 @@ changes which object is selected or where its painted area ends.
 
 ## The translation
 
-| shadcn + Tailwind                       | Meowland                                                                                            |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A function component that re-renders    | An ordinary function whose setup runs once per mount with bound Signals carrying later updates      |
-| `data-slot="card-title"`                | `meta.parts` and `ref={context.parts.title}`                                                        |
-| `cva({ variants })` + `VariantProps`    | `defineOptions` + `meta.style: defineStyleProps(...)`, `ThemedProps` and `options.when(...)` in CSS |
-| Utility classes in `className`          | The same classes; `createMeowtailTheme` compiles them at runtime with Tailwind's own compiler       |
-| The Tailwind scale                      | Tailwind's scale; shadcn color names, type sizes and radii resolve to Meowland tokens               |
-| `dark:` variants                        | Work as written; color tokens already carry light/dark pairs, so most classes need none             |
-| `hover:`, `focus-visible:`, `disabled:` | Work as written; component parts keep their own state rules                                         |
-| `cn()`                                  | `cn` from `meowtail/theme`: `clsx` plus `tailwind-merge`, and it accepts `ui` values                |
-| Radix primitives                        | Meowtail's behavior components; native elements first for a new primitive                           |
-| Tailwind preflight                      | Meowland's preflight, inside a Meowland theme root                                                  |
-| A lint plugin for class names           | `auditCSS(fragment, standardAuditRules)` checks painted values                                      |
+| shadcn + Tailwind                       | Meowland                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A function component that re-renders    | An ordinary function whose setup runs once per mount with bound Signals carrying later updates                |
+| `data-slot="card-title"`                | `meta.parts` and `ref={context.parts.title}`                                                                  |
+| `cva({ variants })` + `VariantProps`    | `defineOptions` + `meta.style: defineStyleProps(...)`, `ThemedProps` and `options.when(...)` in CSS           |
+| Utility classes in `className`          | The same classes; `createTailwind` from `meowtail/tailwind` compiles them at runtime with Tailwind's compiler |
+| The Tailwind scale                      | Tailwind's scale; shadcn color names, type sizes and radii resolve to Meowland tokens                         |
+| `dark:` variants                        | Work as written; color tokens already carry light/dark pairs, so most classes need none                       |
+| `hover:`, `focus-visible:`, `disabled:` | Work as written; component parts keep their own state rules                                                   |
+| `cn()`                                  | `cn` from `meowtail/theme`: `clsx` plus `tailwind-merge`, and it accepts `ui` values                          |
+| Radix primitives                        | Meowtail's behavior components; native elements first for a new primitive                                     |
+| Tailwind preflight                      | Meowland's preflight, inside a Meowland theme root                                                            |
+| A lint plugin for class names           | `auditCSS(fragment, standardAuditRules)` checks painted values                                                |
 
 ## Components and parts
 
@@ -356,26 +356,29 @@ Styling needs no CSS file. Reach for each layer only when the one before it does
 Do not rebuild a component out of utilities: `rounded-xl border bg-card p-6` on a `div` is a
 `Card` that has lost its title, density and dark surface.
 
-Tailwind classes go in `className` the way shadcn code writes them. `createMeowtailTheme` loads
-Tailwind's compiler (the `tailwindcss` package's JavaScript API, not a build step), collects the
-classes elements render with, including classes bound through Signals, and keeps their CSS in one
-`<style data-meowtail-tailwind>` per document. Await `ready` before the first render so utilities
-do not arrive a frame late:
+Tailwind classes go in `className` the way shadcn code writes them. `createTailwind` from
+`meowtail/tailwind` loads Tailwind's compiler (the `tailwindcss` package's JavaScript API, not a
+build step), collects the classes elements render with, including classes bound through Signals,
+and keeps their CSS in one `<style data-meowtail-tailwind>` per document. Install it next to the
+theme plugin and await both `ready` promises before the first render so utilities do not arrive a
+frame late:
 
 ```tsx
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Button, Card, CardContent, CardHeader, CardTitle, Text } from "meowtail";
 import { createMeowtail, meowtailComponents } from "meowtail/registry";
+import { createTailwind } from "meowtail/tailwind";
 import { cn, defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
 const nearLimit = true;
 const theme = createMeowtailTheme({ theme: defineMeowtailTheme() });
+const tailwind = createTailwind();
 const runtime = createRuntime({
-  plugins: [createMeowtail(), theme],
+  plugins: [createMeowtail(), theme, tailwind],
 });
-await theme.ready;
+await Promise.all([theme.ready, tailwind.ready]);
 
 createWebRenderer(runtime).render(
   <Card>
@@ -416,10 +419,10 @@ specificity, so `p-4` on a `Button` replaces its padding.
 earlier ones (`cn("p-2", "p-4")` is `"p-4"`), and `ui` values join by class name. Use `cx` from
 `meowcss` when the result must also expand inside a theme rule.
 
-Pass `tailwind: false` to `createMeowtailTheme` to leave utilities without CSS. Static output does
-not mount the plugin: create `createTailwind()` from `meowtail/tailwind`, render with it, await its
-`ready` and inline its `cssText()` as a `<style>` after the theme's. If Tailwind cannot load, `ready` still settles, one error is
-logged and components keep their theme.
+Tailwind utilities are a separate opt-in plugin, so leaving `createTailwind()` out leaves them
+without CSS. Static output does not mount the plugin's `<style>`: create `createTailwind()`, render
+with it, await its `ready` and inline its `cssText()` as a `<style>` after the theme's. If Tailwind
+cannot load, `ready` still settles, one error is logged and components keep their theme.
 
 ## Class values and theme rules
 

@@ -4,6 +4,11 @@ import { dirname, join, resolve } from "node:path";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
 import { Alert, AlertTitle } from "../../src/components/alert";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+} from "../../src/components/alert-dialog";
 import { Badge } from "../../src/components/badge";
 import { Button } from "../../src/components/button";
 import { Card } from "../../src/components/card";
@@ -12,6 +17,7 @@ import { DialogHeaderTitle } from "../../src/components/dialog-header";
 import { Drawer, DrawerContent } from "../../src/components/drawer";
 import { Grid } from "../../src/components/grid";
 import { Inline } from "../../src/components/inline";
+import { RiskConfirmation, RiskConfirmationAction } from "../../src/components/risk-confirmation";
 import { Stack } from "../../src/components/stack";
 import { Toast, ToastAction, ToastRegion } from "../../src/components/toast";
 
@@ -78,6 +84,7 @@ function forbiddenEdges(entry: string, root: string): string[] {
     const relative = file.slice(root.length + 1).replaceAll("\\", "/");
     if (relative.startsWith("chat/")) edges.push(`file:${relative}`);
     if (relative.startsWith("content/")) edges.push(`file:${relative}`);
+    if (relative.startsWith("registry/")) edges.push(`file:${relative}`);
     if (relative.startsWith("tailwind/")) edges.push(`file:${relative}`);
     if (relative === "icons/icon.tsx" || relative === "icons/icon.js")
       edges.push(`file:${relative}`);
@@ -158,6 +165,36 @@ test("composed parts keep the combined data-meowcss-part and the primary slot", 
   expect(dialog).toMatch(
     /<h2(?=[^>]*data-slot="dialog-title")(?=[^>]*data-meowcss-part="dialog-header-title")[^>]*>Confirm<\/h2>/,
   );
+
+  const drawer = render(h(Drawer, { open: true }, h(DrawerContent, {}, "Navigation")));
+  expect(drawer).toMatch(
+    /<dialog(?=[^>]*data-slot="drawer-content")(?=[^>]*data-meowcss-part="dialog-content")[^>]*>/,
+  );
+
+  const alertDialog = render(
+    h(
+      AlertDialog,
+      { open: true },
+      h(AlertDialogContent, {}, h(AlertDialogTitle, {}, "Delete workspace?")),
+    ),
+  );
+  expect(alertDialog).toMatch(
+    /<dialog(?=[^>]*data-slot="alert-dialog-content")(?=[^>]*data-meowcss-part="dialog-content")[^>]*>/,
+  );
+
+  const risk = render(
+    h(
+      RiskConfirmation,
+      { open: true, acknowledged: false },
+      h(RiskConfirmationAction, {}, "Delete workspace"),
+    ),
+  );
+  expect(risk).toMatch(
+    /<div(?=[^>]*data-slot="risk-confirmation")(?=[^>]*data-meowcss-part="dialog alert-dialog")[^>]*>/,
+  );
+  expect(risk).toMatch(
+    /<button(?=[^>]*data-slot="risk-confirmation-action")(?=[^>]*data-meowcss-part="button alert-dialog-action")[^>]*>/,
+  );
 });
 
 test("zero-CSS structural guarantees hold for layout, toast region and drawer", () => {
@@ -173,10 +210,38 @@ test("zero-CSS structural guarantees hold for layout, toast region and drawer", 
 
   const region = render(h(ToastRegion, { side: "top", align: "start" }));
   expect(region).toContain("position:fixed");
+  expect(region).toContain("display:flex");
+  expect(region).toContain("flex-direction:column");
+  expect(region).toContain("gap:var(--ui-space-group, 8px)");
   expect(region).toContain("top:var(--ui-space-panel, 24px)");
   expect(region).toContain("inset-inline-start:var(--ui-space-panel, 24px)");
 
   const drawer = render(h(Drawer, { open: true }, h(DrawerContent, {}, "Navigation")));
   expect(drawer).toContain("position:fixed");
   expect(drawer).toContain("inset:0 auto 0 0");
+
+  const overridden = render(
+    h(
+      ToastRegion,
+      { side: "top", align: "start", style: { gap: "12px", position: "absolute" } },
+      "Toast",
+    ),
+  );
+  expect(overridden).toContain("gap:12px");
+  expect(overridden).toContain("position:absolute");
+  expect(overridden).not.toContain("gap:var(--ui-space-group, 8px)");
+
+  const drawerOverride = render(
+    h(Drawer, { open: true }, h(DrawerContent, { style: { width: "400px" } }, "Navigation")),
+  );
+  expect(drawerOverride).toContain("width:400px");
+  expect(drawerOverride).not.toContain("width:min(300px, 86vw)");
+
+  const stackOverride = render(
+    h(Stack, { gap: "section", style: { gap: "12px", display: "grid" } }, "A"),
+  );
+  expect(stackOverride).toContain("gap:12px");
+  expect(stackOverride).not.toContain("gap:var(--ui-space-section, 20px)");
+  expect(stackOverride).toContain("display:flex");
+  expect(stackOverride).not.toContain("display:grid");
 });

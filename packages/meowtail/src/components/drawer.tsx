@@ -3,7 +3,7 @@ import { dialogAgentOwner } from "../internal/dialog-agent";
 import { HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
 import type { MaybeSignal } from "meowjsx/signal";
 import { projectDialogPart } from "../internal/dialog-preset";
-import { layoutStyle } from "../shared/layout-style";
+import { fallbackStyle } from "../shared/layout-style";
 import {
   Dialog,
   createDialogController,
@@ -114,7 +114,7 @@ export function DrawerContent({
       }
       render={(bindings, state) => {
         const projected = projectDialogPart(bindings, parts.content, ref);
-        const value = { ...projected, style: layoutStyle(projected.style, placement) };
+        const value = { ...projected, style: fallbackStyle(projected.style, placement) };
         return render ? render(value, state) : <dialog {...value} />;
       }}
     />

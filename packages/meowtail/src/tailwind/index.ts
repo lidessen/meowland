@@ -105,9 +105,8 @@ export function tailwindEngine(): ClassEngine {
 }
 
 /**
- * A runtime plugin that gives Tailwind utility classes on rendered elements their CSS.
- * `createMeowtailTheme` installs one by default; use this only for a runtime without the theme
- * plugin.
+ * A runtime plugin that gives Tailwind utility classes on rendered elements their CSS. Install it
+ * next to the theme plugin; static output renders with it, awaits `ready` and inlines `cssText()`.
  */
 export function createTailwind(): ClassScanner {
   return createClassScanner({ engine: tailwindEngine(), attribute: "data-meowtail-tailwind" });

@@ -1,4 +1,5 @@
 import { composePartRef, type PartDescriptor, type Props } from "meowjsx";
+import { attachPartAttributes } from "./part-attributes";
 
 /** Preserve the native Dialog behavior while projecting the preset's semantic part. */
 export function projectDialogPart(
@@ -6,5 +7,5 @@ export function projectDialogPart(
   part: PartDescriptor,
   ref?: Props["ref"],
 ): Props {
-  return { ...bindings, ref: [bindings.ref, composePartRef(part), ref] };
+  return attachPartAttributes({ ...bindings, ref: [bindings.ref, composePartRef(part), ref] });
 }

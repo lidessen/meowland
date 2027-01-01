@@ -298,6 +298,7 @@ export function Dialog(
       </dialogAgentOwner.Provider>
     ),
   };
+  attachPartAttributes(root);
   return render ? render(root, { open: state }) : <div {...root} />;
 }
 Dialog.meta = {
@@ -351,6 +352,7 @@ export function DialogTrigger({
         );
     },
   };
+  attachPartAttributes(root);
   return render ? (
     render(root, { open: scope.state })
   ) : (

@@ -24,15 +24,18 @@ export function Stack(
     ...props,
     children,
     ref: [composePartRef(context.parts.root), ref],
-    style: layoutStyle(props.style, {
-      display: "flex",
-      flexDirection: "column",
-      alignItems: align,
-      justifyContent: justifyStyle(justify),
-      minWidth: 0,
-      minHeight: 0,
-      ...gapStyle(gap, rowGap, columnGap),
-    }),
+    style: layoutStyle(
+      props.style,
+      {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: align,
+        justifyContent: justifyStyle(justify),
+        minWidth: 0,
+        minHeight: 0,
+      },
+      gapStyle(gap, rowGap, columnGap),
+    ),
   };
   attachPartAttributes(bindings);
   return render ? render(bindings) : <div {...bindings} />;

@@ -32,9 +32,9 @@ export const studioMediaStyles = css`
   }
   ${card.root}[data-selected] {
     border-color: ${t.action.primary};
-    box-shadow:
-      0 0 0 1px ${t.action.primary},
-      ${t.shadow.action};
+    outline: 1px solid ${t.action.primary};
+    outline-offset: -1px;
+    box-shadow: ${t.shadow.action};
   }
   ${card.preview} {
     display: grid;

@@ -57,6 +57,7 @@ export const tableStyles = css`
     font-weight: ${uiTokens.type.weight.medium};
     white-space: nowrap;
     background: ${uiTokens.surface.fill};
+    box-shadow: inset 0 calc(-1 * ${uiTokens.line.width}) 0 ${uiTokens.line.divider};
   }
   ${part("heading")}:last-child ${part("resize")}::after {
     opacity: 0;
@@ -155,15 +156,16 @@ export const tableStyles = css`
   }
   @media (hover: hover) {
     ${part("body")} > ${part("row")}:hover > ${part("cell")} {
-      background: ${uiTokens.state.hover};
+      background-color: ${uiTokens.state.hover};
     }
   }
   ${part("body")} > ${part("row")}[data-selected="true"] > ${part("cell")} {
-    background: ${uiTokens.accent.selected};
+    background-color: ${uiTokens.accent.selected};
   }
   @media (hover: hover) {
     ${part("body")} > ${part("row")}[data-selected="true"]:hover > ${part("cell")} {
-      background: color-mix(in srgb, ${uiTokens.accent.selected} 70%, ${uiTokens.state.hover});
+      background-color: ${uiTokens.accent.selected};
+      background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
     }
   }
   ${part("body")} > ${part("row")}:has(> ${part("cell")}[data-table-select] input:disabled) > ${part("cell")} {

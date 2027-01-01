@@ -85,7 +85,7 @@ export const promptInputStyles = css`
     border: 0;
     border-radius: ${uiTokens.radius.md};
     background-color: transparent;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2381858C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: ${uiTokens.glyph.selectChevron};
     background-repeat: no-repeat;
     background-position: right 4px center;
     background-size: 12px 12px;
@@ -121,10 +121,11 @@ export const promptInputStyles = css`
     gap: 12px;
     min-width: 0;
     padding: 8px 0 0;
-    border: 0;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     background: ${uiTokens.surface.fill};
-    box-shadow: 0 0 0 ${uiTokens.line.width} ${uiTokens.line.edge};
-    transition: box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
+    transition:
+      border-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+      box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
     border-radius: ${uiTokens.radius.xxl};
   }
 
@@ -197,12 +198,6 @@ export const promptInputStyles = css`
   ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:focus:not(:disabled)) {
     outline: 1px solid color-mix(in srgb, ${uiTokens.action.primary} 45%, transparent);
     outline-offset: -1px;
-  }
-
-  @media (hover: hover) {
-    ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:hover:not(:disabled):not(:focus)) {
-      border-color: transparent;
-    }
   }
 
   ${promptInputPartRefs.submit}:focus-visible {
@@ -304,7 +299,7 @@ export const promptInputStyles = css`
     height: 28px;
     min-width: 28px;
     min-height: 28px;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
@@ -519,7 +514,7 @@ export const promptInputStyles = css`
       min-width: 36px;
       min-height: 36px;
       border: 0;
-      border-radius: 50%;
+      border-radius: ${uiTokens.radius.full};
       background: ${uiTokens.surface.fill};
       color: ${uiTokens.ink.primary};
     }
@@ -558,7 +553,7 @@ export const promptInputStyles = css`
       min-width: 36px;
       min-height: 36px;
       margin-inline-start: 0;
-      border-radius: 50%;
+      border-radius: ${uiTokens.radius.full};
     }
 
   }
@@ -607,7 +602,7 @@ export const promptInputStyles = css`
     min-width: ${uiTokens.control.regular};
     min-height: ${uiTokens.control.regular};
     border: 0;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: transparent;
     color: ${uiTokens.ink.secondary};
@@ -641,7 +636,7 @@ export const promptInputStyles = css`
     min-width: ${uiTokens.control.regular};
     min-height: ${uiTokens.control.regular};
     margin: 0;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.action.primary};
     color: ${uiTokens.action.onPrimary};

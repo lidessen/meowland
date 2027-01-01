@@ -123,7 +123,7 @@ export const attachmentsStyles = css`
     height: 18px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.ink.primary};
     color: ${uiTokens.action.onPrimary};
@@ -148,7 +148,7 @@ export const attachmentsStyles = css`
     right: 4px;
     width: 18px;
     height: 18px;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.ink.primary};
     color: ${uiTokens.action.onPrimary};
@@ -159,8 +159,8 @@ export const attachmentsStyles = css`
   }
   @media (hover: hover) {
     ${attachmentsPartRefs.remove}:hover {
-      background: ${uiTokens.state.hover};
-      color: ${uiTokens.ink.primary};
+      background: ${uiTokens.action.primaryHover};
+      color: ${uiTokens.action.onPrimary};
     }
   }
   /* A file with a preview reads as one split control: the card opens or downloads, its joined

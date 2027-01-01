@@ -37,7 +37,7 @@ export const jsonStyles = css`
     color: ${codeHighlightTokens.function};
   }
   ${jsonTreePartRefs.punctuation} {
-    color: ${uiTokens.ink.primary};
+    color: ${codeHighlightTokens.punctuation};
   }
   ${jsonTreePartRefs.expander} {
     position: absolute;

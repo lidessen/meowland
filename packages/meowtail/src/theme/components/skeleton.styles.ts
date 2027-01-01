@@ -33,7 +33,7 @@ export const skeletonStyles = css`
     ${skeletonOptions.when({ shape: "circle" })} {
       width: 2.5rem;
       height: 2.5rem;
-      border-radius: 50%;
+      border-radius: ${uiTokens.radius.full};
       corner-shape: round;
       flex: 0 0 auto;
     }

@@ -64,6 +64,28 @@ export const toastStyles = css`
       animation: none;
     }
   }
+  ${toastPartRefs.root}:has(> ${toastPartRefs.title}):has(> ${toastPartRefs.description}) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+  ${toastPartRefs.root}:has(> ${toastPartRefs.title}):has(> ${toastPartRefs.description}) > ${toastPartRefs.title} {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  ${toastPartRefs.root}:has(> ${toastPartRefs.title}):has(> ${toastPartRefs.description}) > ${toastPartRefs.description} {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  ${toastPartRefs.root}:has(> ${toastPartRefs.title}):has(> ${toastPartRefs.description}) > :is(${toastPartRefs.action}, ${toastPartRefs.close}) {
+    grid-row: 1 / span 2;
+  }
+  ${toastPartRefs.title} {
+    font-weight: ${uiTokens.type.weight.semibold};
+  }
   :where(${toastPartRefs.title}, ${toastPartRefs.description}) {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -82,5 +104,9 @@ export const toastStyles = css`
   :where(${toastPartRefs.action}, ${toastPartRefs.close}):hover:not(:disabled) {
     background: transparent;
     opacity: 0.8;
+  }
+  :is(${toastPartRefs.root}, ${toastPartRefs.action}, ${toastPartRefs.close}):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 `;

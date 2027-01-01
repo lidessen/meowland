@@ -109,7 +109,7 @@ export const mermaidDiagramStyles = css`
     fill: ${uiTokens.ink.secondary};
   }
   ${part("canvas")} .pele-legend rect {
-    rx: 50%;
+    rx: ${uiTokens.radius.full};
   }
   ${part("canvas")} .pele-grid {
     stroke: ${uiTokens.line.divider};
@@ -123,7 +123,7 @@ export const mermaidDiagramStyles = css`
     transform: scaleX(0.56);
     transform-box: fill-box;
     transform-origin: center;
-    rx: 4px;
+    rx: ${uiTokens.radius.xs};
   }
   /* Line points: a filled dot ringed in the surface, large enough to read over a bar. */
   ${part("canvas")} .pele-line circle {

@@ -47,6 +47,9 @@ export const chartStyles = css`
     flex: none;
     fill: currentColor;
   }
+  ${chart.swatch} rect {
+    rx: min(2px, ${uiTokens.radius.xs});
+  }
   /* Series colors in their fixed order; each mark reads its slot. */
   :is(${chart.swatch}, ${chart.bar}, ${chart.series})[data-series="1"] {
     color: ${chartTokens.series1};
@@ -143,6 +146,7 @@ export const chartStyles = css`
   }
   ${chart.bar} {
     fill: currentColor;
+    rx: min(2px, ${uiTokens.radius.xs});
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${chart.bar}[data-target] {

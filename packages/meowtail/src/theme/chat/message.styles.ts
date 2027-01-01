@@ -59,11 +59,9 @@ export const messageStyles = css`
     border-radius: ${uiTokens.radius.full};
     /* A raised disc with a hairline ring: an identity mark that holds its shape on any rung. */
     box-sizing: border-box;
-    border: 0;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     background: ${uiTokens.surface.raised};
-    box-shadow:
-      inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.edge},
-      ${uiTokens.shadow.action};
+    box-shadow: ${uiTokens.shadow.action};
     color: ${uiTokens.ink.primary};
     ${logoTokens.ink.name}: ${uiTokens.ink.primary};
   }

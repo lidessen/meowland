@@ -392,7 +392,7 @@ export function Chart(
                 {type === "line" ? (
                   <path d={derived(() => markerPath(item.value.slot, 6, 6, 4))} />
                 ) : (
-                  <rect x="1" y="1" width="10" height="10" rx="2" />
+                  <rect x="1" y="1" width="10" height="10" />
                 )}
               </svg>
               <span>{derived(() => item.value.entry.label)}</span>
@@ -512,7 +512,6 @@ export function Chart(
                         y={derived(() => rect.value.y.toFixed(1))}
                         width={derived(() => rect.value.width.toFixed(1))}
                         height={derived(() => rect.value.height.toFixed(1))}
-                        rx="2"
                         data-series={derived(() => String(item.value.slot + 1))}
                         data-highlighted={derived(() =>
                           cursor.value === item.value.index ? "" : undefined,

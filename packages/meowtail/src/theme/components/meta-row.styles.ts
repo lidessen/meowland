@@ -81,7 +81,7 @@ export const metaRowStyles = css`
     border-radius: 50%;
     background: conic-gradient(
       ${uiTokens.ink.tertiary} var(--meta-progress, 0%),
-      ${uiTokens.line.control} var(--meta-progress, 0%)
+      ${uiTokens.surface.fill} var(--meta-progress, 0%)
     );
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
@@ -89,7 +89,7 @@ export const metaRowStyles = css`
   ${metaRowProgressPartRefs.root}[${metaRowProgressOptions.attribute("tone")}="accent"]::before {
     background: conic-gradient(
       ${uiTokens.status.info} var(--meta-progress, 0%),
-      ${uiTokens.line.control} var(--meta-progress, 0%)
+      ${uiTokens.surface.fill} var(--meta-progress, 0%)
     );
   }
 `;

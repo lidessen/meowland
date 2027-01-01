@@ -22,10 +22,9 @@ export const composerPanelStyles = css`
   ${composerPanelPartRefs.surface}[data-slot] > ${promptInputPartRefs.root} > ${promptInputPartRefs.surface} {
     min-width: 0;
     padding: 12px 14px 10px;
-    border: 0;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${chatTokens.composerRadius};
     background: ${uiTokens.surface.fill};
-    box-shadow: 0 0 0 ${uiTokens.line.width} ${uiTokens.line.edge};
     transition: border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${composerPanelPartRefs.surface}[data-slot] > ${promptInputPartRefs.root} > ${promptInputPartRefs.surface}:focus-within {
@@ -44,7 +43,7 @@ export const composerPanelStyles = css`
     padding: 2px 8px 0;
   }
   ${composerPanelPartRefs.surface} ${promptInputPartRefs.submit} {
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
   }
 
   @media (pointer: coarse) {

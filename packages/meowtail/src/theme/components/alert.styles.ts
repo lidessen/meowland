@@ -35,6 +35,7 @@ export const alertStyles = css`
     display: inline-flex;
     align-items: center;
     flex: none;
+    color: ${alertTokens.accent};
   }
   ${alertPartRefs.actions} {
     display: flex;
@@ -49,7 +50,7 @@ export const alertStyles = css`
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
-    min-height: 36px;
+    min-height: ${uiTokens.control.regular};
     padding: 6px 8px 6px 12px;
     border-radius: ${uiTokens.radius.md};
     font-size: ${uiTokens.type.label};
@@ -60,7 +61,7 @@ export const alertStyles = css`
     width: 8px;
     height: 8px;
     flex: none;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     background: ${alertTokens.accent};
   }
   ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"][${alertOptions.attribute("marker")}="none"]::before {

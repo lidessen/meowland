@@ -15,6 +15,7 @@ const canvas = ["#ffffff", "#141414"] as const;
 const fill = ["#f5f5f5", "#262626"] as const;
 const edge = ["#e5e5e5", "#2e2e2e"] as const;
 const controlLine = ["#8e8e8e", "#6e6e6e"] as const;
+const highContrast = ["#000000", "#ffffff"] as const;
 const danger = ["#dc2626", "#f87171"] as const;
 const dangerSoft = ["rgb(220 38 38 / 6%)", "rgb(248 113 113 / 12%)"] as const;
 const floatShadow = [
@@ -29,8 +30,8 @@ export const baseUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standard, {
   marker: { blue: tint, ochre: fill, coral: controlLine },
   inverse: { action: "#ffffff" },
   terminal: { reference: muted },
-  line: { control: controlLine, controlHover: ink, edge, divider: edge },
-  state: { focus: ink, focusRing: standard.line.controlHover },
+  line: { control: controlLine, controlHover: highContrast, edge, divider: edge },
+  state: { focus: highContrast, focusRing: standard.line.controlHover },
   action: { danger },
   accent: {
     base: ink,

@@ -212,7 +212,7 @@ test("one link switches from wireframe to standard to pine and accepts host rule
     await expect(target).toHaveCSS("background-color", "rgb(10, 10, 10)");
   await expect(page.locator("#toggle")).toHaveCSS("background-color", "rgb(221, 221, 221)");
   await expect(button).toHaveCSS("outline-style", "solid");
-  await expect(button).toHaveCSS("outline-color", "rgb(10, 10, 10)");
+  await expect(button).toHaveCSS("outline-color", "rgb(0, 0, 0)");
   for (const selector of [
     "#inc",
     "#field",
@@ -248,7 +248,8 @@ test("one link switches from wireframe to standard to pine and accepts host rule
   expect(await token("--ui-line-edge")).toBe("#e5e5e5");
   expect(await token("--ui-line-divider")).toBe("#e5e5e5");
   expect(await token("--ui-line-control")).toBe("#8e8e8e");
-  expect(await token("--ui-line-control-hover")).toBe("#0a0a0a");
+  expect(await token("--ui-line-control-hover")).toBe("#000000");
+  expect(await token("--ui-state-focus")).toBe("#000000");
   expect(await token("--ui-action-danger")).toBe("#dc2626");
   expect(await token("--ui-status-danger")).toBe("#dc2626");
   expect(await token("--ui-type-body")).toBe("13px");
@@ -273,7 +274,8 @@ test("one link switches from wireframe to standard to pine and accepts host rule
   expect(await token("--ui-line-edge")).toBe("#2e2e2e");
   expect(await token("--ui-line-divider")).toBe("#2e2e2e");
   expect(await token("--ui-line-control")).toBe("#6e6e6e");
-  expect(await token("--ui-line-control-hover")).toBe("#fafafa");
+  expect(await token("--ui-line-control-hover")).toBe("#ffffff");
+  expect(await token("--ui-state-focus")).toBe("#ffffff");
   expect(await token("--ui-action-danger")).toBe("#f87171");
   expect(await token("--ui-status-danger")).toBe("#f87171");
   for (const target of [indicator, track])

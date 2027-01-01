@@ -121,6 +121,11 @@ test("all JS theme subpaths share preset object identity with meowtail/theme", (
 
 test("the base palette is crisp monochrome with restrained danger red in both JS and static themes", () => {
   const dangerColors = new Set(["#dc2626", "#f87171", "220,38,38", "248,113,113"]);
+  const dangerDeclarations = new Set([
+    "--ui-action-danger",
+    "--ui-status-danger",
+    "--ui-status-danger-soft",
+  ]);
   for (const cssText of [
     themeModule.defineMeowtailTheme({ preset: basePreset }).cssText,
     readDist("themes/base.css"),
@@ -135,10 +140,10 @@ test("the base palette is crisp monochrome with restrained danger red in both JS
     expect(cssText).toContain("--ui-line-divider: #2e2e2e;");
     expect(cssText).toContain("--ui-line-control: #8e8e8e;");
     expect(cssText).toContain("--ui-line-control: #6e6e6e;");
-    expect(cssText).toContain("--ui-line-control-hover: #0a0a0a;");
-    expect(cssText).toContain("--ui-line-control-hover: #fafafa;");
-    expect(cssText).toContain("--ui-state-focus: #0a0a0a;");
-    expect(cssText).toContain("--ui-state-focus: #fafafa;");
+    expect(cssText).toContain("--ui-line-control-hover: #000000;");
+    expect(cssText).toContain("--ui-line-control-hover: #ffffff;");
+    expect(cssText).toContain("--ui-state-focus: #000000;");
+    expect(cssText).toContain("--ui-state-focus: #ffffff;");
     expect(cssText).toContain("--ui-accent-base: #0a0a0a;");
     expect(cssText).toContain("--ui-action-danger: #dc2626;");
     expect(cssText).toContain("--ui-action-danger: #f87171;");
@@ -181,7 +186,17 @@ test("the base palette is crisp monochrome with restrained danger red in both JS
       const [red, green, blue] = match.slice(match[1] ? 1 : 4);
       if (red === green && red === blue) continue;
       const key = match[1] ? `#${red}${green}${blue}`.toLowerCase() : `${red},${green},${blue}`;
-      expect(dangerColors.has(key), `unexpected chromatic color ${match[0]}`).toBe(true);
+      const start = Math.max(
+        cssText.lastIndexOf("{", match.index),
+        cssText.lastIndexOf("}", match.index),
+        cssText.lastIndexOf(";", match.index),
+      );
+      const prop = cssText.slice(start + 1, match.index).match(/^\s*(--?[a-zA-Z0-9-]+)\s*:/)?.[1];
+      expect(
+        prop !== undefined && dangerDeclarations.has(prop),
+        `unexpected chromatic color ${match[0]} in declaration ${prop ?? "<unknown>"}`,
+      ).toBe(true);
+      expect(dangerColors.has(key), `unexpected chromatic color ${match[0]} in ${prop}`).toBe(true);
     }
   }
 });

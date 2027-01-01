@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import * as root from "../../src/index";
+import * as tagModule from "../../src/tags";
 import * as web from "../../web/index";
 
 test("meowjsx/web re-exports the single-entry browser surface with shared identities", () => {
@@ -8,7 +9,15 @@ test("meowjsx/web re-exports the single-entry browser surface with shared identi
   expect(web.signal).toBe(root.signal);
   expect(web.derived).toBe(root.derived);
   expect(web.batch).toBe(root.batch);
-  expect(web.tag).toBeDefined();
+  expect(web.keyed).toBe(root.keyed);
+  expect(web.unwrap).toBe(root.unwrap);
+  expect(web.isSignal).toBe(root.isSignal);
+  expect(web.mapSignal).toBe(root.mapSignal);
+  expect(web.createContext).toBe(root.createContext);
+  expect(web.useContext).toBe(root.useContext);
+  expect(web.tag).toBe(tagModule.tag);
+  expect(web.tagged).toBe(tagModule.tagged);
+  expect(web.tags).toBe(tagModule.tags);
   expect(typeof web.tags.div).toBe("function");
   expect(web.render).toBe(web.defaultWebRenderer.render);
   expect("mount" in web).toBe(false);

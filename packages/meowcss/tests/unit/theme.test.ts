@@ -76,3 +76,48 @@ test("holders of the same stylesheet in one document share one style element", a
   other();
   expect(document.head.querySelectorAll("style")).toHaveLength(0);
 });
+
+test("mountStyles accepts strings, CSSFragment values, and objects with cssText and shares refs across equivalent text", async () => {
+  const { Window } = await import("happy-dom");
+  const { css } = await import("meowcss");
+  const { mountStyles } = await import("meowcss/web");
+  const document = new Window().document as unknown as Document;
+  const styles = () => [...document.head.querySelectorAll("style")].map((s) => s.textContent);
+
+  const frag = css`
+    .card {
+      color: red;
+    }
+  `;
+  const unmountFrag = mountStyles(document, frag);
+  expect(styles()).toEqual([frag.text]);
+
+  const unmountObj = mountStyles(document, { cssText: frag.text });
+  expect(styles()).toEqual([frag.text]);
+
+  const unmountStr = mountStyles(document, frag.text);
+  expect(styles()).toEqual([frag.text]);
+
+  unmountFrag();
+  expect(styles()).toEqual([frag.text]);
+  unmountObj();
+  expect(styles()).toEqual([frag.text]);
+  unmountStr();
+  expect(styles()).toEqual([]);
+
+  const unmountThemeLike = mountStyles(document, { cssText: ".a { display: block; }" });
+  expect(styles()).toEqual([".a { display: block; }"]);
+  unmountThemeLike();
+  expect(styles()).toEqual([]);
+});
+
+test("mountStyles throws TypeError on undefined or invalid stylesheet inputs", async () => {
+  const { Window } = await import("happy-dom");
+  const { mountStyles } = await import("meowcss/web");
+  const document = new Window().document as unknown as Document;
+
+  for (const invalid of [undefined, null, 42, {}, { cssText: 123 }, { text: null }, false]) {
+    expect(() => mountStyles(document, invalid as never)).toThrow(TypeError);
+  }
+  expect(document.head.querySelectorAll("style")).toHaveLength(0);
+});

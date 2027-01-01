@@ -108,10 +108,37 @@ test("all 7 JS theme subpaths share preset object identity with meowtail/theme",
   expect(doodlePreset).toBe(themeModule.doodlePreset);
 });
 
-test("dist/cdn.js is a single self-contained ESM bundle with zero external imports", () => {
+test("dist/cdn.js is a single self-contained ESM bundle with zero external imports", async () => {
   const cdn = readDist("cdn.js");
   expect([...cdn.matchAll(/\bfrom\s*["']([^"']+)["']/g)].map((m) => m[1])).toEqual([]);
   expect([...cdn.matchAll(/\bimport\s*\(/g)]).toHaveLength(0);
   expect(cdn).toContain("meowjsx.realm");
   expect(cdn).toContain("meowcss.realm");
+  const exportBlock = [...cdn.matchAll(/\bexport\s*\{([^}]+)\}/g)].map((m) => m[1]).join(",");
+  const exported = new Set(
+    exportBlock
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const parts = entry.split(/\s+as\s+/);
+        return (parts[1] ?? parts[0]!).trim();
+      }),
+  );
+  for (const name of [
+    "tagged",
+    "css",
+    "cx",
+    "defineOptions",
+    "defineTokens",
+    "defineTheme",
+    "themeAttributes",
+    "layer",
+    "layerOrder",
+    "mountStyles",
+    "applyTheme",
+    "Theme",
+  ]) {
+    expect(exported.has(name), `missing CDN export: ${name}`).toBe(true);
+  }
 });

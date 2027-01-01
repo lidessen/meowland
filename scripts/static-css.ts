@@ -42,6 +42,31 @@ function diffTokenTrees(base: Tree, target: Tree): Tree {
   return out;
 }
 
+function collectDensityOverrides(source: Tree, compactShape: Tree): Tree {
+  const out: Tree = {};
+  for (const key of Object.keys(compactShape)) {
+    const spec = compactShape[key];
+    const value = source[key];
+    if (typeof spec === "string") {
+      if (value !== undefined) out[key] = value;
+    } else if (isPlainObject(spec) && isPlainObject(value)) {
+      const sub = collectDensityOverrides(value, spec);
+      if (Object.keys(sub).length > 0) out[key] = sub;
+    }
+  }
+  return out;
+}
+
+function mergeTokenTrees(base: Tree, overlay: Tree): Tree {
+  const out: Tree = { ...base };
+  for (const key of Object.keys(overlay)) {
+    const b = out[key];
+    const o = overlay[key];
+    out[key] = isPlainObject(b) && isPlainObject(o) ? mergeTokenTrees(b, o) : o;
+  }
+  return out;
+}
+
 function lookupPath(tree: unknown, path: readonly string[]): unknown {
   let cursor = tree;
   for (const key of path) {
@@ -234,24 +259,8 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const alertOptionsPath = pathToFileURL(
     resolve(root, "packages/meowtail/dist/src/components/alert.options.js"),
   ).href;
-  const journalPath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/journal.tokens.js"),
-  ).href;
-  const pinePath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/pine.tokens.js"),
-  ).href;
-  const irisPath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/iris.tokens.js"),
-  ).href;
-  const meowPath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/meow.tokens.js"),
-  ).href;
-  const ottrPath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/ottr.tokens.js"),
-  ).href;
-  const doodlePath = pathToFileURL(
-    resolve(root, "packages/meowtail/dist/src/theme/doodle.tokens.js"),
-  ).href;
+  const themesDistPath = (name: ThemeName) =>
+    pathToFileURL(resolve(root, "packages/meowtail/dist/src/themes", `${name}.js`)).href;
 
   const meowcss = await import(meowcssPath);
   const { DEFAULT_THEME_ROOT, compileTokens, defineTokens, layer, layerOrder } = meowcss;
@@ -298,12 +307,13 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const { stateBadgeStyles } = await import(stateBadgePath);
   const { actionRowStyles } = await import(actionRowPath);
   const { alertOptions } = await import(alertOptionsPath);
-  const { journalUiTokenValues, journalUiTokens } = await import(journalPath);
-  const { pineUiTokenValues, pineUiTokens } = await import(pinePath);
-  const { irisUiTokenValues, irisUiTokens } = await import(irisPath);
-  const { meowUiTokenValues, meowUiTokens } = await import(meowPath);
-  const { ottrUiTokenValues, ottrUiTokens } = await import(ottrPath);
-  const { doodleUiTokenValues, doodleUiTokens } = await import(doodlePath);
+  const standardThemeModule = await import(themesDistPath("standard"));
+  const journalThemeModule = await import(themesDistPath("journal"));
+  const pineThemeModule = await import(themesDistPath("pine"));
+  const irisThemeModule = await import(themesDistPath("iris"));
+  const meowThemeModule = await import(themesDistPath("meow"));
+  const ottrThemeModule = await import(themesDistPath("ottr"));
+  const doodleThemeModule = await import(themesDistPath("doodle"));
 
   const rootSelector = `:where(${DEFAULT_THEME_ROOT})`;
   const boundarySelector = ":where([data-meowcss-boundary])";
@@ -472,83 +482,59 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
     ThemeName,
     {
       values: Tree;
-      uiTokens: unknown;
-      defaultDensity: "comfortable" | "compact";
+      preset: { ui: unknown; defaults: { density: "comfortable" | "compact" } };
       full?: boolean;
     }
   > = {
     standard: {
       values: standardUiTokenValues as unknown as Tree,
-      uiTokens: undefined,
-      defaultDensity: "comfortable",
+      preset: standardThemeModule.standardPreset,
       full: true,
     },
     journal: {
-      values: journalUiTokenValues as unknown as Tree,
-      uiTokens: journalUiTokens,
-      defaultDensity: "comfortable",
+      values: journalThemeModule.journalUiTokenValues as unknown as Tree,
+      preset: journalThemeModule.journalPreset,
     },
     pine: {
-      values: pineUiTokenValues as unknown as Tree,
-      uiTokens: pineUiTokens,
-      defaultDensity: "comfortable",
+      values: pineThemeModule.pineUiTokenValues as unknown as Tree,
+      preset: pineThemeModule.pinePreset,
     },
     iris: {
-      values: irisUiTokenValues as unknown as Tree,
-      uiTokens: irisUiTokens,
-      defaultDensity: "compact",
+      values: irisThemeModule.irisUiTokenValues as unknown as Tree,
+      preset: irisThemeModule.irisPreset,
     },
     meow: {
-      values: meowUiTokenValues as unknown as Tree,
-      uiTokens: meowUiTokens,
-      defaultDensity: "comfortable",
+      values: meowThemeModule.meowUiTokenValues as unknown as Tree,
+      preset: meowThemeModule.meowPreset,
     },
     ottr: {
-      values: ottrUiTokenValues as unknown as Tree,
-      uiTokens: ottrUiTokens,
-      defaultDensity: "comfortable",
+      values: ottrThemeModule.ottrUiTokenValues as unknown as Tree,
+      preset: ottrThemeModule.ottrPreset,
     },
     doodle: {
-      values: doodleUiTokenValues as unknown as Tree,
-      uiTokens: doodleUiTokens,
-      defaultDensity: "comfortable",
+      values: doodleThemeModule.doodleUiTokenValues as unknown as Tree,
+      preset: doodleThemeModule.doodlePreset,
     },
   };
 
   for (const name of THEME_NAMES) {
     const config = themeConfigs[name];
+    const defaultDensity = config.preset.defaults.density;
     const tokenTree = config.full
       ? config.values
       : diffTokenTrees(standardUiTokenValues as unknown as Tree, config.values);
-    // If a theme defaults to compact density (Iris), ensure all density-moved roles are emitted
-    // in the theme overlay even when their comfortable values match standard.
+    // If a theme defaults to compact density, ensure every role listed in standardCompactDensity
+    // is emitted in the theme overlay even when its comfortable value matches standard.
     const effectiveTree: Tree =
-      config.defaultDensity === "compact"
-        ? {
-            ...tokenTree,
-            type: {
-              ...(tokenTree.type as Tree | undefined),
-              body: (config.values.type as Tree).body,
-              leading: (config.values.type as Tree).leading,
-              line: {
-                ...((tokenTree.type as Tree | undefined)?.line as Tree | undefined),
-                body: ((config.values.type as Tree).line as Tree).body,
-              },
-            },
-            control: {
-              ...(tokenTree.control as Tree | undefined),
-              regular: (config.values.control as Tree).regular,
-            },
-            space: {
-              ...(tokenTree.space as Tree | undefined),
-              section: (config.values.space as Tree).section,
-              panel: (config.values.space as Tree).panel,
-            },
-          }
+      defaultDensity === "compact"
+        ? mergeTokenTrees(
+            tokenTree,
+            collectDensityOverrides(config.values, standardCompactDensity as unknown as Tree),
+          )
         : tokenTree;
 
-    const blocks: string[] = [compileUiTokenBlock(effectiveTree, config.defaultDensity, false)];
-    const responsive = config.uiTokens ? getPresetResponsiveType(config.uiTokens) : undefined;
+    const blocks: string[] = [compileUiTokenBlock(effectiveTree, defaultDensity, false)];
+    const responsive = config.full ? undefined : getPresetResponsiveType(config.preset.ui);
     if (responsive && JSON.stringify(responsive) !== JSON.stringify(standardResponsiveType)) {
       blocks.push(rewriteThemeRootSelectors(responsiveTypeStyles(responsive).text));
     }

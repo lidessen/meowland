@@ -9,7 +9,7 @@ import {
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon } from "../internal/chrome-icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
@@ -328,7 +328,7 @@ export function AccordionIndicator({ render, ref, children, ...props }: Accordio
   const bindings: Props = {
     ...props,
     "aria-hidden": "true",
-    children: children ?? <Icon name="chevron-right" />,
+    children: children ?? <ChevronRightIcon />,
     ref: [composePartRef(scope.parts.indicator), ref],
   };
   attachPartAttributes(bindings);

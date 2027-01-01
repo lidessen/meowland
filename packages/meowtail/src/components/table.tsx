@@ -6,7 +6,7 @@ import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { containedHost, HostContext, hostEdgeSignal } from "../shared/host-context";
-import { Icon } from "../internal/icons";
+import { ArrowDownIcon, ArrowUpIcon } from "../internal/chrome-icons";
 import { selectColumnWidth, tableMinWidth } from "./table.options";
 import {
   createActivationOrigin,
@@ -401,7 +401,7 @@ export function Table(
               () => sortState.value?.columnId !== column.id || sortState.value.direction !== "asc",
             )}
           >
-            <Icon name="arrow-up" size={12} />
+            <ArrowUpIcon size={12} />
           </span>
         }
         {
@@ -410,7 +410,7 @@ export function Table(
               () => sortState.value?.columnId !== column.id || sortState.value.direction !== "desc",
             )}
           >
-            <Icon name="arrow-down" size={12} />
+            <ArrowDownIcon size={12} />
           </span>
         }
       </button>

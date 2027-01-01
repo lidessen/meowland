@@ -1,6 +1,6 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, isSignal, unwrap } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { LoaderCircleIcon } from "../internal/chrome-icons";
 
 export interface SpinnerProps extends Props {
   label?: never;
@@ -36,7 +36,7 @@ export function Spinner(
       ref={[context.parts.root, props.ref]}
     >
       <span aria-hidden={"true"} ref={[context.parts.icon]}>
-        <Icon name="loader-circle" />
+        <LoaderCircleIcon />
       </span>
       <span ref={[context.parts.label]}>{children}</span>
     </span>

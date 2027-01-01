@@ -1,9 +1,6 @@
 import { isPropsObject } from "./guard";
-import { claimRealmModule } from "./realm";
 import { h } from "./vnode";
 import type { Child, Component, Props, VNode } from "./types";
-
-claimRealmModule("tags", {});
 
 export type Tag<PropsType extends object = Props> = {
   (props?: PropsType | null, ...children: Child[]): VNode;
@@ -26,11 +23,33 @@ export function tag<C extends Component<any, any>>(component: C): ComponentTag<C
   return createTag(component) as ComponentTag<C>;
 }
 
+export type Tagged<NS extends object> = {
+  readonly [K in keyof NS]: NS[K] extends Component<any, any> ? ComponentTag<NS[K]> : NS[K];
+};
+
+/** Wrap a component namespace so function properties act as optional-props tags. */
+export function tagged<NS extends object>(namespace: NS): Tagged<NS> {
+  const wrapped = new Map<PropertyKey, unknown>();
+  return new Proxy(Object.create(null) as Tagged<NS>, {
+    get(_target, property) {
+      if (typeof property === "symbol") return Reflect.get(namespace, property, namespace);
+      if (wrapped.has(property)) return wrapped.get(property);
+      const value = Reflect.get(namespace, property, namespace);
+      const entry = typeof value === "function" ? tag(value as Component<any, any>) : value;
+      if (typeof entry === "function") wrapped.set(property, entry);
+      return entry;
+    },
+    has(_target, property) {
+      return property in namespace;
+    },
+  });
+}
+
 export type Tags = { readonly [name: string]: Tag };
 
-const cache = new Map<string, Tag>();
+const cache = /* @__PURE__ */ new Map<string, Tag>();
 
-export const tags: Tags = new Proxy(Object.create(null) as Tags, {
+export const tags: Tags = /* @__PURE__ */ new Proxy(Object.create(null) as Tags, {
   get(target, property, receiver) {
     if (typeof property !== "string") return Reflect.get(target, property, receiver);
     let entry = cache.get(property);

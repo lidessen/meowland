@@ -11,7 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 import { Button } from "./button";
-import { Icon } from "../internal/icons";
+import { CheckIcon, CopyIcon, TextWrapIcon } from "../internal/chrome-icons";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
@@ -439,7 +439,7 @@ export function CodeBlock(
         wrap.value = wrap.value === "true" ? "false" : "true";
       }}
     >
-      <Icon name="text-wrap" />
+      <TextWrapIcon />
     </Button>,
     <Button
       variant="quiet"
@@ -452,10 +452,10 @@ export function CodeBlock(
       onClick={copy}
     >
       <span ref={context.parts.copyIcon}>
-        <Icon name="copy" />
+        <CopyIcon />
       </span>
       <span ref={context.parts.copiedIcon}>
-        <Icon name="check" />
+        <CheckIcon />
       </span>
     </Button>,
   ];

@@ -1,6 +1,6 @@
 import { h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { batch, derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "../internal/chrome-icons";
 import {
   dateInMonth,
   dayOf,
@@ -354,7 +354,7 @@ export function Calendar(
             () => shiftMonth(visible.value, -1),
             "previous-press",
             context.parts.previous,
-            <Icon name="chevron-left" />,
+            <ChevronLeftIcon />,
           )}
           {navigation(
             derived(() => words.value?.today ?? "Today"),
@@ -367,7 +367,7 @@ export function Calendar(
             () => shiftMonth(visible.value, 1),
             "next-press",
             context.parts.next,
-            <Icon name="chevron-right" />,
+            <ChevronRightIcon />,
           )}
         </div>
       </div>,

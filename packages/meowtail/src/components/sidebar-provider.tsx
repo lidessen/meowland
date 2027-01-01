@@ -1,7 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { Icon } from "../internal/icons";
+import { PanelLeftIcon } from "../internal/chrome-icons";
 import { bindAgentActions } from "../internal/agent-actions";
 import { defineController } from "../internal/controller";
 import { shortcutLayerPriority } from "../internal/popup";
@@ -428,7 +428,7 @@ export function SidebarTrigger(
   if (render) return render({ ...bindings, children }, shell.state);
   return (
     <Button {...bindings} variant="quiet" size="icon">
-      {children ?? <Icon name="panel-left" />}
+      {children ?? <PanelLeftIcon />}
     </Button>
   );
 }

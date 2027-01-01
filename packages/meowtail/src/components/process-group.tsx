@@ -1,6 +1,6 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon } from "../internal/chrome-icons";
 import { createPartScope } from "../internal/part-scope";
 import { attachPartAttributes } from "../internal/part-attributes";
 
@@ -42,7 +42,7 @@ export function ProcessGroupSummary({ render, ref, children, ...props }: Process
     ref,
     children: [
       <span aria-hidden="true" ref={parts.chevron}>
-        <Icon name="chevron-right" />
+        <ChevronRightIcon />
       </span>,
       children,
     ],

@@ -1,7 +1,7 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon } from "../internal/chrome-icons";
 import { partAttributes } from "../internal/part-attributes";
 import { sourcesOptions } from "./sources.options";
 export { sourcesOptions } from "./sources.options";
@@ -96,7 +96,7 @@ export function Sources(
       <details {...props} {...attributes} ref={[parts.root, ref]}>
         <summary ref={parts.summary}>
           <span aria-hidden="true" ref={parts.icon}>
-            <Icon name="chevron-right" />
+            <ChevronRightIcon />
           </span>
           {children ?? derived(() => unwrap(labels)?.title ?? "Sources")}
           {` · ${links.length}`}

@@ -982,13 +982,21 @@ self-contained ESM file with zero external imports and one shared realm sentinel
   <body>
     <main id="app"></main>
     <script type="module">
-      import { render, tag, signal, derived, Button, Stack } from "https://esm.sh/meowtail/cdn";
-      const stack = tag(Stack);
-      const button = tag(Button);
+      import * as UI from "https://esm.sh/meowtail/cdn";
+      const { render, tagged, signal, derived, css, mountStyles } = UI;
+      const { Stack, Button } = tagged(UI);
+      mountStyles(
+        document,
+        css`
+          .counter-note {
+            opacity: 0.8;
+          }
+        `,
+      );
       const count = signal(0);
       render(
-        stack(
-          button(
+        Stack(
+          Button(
             { onClick: () => (count.value += 1) },
             derived(() => `Count: ${count.value}`),
           ),
@@ -1006,8 +1014,9 @@ sentinels intentionally reject split module graphs.
 ### Standard `importmap` usage
 
 When composing optional subpaths (`meowtail/content`, `meowtail/chat`, `meowtail/themes/<name>`),
-map `meowjsx`, `meowcss`, and `meowtail` to one shared URL per package so every module shares a
-single realm:
+map `meowjsx`, `meowcss`, and `meowtail` to one shared URL per package and mark the shared core
+packages external on downstream URLs (`?external=meowjsx,meowcss`) so every module shares a single
+realm:
 
 ```html
 <script type="importmap">
@@ -1019,10 +1028,10 @@ single realm:
       "meowjsx/tags": "https://esm.sh/meowjsx@0.3.0-alpha.10/tags",
       "meowjsx/web": "https://esm.sh/meowjsx@0.3.0-alpha.10/web",
       "meowcss": "https://esm.sh/meowcss@0.3.0-alpha.7",
-      "meowcss/meowjsx": "https://esm.sh/meowcss@0.3.0-alpha.7/meowjsx",
-      "meowcss/web": "https://esm.sh/meowcss@0.3.0-alpha.7/web",
-      "meowtail": "https://esm.sh/meowtail@0.4.0-alpha.21",
-      "meowtail/themes/pine": "https://esm.sh/meowtail@0.4.0-alpha.21/themes/pine"
+      "meowcss/meowjsx": "https://esm.sh/meowcss@0.3.0-alpha.7/meowjsx?external=meowjsx",
+      "meowcss/web": "https://esm.sh/meowcss@0.3.0-alpha.7/web?external=meowjsx",
+      "meowtail": "https://esm.sh/meowtail@0.4.0-alpha.21?external=meowjsx,meowcss",
+      "meowtail/themes/pine": "https://esm.sh/meowtail@0.4.0-alpha.21/themes/pine?external=meowjsx,meowcss"
     }
   }
 </script>

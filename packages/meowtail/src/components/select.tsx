@@ -43,7 +43,7 @@ import {
   createPickerHighlightModality,
   createPickerItemRegistry,
 } from "../internal/picker-listbox";
-import { Icon } from "../internal/icons";
+import { ChevronDownIcon } from "../internal/chrome-icons";
 import { attachPartAttributes } from "../internal/part-attributes";
 
 export interface SelectItemData {
@@ -938,7 +938,7 @@ export function SelectIndicator({ render, ref, children, ...props }: SelectPartP
     "aria-hidden": "true",
     render,
     ref,
-    children: children ?? <Icon name="chevron-down" />,
+    children: children ?? <ChevronDownIcon />,
   });
 }
 export function SelectIcon(props: SelectPartProps) {

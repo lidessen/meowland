@@ -5,8 +5,8 @@
       "lazy": 497500
     },
     "meowtail/components": {
-      "initial": 147000,
-      "lazy": 497500
+      "initial": 124000,
+      "lazy": 0
     },
     "meowtail/chat": {
       "initial": 81000,
@@ -29,28 +29,28 @@
       "initial": 71000
     },
     "meowtail/web": {
-      "initial": 7900,
-      "lazy": 84500
+      "initial": 3200,
+      "lazy": 0
     },
     "meowtail/json": {
       "initial": 84500,
       "lazy": 183000
     },
     "meowtail/agent": {
-      "initial": 3100
+      "initial": 3450
     },
     "consumer:Button": {
       "initial": 10300
     },
     "consumer:Button+core theme": {
-      "initial": 62000
+      "initial": 63000
     },
     "consumer:form-groups": {
-      "initial": 61000,
+      "initial": 63200,
       "lazy": 0
     },
     "consumer:dashboard-groups": {
-      "initial": 51000,
+      "initial": 53200,
       "lazy": 0
     },
     "consumer:form": {
@@ -68,11 +68,11 @@
       "lazy": 183000
     },
     "consumer:json-controls": {
-      "initial": 79200,
+      "initial": 79500,
       "lazy": 0
     },
     "consumer:desktop": {
-      "initial": 100500
+      "initial": 102000
     },
     "meowtail/content": {
       "initial": 50000,

@@ -1,6 +1,6 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { SearchIcon } from "../internal/chrome-icons";
 import {
   createTextControl,
   createTextController,
@@ -70,7 +70,7 @@ export function SearchInput(
   return (
     <div className={className} ref={context.parts.root}>
       <span aria-hidden="true" ref={context.parts.icon}>
-        <Icon name="search" />
+        <SearchIcon />
       </span>
       {render ? render(bindings, state) : <input {...bindings} />}
     </div>

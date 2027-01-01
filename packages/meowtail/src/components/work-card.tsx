@@ -1,7 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createStatePartScope } from "../internal/part-scope";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon, FileTextIcon } from "../internal/chrome-icons";
 import { StatusDot, type WorkStatus } from "./status-dot";
 import { attachPartAttributes } from "../internal/part-attributes";
 
@@ -65,7 +65,7 @@ export function WorkCardIcon({ children, ...props }: WorkCardPartProps) {
   return workCardScope.part("icon", "span", {
     "aria-hidden": "true",
     ...props,
-    children: children ?? <Icon name="file-text" />,
+    children: children ?? <FileTextIcon />,
   });
 }
 export function WorkCardCopy(props: WorkCardPartProps) {
@@ -103,7 +103,7 @@ export function WorkCardAction({ children, ...props }: WorkCardPartProps) {
     ...props,
     children: [
       children ?? derived(() => unwrap(scope.labels)?.action ?? "Details"),
-      <Icon name="chevron-right" size={14} />,
+      <ChevronRightIcon size={14} />,
     ],
   });
 }

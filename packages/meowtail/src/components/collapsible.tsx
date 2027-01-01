@@ -1,6 +1,6 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon } from "../internal/chrome-icons";
 import { createPartScope, takeParts } from "../internal/part-scope";
 
 export interface CollapsibleProps extends Props {
@@ -55,7 +55,7 @@ export function CollapsibleSummary({ children, render, ref, ...props }: Collapsi
     ref,
     children: [
       <span aria-hidden="true" ref={parts.icon}>
-        <Icon name="chevron-right" />
+        <ChevronRightIcon />
       </span>,
       children,
     ],

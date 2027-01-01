@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { h, keyed, raw, signal, type Child, type Component, type VNode } from "../../src/index";
-import { tag, tags } from "../../src/tags";
+import { tag, tagged, tags } from "../../src/tags";
 import { renderToHtml } from "../../web/index";
 
 function propsOf(vnode: VNode): Record<string, unknown> {
@@ -135,4 +135,30 @@ test("tag wraps a component with optional props and the same child detection", (
   const plain = tag(Plain);
   expect(renderToHtml(plain({ id: "x" }))).toBe('<div id="x"></div>');
   expect(renderToHtml(plain())).toBe("<div></div>");
+});
+
+test("tagged wraps component namespaces into cached optional-props tags without breaking frozen objects", () => {
+  function Panel(props: { readonly id?: string; readonly children?: Child }) {
+    return h("section", { id: props.id }, props.children);
+  }
+  function Title(props: { readonly children?: Child }) {
+    return h("h2", null, props.children);
+  }
+  const ns = Object.freeze({
+    Panel,
+    Title,
+    VERSION: "1.0.0",
+    [Symbol.toStringTag]: "PanelNS",
+  });
+  const ui = tagged(ns);
+  expect(ui.Panel).toBe(ui.Panel);
+  expect(ui.Panel).not.toBe(ui.Title);
+  expect("Panel" in ui).toBe(true);
+  expect("Missing" in ui).toBe(false);
+  expect(ui.VERSION).toBe("1.0.0");
+  expect((ui as unknown as Record<symbol, unknown>)[Symbol.toStringTag]).toBe("PanelNS");
+  expect(renderToHtml(ui.Panel({ id: "p" }, ui.Title("Hello"), "World"))).toBe(
+    '<section id="p"><h2>Hello</h2>World</section>',
+  );
+  expect(renderToHtml(ui.Panel(ui.Title("Nested")))).toBe("<section><h2>Nested</h2></section>");
 });

@@ -11,11 +11,9 @@
     "./dist/src/signal.js",
     "./dist/src/jsx-runtime.js",
     "./dist/src/jsx-dev-runtime.js",
-    "./dist/src/tags.js",
     "./dist/src/router.js",
     "./dist/src/i18n.js",
-    "./dist/src/json/index.js",
-    "./dist/web/index.js"
+    "./dist/src/json/index.js"
   ],
   "scripts": {
     "test": "bun test tests/unit",

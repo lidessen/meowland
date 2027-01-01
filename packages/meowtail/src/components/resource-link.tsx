@@ -1,5 +1,5 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
-import { Icon } from "../internal/icons";
+import { ArrowUpRightIcon, FileTextIcon } from "../internal/chrome-icons";
 import { createPartScope } from "../internal/part-scope";
 import { attachPartAttributes } from "../internal/part-attributes";
 
@@ -41,7 +41,7 @@ export function ResourceLinkIcon({ children, ...props }: ResourceLinkPartProps) 
   return linkScope.part("icon", "span", {
     ...props,
     "aria-hidden": "true",
-    children: children ?? <Icon name="file-text" />,
+    children: children ?? <FileTextIcon />,
   });
 }
 export function ResourceLinkCopy(props: ResourceLinkPartProps) {
@@ -57,6 +57,6 @@ export function ResourceLinkTrailing({ children, ...props }: ResourceLinkPartPro
   return linkScope.part("trailing", "span", {
     ...props,
     "aria-hidden": "true",
-    children: children ?? <Icon name="arrow-up-right" size={16} />,
+    children: children ?? <ArrowUpRightIcon size={16} />,
   });
 }

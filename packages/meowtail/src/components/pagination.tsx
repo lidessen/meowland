@@ -1,6 +1,6 @@
 import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "../internal/chrome-icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
@@ -192,7 +192,7 @@ export function Pagination(
       {...controlEvents(() => previousPage.value, "previous-press")}
       ref={context.parts.previous}
     >
-      <Icon name="chevron-left" />
+      <ChevronLeftIcon />
       <span>{derived(() => unwrap(labels)?.previous ?? "Previous")}</span>
     </button>,
     known ? (
@@ -251,7 +251,7 @@ export function Pagination(
       ref={context.parts.next}
     >
       <span>{derived(() => unwrap(labels)?.next ?? "Next")}</span>
-      <Icon name="chevron-right" />
+      <ChevronRightIcon />
     </button>,
   ];
   const bindings: Props = {

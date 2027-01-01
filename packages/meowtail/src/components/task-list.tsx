@@ -1,6 +1,6 @@
 import { h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { ChevronDownIcon } from "../internal/chrome-icons";
 import { workStatusLabel } from "../shared/work-status";
 import type { WorkStatus } from "./status-dot";
 import { Badge } from "./badge";
@@ -131,7 +131,7 @@ export function TaskList(
           {derived(() => `${done.value}/${total.value}`)}
         </span>
         <span aria-hidden="true" ref={context.parts.chevron}>
-          <Icon name="chevron-down" />
+          <ChevronDownIcon />
         </span>
       </summary>
       <ol ref={context.parts.list}>{rows as unknown as Child}</ol>

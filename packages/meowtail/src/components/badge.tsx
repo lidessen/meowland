@@ -1,7 +1,7 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { XIcon } from "../internal/chrome-icons";
 
 import { badgeOptions } from "./badge.options";
 import { attachPartAttributes } from "../internal/part-attributes";
@@ -56,7 +56,7 @@ export function Badge(
             onClick={() => onRemove()}
             ref={context.parts.remove}
           >
-            <Icon name="x" />
+            <XIcon />
           </button>,
         ]
       : children,

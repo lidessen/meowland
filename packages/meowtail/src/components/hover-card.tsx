@@ -12,7 +12,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { defineOptions } from "meowcss";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { copyTextToClipboard } from "../clipboard";
-import { Icon } from "../internal/icons";
+import { CheckIcon, CopyIcon } from "../internal/chrome-icons";
 import {
   createHoverPopup,
   createHoverPopupController,
@@ -332,8 +332,8 @@ export function HoverCardCopy({
     children: [
       <div ref={parts.body}>{children}</div>,
       <span aria-hidden="true" ref={parts.hint}>
-        <Icon name="copy" />
-        <Icon name="check" />
+        <CopyIcon />
+        <CheckIcon />
         {derived(() => (state.value === "copied" ? words.value.copied : words.value.copy))}
       </span>,
       <span role="status" ref={parts.feedback}>

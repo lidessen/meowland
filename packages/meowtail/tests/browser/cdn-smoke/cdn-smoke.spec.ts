@@ -25,55 +25,79 @@ function renderPage(headStyles: string): string {
     <button id="boundary-button" data-slot="button" type="button">Outside Scope</button>
   </div>
   <script type="module">
-    import {
+    import * as UI from "/dist/cdn.js";
+    const {
       render,
-      tag,
+      tagged,
       tags,
       signal,
       derived,
-      Button,
-      Badge,
+      css,
+      cx,
+      defineOptions,
+      defineTokens,
+      defineTheme,
+      themeAttributes,
+      layer,
+      layerOrder,
+      mountStyles,
+      applyTheme,
+      Theme,
+    } = UI;
+
+    const { p, span } = tags;
+    const {
+      Stack,
+      Inline,
       Card,
       CardHeader,
       CardTitle,
       CardContent,
+      Button,
+      Toggle,
+      Badge,
       Alert,
       AlertTitle,
-      Toggle,
-      Stack,
-      Inline,
-    } from "/dist/cdn.js";
+    } = tagged(UI);
 
-    const { p, span } = tags;
-    const stack = tag(Stack);
-    const inline = tag(Inline);
-    const card = tag(Card);
-    const cardHeader = tag(CardHeader);
-    const cardTitle = tag(CardTitle);
-    const cardContent = tag(CardContent);
-    const button = tag(Button);
-    const toggle = tag(Toggle);
-    const badge = tag(Badge);
-    const alert = tag(Alert);
-    const alertTitle = tag(AlertTitle);
+    const cdnExtras = css\`
+      .cdn-note {
+        font-style: italic;
+      }
+    \`;
+    mountStyles(document, cdnExtras);
+
+    const meowcssExportsOk = [
+      css,
+      cx,
+      defineOptions,
+      defineTokens,
+      defineTheme,
+      themeAttributes,
+      layer,
+      layerOrder,
+      mountStyles,
+      applyTheme,
+      Theme,
+    ].every((fn) => typeof fn === "function");
 
     const count = signal(0);
     const label = derived(() => "Clicks: " + count.value);
     const pressed = signal(false);
 
     render(
-      stack(
+      Stack(
         { gap: "section" },
-        card(
-          cardHeader(cardTitle("Zero-Build Prototype")),
-          cardContent(
-            inline(
+        Card(
+          CardHeader(CardTitle("Zero-Build Prototype")),
+          CardContent(
+            Inline(
               { gap: "group" },
-              button(
+              Button(
                 { id: "inc", onClick: () => { count.value += 1; } },
                 "Increment",
               ),
-              toggle(
+              Toggle(
                 {
                   id: "toggle",
                   pressed,
@@ -81,11 +105,12 @@ function renderPage(headStyles: string): string {
                 },
                 "Pin",
               ),
-              badge({ id: "badge", tone: "accent" }, "CDN"),
+              Badge({ id: "badge", tone: "accent" }, "CDN"),
             ),
-            p({ id: "count" }, label),
-            alert({ id: "alert", tone: "info" }, alertTitle("Ready")),
+            p({ id: "count", className: cx("cdn-note") }, label),
+            Alert({ id: "alert", tone: "info" }, AlertTitle("Ready")),
             span({ id: "realm-ok" }, String(Boolean(globalThis[Symbol.for("meowjsx.realm")] && globalThis[Symbol.for("meowcss.realm")]))),
+            span({ id: "meowcss-ok" }, String(meowcssExportsOk)),
           ),
         ),
       ),
@@ -160,6 +185,8 @@ test("state 1: 0 CSS true headless interactive behavior with single realm", asyn
   await page.goto(baseUrl);
   await expect(page.locator("#count")).toHaveText("Clicks: 0");
   await expect(page.locator("#realm-ok")).toHaveText("true");
+  await expect(page.locator("#meowcss-ok")).toHaveText("true");
+  await expect(page.locator("#count")).toHaveCSS("font-style", "italic");
 
   await page.click("#inc");
   await page.click("#inc");

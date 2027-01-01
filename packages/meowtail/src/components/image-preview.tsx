@@ -1,6 +1,6 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { LoaderCircleIcon } from "../internal/chrome-icons";
 
 export interface ImagePreviewLabels {
   /** The status text while the image loads. Defaults to "Loading image". */
@@ -64,9 +64,7 @@ export function ImagePreview(
         >
           {[
             mapSignal(state, (value) =>
-              value === "loading" ? (
-                <Icon name="loader-circle" size={16} aria-hidden="true" />
-              ) : null,
+              value === "loading" ? <LoaderCircleIcon size={16} /> : null,
             ),
             derived(() =>
               state.value === "failed"

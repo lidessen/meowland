@@ -2,7 +2,7 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
-import { Icon } from "../internal/icons";
+import { ChevronRightIcon, CopyIcon } from "../internal/chrome-icons";
 import { CodeBlock } from "./code-block";
 import { partAttributes } from "../internal/part-attributes";
 import { jsonTreeOptions } from "./json-tree.options";
@@ -140,7 +140,7 @@ export function JsonTree(
       aria-label={derived(() => unwrap(labels)?.copy?.(name) ?? `Copy ${name}`)}
       ref={[context.parts.copy]}
     >
-      <Icon name="copy" size={12} />
+      <CopyIcon size={12} />
     </button>
   );
   const summary = container
@@ -170,7 +170,7 @@ export function JsonTree(
             <summary ref={[context.parts.summary]}>
               {[
                 <span aria-hidden={"true"} ref={[context.parts.expander]}>
-                  {<Icon name="chevron-right" size={12} />}
+                  {<ChevronRightIcon size={12} />}
                 </span>,
                 ...row,
               ]}

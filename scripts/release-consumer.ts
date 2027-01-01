@@ -160,11 +160,26 @@ export function publicImportProbe(selected: readonly string[]) {
 const names=${JSON.stringify(selected)};
 const imported=[];
 const bunTools=new Set(["meowbook/bun","meowbook/catalog","meowslides/build","meowpress/build"]);
-const hasJsx=await access("node_modules/meowjsx/package.json").then(()=>true,()=>false);
+const hasPkg=async(pkg)=>access("node_modules/"+pkg+"/package.json").then(()=>true,()=>false);
+const hasJsx=await hasPkg("meowjsx");
+const tailOptionalPeers={
+ "./chat":["lucide","marked"],
+ "./content":["marked"],
+ "./icons":["lucide"],
+ "./icons/lucide":["lucide"],
+ "./json":["lucide","marked"],
+ "./registry":["marked"],
+ "./theme":["clsx","tailwind-merge"],
+};
 for(const name of names){
  const pkg=JSON.parse(await readFile("node_modules/"+name+"/package.json","utf8"));
  for(const path of Object.keys(pkg.exports)){
   if(name==="meowcss"&&(path==="./meowjsx"||path==="./web")&&!hasJsx)continue;
+  if(name==="meowtail"&&path==="./cdn")continue;
+  if(name==="meowtail"&&tailOptionalPeers[path]){
+   const checks=await Promise.all(tailOptionalPeers[path].map(hasPkg));
+   if(checks.some((ok)=>!ok))continue;
+  }
   const entry=path==="."?name:name+path.slice(1);
   if(!process.versions.bun&&bunTools.has(entry))continue;
   if(path.endsWith(".css")){await access("node_modules/"+name+"/"+pkg.exports[path]);continue;}
@@ -442,6 +457,19 @@ export async function consume(options: ConsumerOptions) {
   const directory = await mkdtemp(join(tmpdir(), "meowland-release-consumer-"));
   await isolation(directory);
   const checks: string[] = [];
+  const optionalPeerDeps: Record<string, string> = {};
+  const tailCandidate = candidates.find((item) => item.name === "meowtail");
+  if (tailCandidate) {
+    const packed = JSON.parse(
+      await command(["tar", "-xOf", tailCandidate.file, "package/package.json"], tmpdir()),
+    );
+    const meta = (packed.peerDependenciesMeta ?? {}) as Record<string, { optional?: boolean }>;
+    for (const [dep, range] of Object.entries(
+      (packed.peerDependencies ?? {}) as Record<string, string>,
+    )) {
+      if (meta[dep]?.optional && !supported.includes(dep)) optionalPeerDeps[dep] = range;
+    }
+  }
   await writeFile(
     join(directory, "package.json"),
     JSON.stringify(
@@ -449,7 +477,10 @@ export async function consume(options: ConsumerOptions) {
         name: "release-consumer",
         private: true,
         type: "module",
-        dependencies: Object.fromEntries(candidates.map((item) => [item.name, item.file])),
+        dependencies: {
+          ...optionalPeerDeps,
+          ...Object.fromEntries(candidates.map((item) => [item.name, item.file])),
+        },
         devDependencies: { typescript: "7.0.2" },
       },
       null,
@@ -481,6 +512,15 @@ export async function consume(options: ConsumerOptions) {
   checks.push("all selected public exports import under Bun");
   await command(["node", "public-imports.mjs"], directory);
   checks.push("selected runtime exports import under native Node; Bun-only tool entries excluded");
+  if (options.selected.includes("meowtail")) {
+    await writeFile(
+      join(directory, "cdn-import.mjs"),
+      `import * as cdn from "meowtail/cdn";for(const name of ["Button","tagged","css","cx","defineOptions","defineTokens","defineTheme","themeAttributes","layer","layerOrder","mountStyles","applyTheme","Theme"])if(!(name in cdn))throw new Error("Missing meowtail/cdn export: "+name);`,
+    );
+    await command(["bun", "cdn-import.mjs"], directory);
+    await command(["node", "cdn-import.mjs"], directory);
+    checks.push("isolated meowtail/cdn single-file bundle imports under Bun and native Node");
+  }
   if (options.selected.includes("meowslides"))
     checks.push("native Node imports the installed Slides theme (ESM specifier regression)");
   if (options.selected.includes("meowpress"))

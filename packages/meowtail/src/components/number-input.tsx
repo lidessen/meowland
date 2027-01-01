@@ -9,7 +9,7 @@ import {
 } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { MinusIcon, PlusIcon } from "../internal/chrome-icons";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { warnControlledConflict, warnWhenUnnamed } from "../internal/part-scope";
@@ -586,7 +586,7 @@ function stepPart(direction: 1 | -1, { render, ref, children, ...props }: Number
         };
       },
     ],
-    children: children ?? <Icon name={direction > 0 ? "plus" : "minus"} size={16} />,
+    children: children ?? (direction > 0 ? <PlusIcon size={16} /> : <MinusIcon size={16} />),
   };
   attachPartAttributes(bindings);
   return render ? render(bindings, scope.state) : <button {...bindings} />;

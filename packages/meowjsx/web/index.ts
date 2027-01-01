@@ -26,8 +26,10 @@ export { bindElementPart, getElementPart } from "./parts";
 export { deferStaticAttribute } from "./attributes";
 export { createDomStrategy, setDOMProperty, type DomNode } from "./strategy";
 export { Fragment, h } from "../src/vnode";
-export { batch, derived, signal } from "../src/reactive";
-export { tag, tags } from "../src/tags";
+export { createContext, useContext, type ContextScope, type ContextValue } from "../src/context";
+export { keyed, type KeyedChild } from "../src/keyed";
+export { batch, derived, isSignal, mapSignal, signal, unwrap } from "../src/reactive";
+export { tag, tagged, tags, type Tagged } from "../src/tags";
 export {
   createSkeletonController,
   type SkeletonOptions,

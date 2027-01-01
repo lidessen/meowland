@@ -1,6 +1,6 @@
 import { h, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../internal/icons";
+import { SearchIcon } from "../internal/chrome-icons";
 import { shortcutLayerPriority } from "../internal/popup";
 import { registerElementShortcut } from "../internal/shortcuts";
 import { Kbd } from "./kbd";
@@ -42,7 +42,7 @@ export function CommandTrigger(
       ]}
     >
       <span ref={[context.parts.icon]}>
-        <Icon name="search" size={14} />
+        <SearchIcon size={14} />
       </span>
       <span ref={[context.parts.label]}>{children}</span>
       {shortcut?.length ? (

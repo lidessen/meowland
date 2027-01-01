@@ -2,6 +2,7 @@ import "../realm";
 import { h, type Child, type StyleValue } from "meowjsx";
 import { isSignal, type MaybeSignal } from "meowjsx/signal";
 import { themeAttributes, type ThemeDefinition } from "../assembly";
+import type { CSSFragment } from "../fragments";
 import type { Selection } from "../values";
 
 /** Explicit host binding; disposal restores attributes owned before this binding. */
@@ -38,12 +39,26 @@ export function applyTheme(
 /** One `<style>` per document and stylesheet text, with the number of holders still using it. */
 const stylesheets = new WeakMap<Document, Map<string, { count: number; element: Element }>>();
 
+export type StylesheetInput = string | CSSFragment | { readonly cssText: string };
+
+function resolveCssText(input: StylesheetInput): string {
+  if (typeof input === "string") return input;
+  if (input && typeof input === "object") {
+    if ("cssText" in input && typeof input.cssText === "string") return input.cssText;
+    if ("text" in input && typeof input.text === "string") return input.text;
+  }
+  throw new TypeError(
+    "mountStyles expects a CSS string, a CSSFragment ({ text }), or a stylesheet object ({ cssText })",
+  );
+}
+
 /**
- * Puts `cssText` in the document head and returns the cleanup. Holders of the same text share one
+ * Puts `input` in the document head and returns the cleanup. Holders of the same text share one
  * `<style>`, which the last cleanup removes, so a host and a runtime plugin delivering the same
  * theme do not paint it twice. Each cleanup counts once.
  */
-export function mountStyles(document: Document, cssText: string): () => void {
+export function mountStyles(document: Document, input: StylesheetInput): () => void {
+  const cssText = resolveCssText(input);
   let sheets = stylesheets.get(document);
   if (!sheets) stylesheets.set(document, (sheets = new Map()));
   let entry = sheets.get(cssText);

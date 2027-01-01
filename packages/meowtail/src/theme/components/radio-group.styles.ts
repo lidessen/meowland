@@ -182,11 +182,6 @@ export const radioGroupStyles = css`
     }
   }
   @media (forced-colors: active) {
-    /* The row already paints the keyboard focus outline; keep the input's own native ring only as a fallback. */
-    :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) > input:focus-visible {
-      outline: none;
-      outline-offset: 0;
-    }
     ${radioGroupPartRefs.item} {
       &::before,
       &::after {
@@ -211,6 +206,11 @@ export const radioGroupStyles = css`
       &:has(input:checked:disabled) {
         border-color: GrayText;
       }
+    }
+    /* The row already paints the keyboard focus outline; keep the input's own native ring only as a fallback. */
+    :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) > input:focus-visible {
+      outline: none;
+      outline-offset: 0;
     }
   }
 `;

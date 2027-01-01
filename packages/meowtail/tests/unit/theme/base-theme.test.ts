@@ -586,7 +586,7 @@ describe("base theme decoration", () => {
     );
     expect(compact).not.toContain('token-input-token"]):where(:scope,*){border:1px');
     expect(compact).toContain(
-      ':has(:where([data-slot="token-input-input"],[data-meowcss-part~="token-input-input"]):where(:scope,*)[readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)){border-color:var(--ui-line-edge);}',
+      ':has([readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)){border-color:var(--ui-line-edge);}',
     );
   });
 

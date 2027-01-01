@@ -89,27 +89,54 @@ export const baseUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standard, {
   },
 });
 
-const button = parts<typeof Button>("button");
-const calendar = parts<typeof Calendar>("calendar");
-const callout = parts<typeof Callout>("callout");
-const command = parts<typeof Command>("command");
-const dialog = parts<typeof Dialog>("dialog");
-const drawer = parts<typeof Drawer>("drawer");
-const hoverCard = parts<typeof HoverCard>("hover-card");
-const menu = parts<typeof Menu>("menu");
-const mermaid = parts<typeof MermaidDiagram>("mermaid-diagram");
-const pagination = parts<typeof Pagination>("pagination");
-const popover = parts<typeof Popover>("popover");
-const slider = parts<typeof Slider>("slider");
-const sources = parts<typeof Sources>("sources");
-const switchPart = parts<typeof Switch>("switch");
-const tabs = parts<typeof Tabs>("tabs");
-const toast = parts<typeof Toast>("toast");
-const toggle = parts<typeof Toggle>("toggle");
-const tokenInput = parts<typeof TokenInput>("token-input");
-const tooltip = parts<typeof Tooltip>("tooltip");
-const promptInput = parts<typeof PromptInput>("prompt-input");
-const latest = parts<typeof ConversationLatest>("conversation-latest").root;
+const [
+  button,
+  calendar,
+  callout,
+  command,
+  dialog,
+  drawer,
+  hoverCard,
+  menu,
+  mermaid,
+  pagination,
+  popover,
+  slider,
+  sources,
+  switchPart,
+  tabs,
+  toast,
+  toggle,
+  tokenInput,
+  tooltip,
+  promptInput,
+  { root: latest },
+] =
+  "button,calendar,callout,command,dialog,drawer,hover-card,menu,mermaid-diagram,pagination,popover,slider,sources,switch,tabs,toast,toggle,token-input,tooltip,prompt-input,conversation-latest"
+    .split(",")
+    .map(parts as (name: string) => unknown) as unknown as [
+    ReturnType<typeof parts<typeof Button>>,
+    ReturnType<typeof parts<typeof Calendar>>,
+    ReturnType<typeof parts<typeof Callout>>,
+    ReturnType<typeof parts<typeof Command>>,
+    ReturnType<typeof parts<typeof Dialog>>,
+    ReturnType<typeof parts<typeof Drawer>>,
+    ReturnType<typeof parts<typeof HoverCard>>,
+    ReturnType<typeof parts<typeof Menu>>,
+    ReturnType<typeof parts<typeof MermaidDiagram>>,
+    ReturnType<typeof parts<typeof Pagination>>,
+    ReturnType<typeof parts<typeof Popover>>,
+    ReturnType<typeof parts<typeof Slider>>,
+    ReturnType<typeof parts<typeof Sources>>,
+    ReturnType<typeof parts<typeof Switch>>,
+    ReturnType<typeof parts<typeof Tabs>>,
+    ReturnType<typeof parts<typeof Toast>>,
+    ReturnType<typeof parts<typeof Toggle>>,
+    ReturnType<typeof parts<typeof TokenInput>>,
+    ReturnType<typeof parts<typeof Tooltip>>,
+    ReturnType<typeof parts<typeof PromptInput>>,
+    ReturnType<typeof parts<typeof ConversationLatest>>,
+  ];
 
 function createBaseTokens() {
   const ui = definePresetUiTokens(baseUiTokenValues);
@@ -128,11 +155,11 @@ function createBaseTokens() {
       ${command.content},
       ${popover.content},
       ${promptInput.suggestions},
-      ${latest}
+      ${latest},
+      ${callout.root},
+      ${toast.root},
+      :where(${hoverCard.root}[data-option-hover-card-variant="preview"]) > ${hoverCard.content}
       ) {
-        border: 1px solid var(--ui-line-edge);
-      }
-      :where(${hoverCard.root}[data-option-hover-card-variant="preview"]) > ${hoverCard.content} {
         border: 1px solid var(--ui-line-edge);
       }
       ${drawer.content} {
@@ -140,11 +167,8 @@ function createBaseTokens() {
       }
       ${toast.root} {
         background: var(--ui-surface-overlay);
-        color: var(--ui-ink-primary);
-        border: 1px solid var(--ui-line-edge);
       }
       ${toast.action} {
-        color: var(--ui-ink-primary);
         font-weight: var(--ui-type-weight-medium);
         text-decoration: underline;
         text-underline-offset: 2px;
@@ -152,7 +176,12 @@ function createBaseTokens() {
       ${toast.close} {
         color: var(--ui-ink-secondary);
       }
-      :is(${toast.action}, ${toast.close}):hover:not(:disabled) {
+      :is(
+      ${toast.root},
+      ${toast.action},
+      ${toast.close}:hover:not(:disabled),
+      ${callout.root} :is(pre, :not(pre) > code)
+      ) {
         color: var(--ui-ink-primary);
       }
       :is(${toast.root}, ${toast.action}, ${toast.close}):focus-visible {
@@ -176,7 +205,10 @@ function createBaseTokens() {
         border-color: var(--ui-ink-primary);
         background: var(--ui-surface-canvas);
       }
-      :where(${switchPart.track}:not([data-checked]) ${switchPart.thumb}) {
+      :where(
+      ${switchPart.track}:not([data-checked]) ${switchPart.thumb},
+      ${pagination.page}[aria-current="page"]
+      ) {
         border: 1px solid var(--ui-line-control);
       }
       ${toggle.root}[data-pressed] {
@@ -194,43 +226,32 @@ function createBaseTokens() {
       :where(${tokenInput.token}:not([data-invalid])) {
         box-shadow: inset 0 0 0 var(--ui-line-width) var(--ui-line-control);
       }
-      ${tokenInput.control}:has(${tokenInput.input}[readonly]:not(:focus-visible, [aria-invalid="true"], :disabled)) {
+      ${tokenInput.control}:has([readonly]:not(:focus-visible, [aria-invalid="true"], :disabled)) {
         border-color: var(--ui-line-edge);
-      }
-      :where(${pagination.page}[aria-current="page"]) {
-        border: 1px solid var(--ui-line-control);
-      }
-      ${callout.root} {
-        border: 1px solid var(--ui-line-edge);
       }
       ${callout.root}[data-option-callout-tone="danger"] {
         border-color: color-mix(in srgb, var(--ui-status-danger) 35%, transparent);
       }
       ${callout.root} :is(pre, :not(pre) > code) {
         background: var(--ui-surface-raised);
-        color: var(--ui-ink-primary);
       }
       ${tooltip.content} {
         background: var(--ui-action-primary);
         color: var(--ui-action-on-primary);
       }
       @media (hover: hover) {
-        ${tabs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
-          box-shadow: none;
-        }
-        ${tabs.list}[data-orientation="vertical"]
-        > ${tabs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
-          box-shadow: none;
-        }
-        ${tabs.list}[data-orientation="vertical"]:dir(rtl)
-        > ${tabs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
+        :is(
+        ${tabs.tab},
+        ${tabs.list}[data-orientation="vertical"] > ${tabs.tab},
+        ${tabs.list}[data-orientation="vertical"]:dir(rtl) > ${tabs.tab}
+        ):hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
           box-shadow: none;
         }
       }
-      :where(${menu.item}:focus-visible:not(:disabled, [aria-disabled="true"])) {
-        box-shadow: inset 0 0 0 1px var(--ui-ink-primary);
-      }
-      :where(${command.item}[aria-selected="true"]) {
+      :where(
+      ${menu.item}:focus-visible:not(:disabled, [aria-disabled="true"]),
+      ${command.item}[aria-selected="true"]
+      ) {
         box-shadow: inset 0 0 0 1px var(--ui-ink-primary);
       }
       ${sources.root}
@@ -245,7 +266,6 @@ function createBaseTokens() {
           :focus-visible
         ) {
         text-decoration: underline dotted;
-        text-underline-offset: 3px;
       }
       ${mermaid.canvas} .pele-slice-labels[fill] {
         fill: var(--ui-ink-primary);

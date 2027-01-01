@@ -11,37 +11,46 @@ import {
 const ink = standard.ink.primary;
 const muted = standard.ink.secondary;
 const tint = standard.state.active;
-const line = ["#999999", "#777777"] as const;
+const canvas = ["#ffffff", "#141414"] as const;
+const fill = ["#f5f5f5", "#262626"] as const;
+const edge = ["#e5e5e5", "#2e2e2e"] as const;
+const controlLine = ["#8e8e8e", "#6e6e6e"] as const;
+const danger = ["#dc2626", "#f87171"] as const;
+const dangerSoft = ["rgb(220 38 38 / 6%)", "rgb(248 113 113 / 12%)"] as const;
+const floatShadow = [
+  "0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 16%)",
+  "0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -8px rgb(0 0 0 / 64%)",
+] as const;
 
-/** Wireframe controls keep the standard measurements and use contrast for emphasis. */
+/** Architectural wireframe controls: pure neutral contrast, sharp edges, restrained red for danger. */
 export const baseUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standard, {
-  surface: { canvas: standard.surface.reading },
+  surface: { canvas, reading: canvas, fill },
   canvas: { selection: standard.action.soft },
-  marker: { blue: tint, ochre: standard.surface.fill, coral: line },
+  marker: { blue: tint, ochre: fill, coral: controlLine },
   inverse: { action: "#ffffff" },
   terminal: { reference: muted },
-  line: { control: line, controlHover: muted, edge: line, divider: ["#cccccc", "#444444"] },
+  line: { control: controlLine, controlHover: ink, edge, divider: edge },
   state: { focus: ink, focusRing: standard.line.controlHover },
-  action: { danger: ink },
+  action: { danger },
   accent: {
     base: ink,
     soft: standard.action.soft,
     selected: ["#dddddd", "#484848"],
     ink,
-    line,
+    line: controlLine,
     halo: tint,
   },
   status: {
     info: ink,
     success: muted,
     warning: muted,
-    danger: ink,
+    danger,
     infoSoft: tint,
     successSoft: tint,
     warningSoft: tint,
-    dangerSoft: tint,
+    dangerSoft,
   },
-  radius: { xs: "0px", sm: "1px", md: "2px", lg: "2px", xl: "2px", xxl: "2px", full: "2px" },
+  radius: { xs: "0px", sm: "0px", md: "0px", lg: "0px", xl: "0px", xxl: "0px", full: "0px" },
   shadow: {
     raised: "none",
     field: "none",
@@ -49,23 +58,23 @@ export const baseUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standard, {
     filled: "none",
     thumb: "none",
     pressed: "none",
-    sheet: "none",
+    sheet: floatShadow,
     knob: "none",
     dock: "none",
-    float: "none",
+    float: floatShadow,
   },
 });
 function createBaseTokens() {
   const ui = definePresetUiTokens(baseUiTokenValues);
-  // Keep mobile surfaces and optional chat controls on the same wireframe scale.
+  // Keep mobile surfaces and optional chat controls on the same sharp wireframe scale.
   setPresetDecorationStyles(
     ui,
     css`
       :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
-        --ui-radius-dialog: 2px;
-        --ui-radius-panel: 2px;
-        --chat-bubble-radius: 2px;
-        --chat-composer-radius: 2px;
+        --ui-radius-dialog: 0px;
+        --ui-radius-panel: 0px;
+        --chat-bubble-radius: 0px;
+        --chat-composer-radius: 0px;
       }
       :where([data-slot="avatar"]) {
         border-radius: 50%;
@@ -82,6 +91,6 @@ export const basePreset: MeowtailPreset = {
     /* @__PURE__ */ defineTokens("code-highlight", baseCode),
     /* @__PURE__ */ defineTokens("chart", baseChart),
   ],
-  defaults: { scheme: "auto", density: "comfortable" },
+  defaults: { scheme: "auto", density: "compact" },
 };
 export type { MeowtailPreset };

@@ -221,12 +221,12 @@ test("one link switches from wireframe to standard to pine and accepts host rule
     '[data-slot="switch-track"]',
   ]) {
     const target = page.locator(selector);
-    await expect(target).toHaveCSS("border-top-left-radius", "2px");
+    await expect(target).toHaveCSS("border-top-left-radius", "0px");
     await expect(target).toHaveCSS("box-shadow", "none");
   }
   await expect(page.locator('[data-slot="switch-thumb"]')).toHaveCSS("box-shadow", "none");
-  await expect(button).toHaveCSS("height", "36px");
-  expect((await page.locator("#boundary-button").boundingBox())!.height).toBeLessThan(36);
+  await expect(button).toHaveCSS("height", "32px");
+  expect((await page.locator("#boundary-button").boundingBox())!.height).toBeLessThan(32);
   const switchTheme = async (name: string) =>
     page.evaluate(
       (name) =>
@@ -238,15 +238,44 @@ test("one link switches from wireframe to standard to pine and accepts host rule
         }),
       name,
     );
-  await page.setViewportSize({ width: 390, height: 844 });
   const token = (name: string) =>
     page.evaluate(
       (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
       name,
     );
+  expect(await token("--ui-surface-canvas")).toBe("#ffffff");
+  expect(await token("--ui-surface-fill")).toBe("#f5f5f5");
+  expect(await token("--ui-line-edge")).toBe("#e5e5e5");
+  expect(await token("--ui-line-divider")).toBe("#e5e5e5");
+  expect(await token("--ui-line-control")).toBe("#8e8e8e");
+  expect(await token("--ui-line-control-hover")).toBe("#0a0a0a");
+  expect(await token("--ui-action-danger")).toBe("#dc2626");
+  expect(await token("--ui-status-danger")).toBe("#dc2626");
+  expect(await token("--ui-type-body")).toBe("13px");
+  expect(await token("--ui-control-regular")).toBe("32px");
+  expect(await token("--ui-shadow-float")).not.toBe("none");
+  expect(await token("--ui-shadow-sheet")).not.toBe("none");
+  await page.evaluate(() => {
+    document.documentElement.setAttribute("data-option-meowtail-density", "comfortable");
+  });
+  await expect(button).toHaveCSS("height", "36px");
+  expect(await token("--ui-type-body")).toBe("14px");
+  await page.evaluate(() => {
+    document.documentElement.removeAttribute("data-option-meowtail-density");
+  });
+  await expect(button).toHaveCSS("height", "32px");
+  await page.setViewportSize({ width: 390, height: 844 });
   expect(await token("--ui-space-panel")).toBe("16px");
-  expect(await token("--ui-radius-dialog")).toBe("2px");
+  expect(await token("--ui-radius-dialog")).toBe("0px");
   await page.emulateMedia({ colorScheme: "dark" });
+  expect(await token("--ui-surface-canvas")).toBe("#141414");
+  expect(await token("--ui-surface-fill")).toBe("#262626");
+  expect(await token("--ui-line-edge")).toBe("#2e2e2e");
+  expect(await token("--ui-line-divider")).toBe("#2e2e2e");
+  expect(await token("--ui-line-control")).toBe("#6e6e6e");
+  expect(await token("--ui-line-control-hover")).toBe("#fafafa");
+  expect(await token("--ui-action-danger")).toBe("#f87171");
+  expect(await token("--ui-status-danger")).toBe("#f87171");
   for (const target of [indicator, track])
     await expect(target).toHaveCSS("background-color", "rgb(250, 250, 250)");
   await page.emulateMedia({ colorScheme: "light" });

@@ -27,7 +27,7 @@ state ownership, and structural patterns**.
 
 **Boundary:** never use Vercel UI SDK for visual imitation or new theme creation. Existing Meowtail
 themes, token roles, and visual identity stay intact. Do not add runtime dependencies on
-`@ui-sdk/*`; see the [core validation record](../../docs/records/2026-11-27-ui-sdk-core-validation.md).
+the upstream packages; see the [core validation record](../../docs/records/2026-11-27-upstream-core-validation.md).
 
 Track control-by-control reviews, `#2012` / `06cfb078` baseline measurements, and priority
 follow-ups in the

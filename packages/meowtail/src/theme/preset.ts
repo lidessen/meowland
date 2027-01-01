@@ -5,6 +5,8 @@ import { uiTokens, type UiTokenValues } from "./tokens";
 /** The ui token values and the default selection a theme starts from. */
 export interface MeowtailPreset {
   readonly ui: TokenSet;
+  /** Optional replacement for the syntax and chart palettes in the full theme. */
+  readonly contentTokens?: readonly TokenSet[];
   readonly values?: UiTokenValues;
   readonly decoration?: ThemeDecoration;
   readonly defaults: {

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./tests/browser/cdn-smoke",
-  outputDir: "./test-results/cdn-smoke",
+  testDir: "./tests/browser/static-theme-smoke",
+  outputDir: "./test-results/static-theme-smoke",
   fullyParallel: false,
   use: {
     ...devices["Desktop Chrome"],

@@ -175,7 +175,6 @@ for(const name of names){
  const pkg=JSON.parse(await readFile("node_modules/"+name+"/package.json","utf8"));
  for(const path of Object.keys(pkg.exports)){
   if(name==="meowcss"&&(path==="./meowjsx"||path==="./web")&&!hasJsx)continue;
-  if(name==="meowtail"&&path==="./cdn")continue;
   if(name==="meowtail"&&tailOptionalPeers[path]){
    const checks=await Promise.all(tailOptionalPeers[path].map(hasPkg));
    if(checks.some((ok)=>!ok))continue;
@@ -512,15 +511,6 @@ export async function consume(options: ConsumerOptions) {
   checks.push("all selected public exports import under Bun");
   await command(["node", "public-imports.mjs"], directory);
   checks.push("selected runtime exports import under native Node; Bun-only tool entries excluded");
-  if (options.selected.includes("meowtail")) {
-    await writeFile(
-      join(directory, "cdn-import.mjs"),
-      `import * as cdn from "meowtail/cdn";for(const name of ["Button","tagged","css","cx","defineOptions","defineTokens","defineTheme","themeAttributes","layer","layerOrder","mountStyles","applyTheme","Theme"])if(!(name in cdn))throw new Error("Missing meowtail/cdn export: "+name);`,
-    );
-    await command(["bun", "cdn-import.mjs"], directory);
-    await command(["node", "cdn-import.mjs"], directory);
-    checks.push("isolated meowtail/cdn single-file bundle imports under Bun and native Node");
-  }
   if (options.selected.includes("meowslides"))
     checks.push("native Node imports the installed Slides theme (ESM specifier regression)");
   if (options.selected.includes("meowpress"))

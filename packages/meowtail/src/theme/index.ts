@@ -9,6 +9,7 @@ import {
   standardOptions,
   standardResponsiveType,
   getPresetResponsiveType,
+  getPresetDecorationStyles,
   getPresetUiTokenValues,
 } from "./tokens";
 import { chatTokens } from "./chat/tokens";
@@ -18,6 +19,7 @@ import { alertTokens } from "./shared/alert.tokens";
 import { journalPreset } from "../themes/journal";
 import { ottrPreset } from "../themes/ottr";
 import { doodlePreset } from "../themes/doodle";
+import { basePreset } from "../themes/base";
 import { pinePreset } from "../themes/pine";
 import { irisPreset } from "../themes/iris";
 import { meowPreset } from "../themes/meow";
@@ -47,6 +49,7 @@ export {
   journalUiTokens,
   type ThemeFont,
 } from "./journal.tokens";
+export { baseUiTokenValues, baseUiTokens } from "../themes/base";
 export { meowUiTokenValues, meowUiTokens } from "./meow.tokens";
 export { ottrUiTokenValues, ottrUiTokens } from "./ottr.tokens";
 export { doodleFonts, doodleUiTokenValues, doodleUiTokens } from "./doodle.tokens";
@@ -93,7 +96,7 @@ export {
   tableStyleGroup,
 } from "./groups";
 
-export { journalPreset, meowPreset, ottrPreset, doodlePreset, pinePreset, irisPreset };
+export { basePreset, journalPreset, meowPreset, ottrPreset, doodlePreset, pinePreset, irisPreset };
 
 /**
  * Assembles a Meowtail theme: a preset's values, the core component rules, the families an app
@@ -144,7 +147,9 @@ export function defineMeowtailTheme(
       })
     : original;
   const responsiveType = getPresetResponsiveType(original.ui) ?? standardResponsiveType;
-  const decoration = preset.decoration ? themeDecorations[preset.decoration] : undefined;
+  const decoration = preset.decoration
+    ? themeDecorations[preset.decoration].styles
+    : getPresetDecorationStyles(original.ui);
   const families = config.families ?? [];
   const theme = defineTheme({
     options: standardOptions,
@@ -153,8 +158,7 @@ export function defineMeowtailTheme(
       preset.ui,
       chatTokens,
       alertTokens,
-      codeHighlightTokens,
-      chartTokens,
+      ...(original.contentTokens ?? [codeHighlightTokens, chartTokens]),
       ...(config.tokens ?? []),
     ],
     styles: [
@@ -168,7 +172,7 @@ export function defineMeowtailTheme(
       ...families.flatMap((family) => family.shared),
       ...families.flatMap((family) => family.composites),
       baseStyles,
-      ...(decoration?.styles ? [decoration.styles] : []),
+      ...(decoration ? [decoration] : []),
       ...(config.styles ?? []),
       utilityStyles,
     ],

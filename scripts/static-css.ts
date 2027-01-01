@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import meowtail from "../packages/meowtail/package.json";
 import { pathToFileURL } from "node:url";
 
 const STATIC_LAYERS = [
@@ -9,8 +10,10 @@ const STATIC_LAYERS = [
   "meowtail.utilities",
 ] as const;
 
-const THEME_NAMES = ["standard", "journal", "pine", "iris", "meow", "ottr", "doodle"] as const;
-type ThemeName = (typeof THEME_NAMES)[number];
+const themePrefix = "./themes/";
+const themeNames = Object.keys(meowtail.exports)
+  .filter((key) => key.startsWith(themePrefix) && key.endsWith(".css"))
+  .map((key) => key.slice(themePrefix.length, -4));
 
 type Tree = Record<string, unknown>;
 
@@ -25,46 +28,6 @@ function isPair(value: unknown): value is readonly [string, string] {
 
 function isPlainObject(value: unknown): value is Tree {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function diffTokenTrees(base: Tree, target: Tree): Tree {
-  const out: Tree = {};
-  for (const key of Object.keys(target)) {
-    const b = base[key];
-    const t = target[key];
-    if (typeof t === "string" || Array.isArray(t)) {
-      if (JSON.stringify(b) !== JSON.stringify(t)) out[key] = t;
-    } else if (isPlainObject(t)) {
-      const sub = diffTokenTrees(isPlainObject(b) ? b : {}, t);
-      if (Object.keys(sub).length > 0) out[key] = sub;
-    }
-  }
-  return out;
-}
-
-function collectDensityOverrides(source: Tree, compactShape: Tree): Tree {
-  const out: Tree = {};
-  for (const key of Object.keys(compactShape)) {
-    const spec = compactShape[key];
-    const value = source[key];
-    if (typeof spec === "string") {
-      if (value !== undefined) out[key] = value;
-    } else if (isPlainObject(spec) && isPlainObject(value)) {
-      const sub = collectDensityOverrides(value, spec);
-      if (Object.keys(sub).length > 0) out[key] = sub;
-    }
-  }
-  return out;
-}
-
-function mergeTokenTrees(base: Tree, overlay: Tree): Tree {
-  const out: Tree = { ...base };
-  for (const key of Object.keys(overlay)) {
-    const b = out[key];
-    const o = overlay[key];
-    out[key] = isPlainObject(b) && isPlainObject(o) ? mergeTokenTrees(b, o) : o;
-  }
-  return out;
 }
 
 function lookupPath(tree: unknown, path: readonly string[]): unknown {
@@ -259,24 +222,25 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const alertOptionsPath = pathToFileURL(
     resolve(root, "packages/meowtail/dist/src/components/alert.options.js"),
   ).href;
-  const themesDistPath = (name: ThemeName) =>
+  const themesDistPath = (name: string) =>
     pathToFileURL(resolve(root, "packages/meowtail/dist/src/themes", `${name}.js`)).href;
 
   const meowcss = await import(meowcssPath);
   const { DEFAULT_THEME_ROOT, compileTokens, defineTokens, layer, layerOrder } = meowcss;
   const {
     getPresetResponsiveType,
+    getPresetDecorationStyles,
     standardCompactDensity,
     standardOptions,
     standardResponsiveType,
-    standardUiTokenValues,
+    getPresetUiTokenValues,
   } = await import(tokensPath);
   const { baseStyles, cornerShapeStyles, foundationStyles, responsiveTypeStyles } = await import(
     baseStylesPath
   );
   const { coreComponentStyles } = await import(coreStylesPath);
   // Rich content component fragments served incrementally by `meowtail/content.css` and excluded
-  // from `meowtail/styles.css`. They remain inside `coreComponentStyles` so
+  // from each core stylesheet. They remain inside `coreComponentStyles` so
   // `defineMeowtailTheme()` keeps its exact canonical cascade order.
   const { codeHighlightStyles } = await import(themeDistPath("shared/code-highlight.styles.js"));
   const { sourcesStyles } = await import(themeDistPath("components/sources.styles.js"));
@@ -302,19 +266,12 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const { chatStyles } = await import(chatFamilyPath);
   const { chatTokens } = await import(chatTokensPath);
   const { alertTokens } = await import(alertTokensPath);
+  const { baseCode, baseChart } = await import(themeDistPath("shared/base-content.js"));
   const { chartTokenValues } = await import(chartTokensPath);
   const { codeHighlightTokenValues } = await import(codeHighlightTokensPath);
   const { stateBadgeStyles } = await import(stateBadgePath);
   const { actionRowStyles } = await import(actionRowPath);
   const { alertOptions } = await import(alertOptionsPath);
-  const standardThemeModule = await import(themesDistPath("standard"));
-  const journalThemeModule = await import(themesDistPath("journal"));
-  const pineThemeModule = await import(themesDistPath("pine"));
-  const irisThemeModule = await import(themesDistPath("iris"));
-  const meowThemeModule = await import(themesDistPath("meow"));
-  const ottrThemeModule = await import(themesDistPath("ottr"));
-  const doodleThemeModule = await import(themesDistPath("doodle"));
-
   const rootSelector = `:where(${DEFAULT_THEME_ROOT})`;
   const boundarySelector = ":where([data-meowcss-boundary])";
   const explicitSelector =
@@ -323,11 +280,7 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
     body.trim() ? `@scope (${rootSelector}) to (${boundarySelector}) {\n${body}\n}` : "";
   const orderDecl = layerOrder(...STATIC_LAYERS).text;
 
-  function compileUiTokenBlock(
-    values: Tree,
-    defaultDensity: "comfortable" | "compact",
-    emitDefaultColorScheme: boolean,
-  ): string {
+  function compileUiTokenBlock(values: Tree, defaultDensity: "comfortable" | "compact"): string {
     const split = splitTokensForStaticDefaults(
       values,
       standardCompactDensity as unknown as Tree,
@@ -343,9 +296,8 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
         }),
       );
     }
-    if (emitDefaultColorScheme) {
-      sections.push(":where(:scope) {\n  color-scheme: light dark;\n}");
-    }
+
+    sections.push(":where(:scope) {\n  color-scheme: light dark;\n}");
     if (hasEntries(split.darkDefaults)) {
       sections.push(
         `@media (prefers-color-scheme: dark) {\n${compileTokens(
@@ -396,18 +348,8 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   const themesDir = join(distDir, "themes");
   await mkdir(themesDir, { recursive: true });
 
-  // 1. meowtail/styles.css — neutral baseline tokens + core UI Kit (excluding chat & content).
   const stylesBaseBody = [
-    compileUiTokenBlock(standardUiTokenValues as unknown as Tree, "comfortable", true),
-    compileSingleSchemeDefaults(
-      "code-highlight",
-      codeHighlightTokenValues as unknown as Tree,
-      compileTokens,
-      defineTokens,
-      explicitSelector,
-    ),
     alertCss,
-    rewriteThemeRootSelectors(responsiveTypeStyles(standardResponsiveType).text),
     rewriteThemeRootSelectors(foundationStyles.text),
     cornerShapeStyles.text,
     rewriteThemeRootSelectors(baseStyles.text),
@@ -415,18 +357,7 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
     .filter((block) => block.trim().length > 0)
     .join("\n");
 
-  const stylesCss = formatStaticStylesheet(
-    orderDecl,
-    [
-      { name: "meowtail.base", body: scopeBlock(stylesBaseBody) },
-      { name: "meowtail.components", body: scopeBlock(uiKitComponentTexts.join("\n")) },
-      { name: "meowtail.utilities", body: scopeBlock(utilityStyles.text) },
-    ],
-    layer,
-  );
-  await writeFile(join(distDir, "styles.css"), stylesCss);
-
-  // 2. meowtail/content.css — incremental content tokens & component rules.
+  // meowtail/content.css — incremental content tokens & component rules.
   const contentBaseBody = [
     compileSingleSchemeDefaults(
       "code-highlight",
@@ -457,7 +388,7 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   );
   await writeFile(join(distDir, "content.css"), contentCss);
 
-  // 3. meowtail/chat.css — incremental chat tokens & family rules.
+  // meowtail/chat.css — incremental chat tokens & family rules.
   const chatBaseBody = compileTokens([chatTokens], { constants: ":where(:scope)", sources: [] });
   const chatComponentsBody = [
     ...chatStyles.components,
@@ -477,70 +408,43 @@ export async function buildMeowtailStaticCss(root: string): Promise<void> {
   );
   await writeFile(join(distDir, "chat.css"), chatCss);
 
-  // 4. meowtail/themes/<name>.css — pure token deltas (+ responsive type delta) in @layer meowtail.theme.
-  const themeConfigs: Record<
-    ThemeName,
-    {
-      values: Tree;
-      preset: { ui: unknown; defaults: { density: "comfortable" | "compact" } };
-      full?: boolean;
-    }
-  > = {
-    standard: {
-      values: standardUiTokenValues as unknown as Tree,
-      preset: standardThemeModule.standardPreset,
-      full: true,
-    },
-    journal: {
-      values: journalThemeModule.journalUiTokenValues as unknown as Tree,
-      preset: journalThemeModule.journalPreset,
-    },
-    pine: {
-      values: pineThemeModule.pineUiTokenValues as unknown as Tree,
-      preset: pineThemeModule.pinePreset,
-    },
-    iris: {
-      values: irisThemeModule.irisUiTokenValues as unknown as Tree,
-      preset: irisThemeModule.irisPreset,
-    },
-    meow: {
-      values: meowThemeModule.meowUiTokenValues as unknown as Tree,
-      preset: meowThemeModule.meowPreset,
-    },
-    ottr: {
-      values: ottrThemeModule.ottrUiTokenValues as unknown as Tree,
-      preset: ottrThemeModule.ottrPreset,
-    },
-    doodle: {
-      values: doodleThemeModule.doodleUiTokenValues as unknown as Tree,
-      preset: doodleThemeModule.doodlePreset,
-    },
-  };
-
-  for (const name of THEME_NAMES) {
-    const config = themeConfigs[name];
-    const defaultDensity = config.preset.defaults.density;
-    const tokenTree = config.full
-      ? config.values
-      : diffTokenTrees(standardUiTokenValues as unknown as Tree, config.values);
-    // If a theme defaults to compact density, ensure every role listed in standardCompactDensity
-    // is emitted in the theme overlay even when its comfortable value matches standard.
-    const effectiveTree: Tree =
-      defaultDensity === "compact"
-        ? mergeTokenTrees(
-            tokenTree,
-            collectDensityOverrides(config.values, standardCompactDensity as unknown as Tree),
-          )
-        : tokenTree;
-
-    const blocks: string[] = [compileUiTokenBlock(effectiveTree, defaultDensity, false)];
-    const responsive = config.full ? undefined : getPresetResponsiveType(config.preset.ui);
-    if (responsive && JSON.stringify(responsive) !== JSON.stringify(standardResponsiveType)) {
-      blocks.push(rewriteThemeRootSelectors(responsiveTypeStyles(responsive).text));
-    }
+  for (const name of themeNames) {
+    const module = await import(themesDistPath(name));
+    const preset = module[name + "Preset"];
+    const values = getPresetUiTokenValues(preset.ui);
+    if (!values) throw new Error("Missing token values for " + name);
+    const responsive = getPresetResponsiveType(preset.ui) ?? standardResponsiveType;
+    // Foundation media rules must follow the defaults in the same layer.
+    const base = compileUiTokenBlock(values, preset.defaults.density) + "\n" + stylesBaseBody;
+    const blocks = [
+      rewriteThemeRootSelectors(getPresetDecorationStyles(preset.ui)?.text ?? ""),
+      rewriteThemeRootSelectors(responsiveTypeStyles(responsive).text),
+      compileSingleSchemeDefaults(
+        "code-highlight",
+        name === "base" ? baseCode : codeHighlightTokenValues,
+        compileTokens,
+        defineTokens,
+        explicitSelector,
+      ),
+    ];
+    if (name === "base")
+      blocks.push(
+        compileSingleSchemeDefaults(
+          "chart",
+          baseChart,
+          compileTokens,
+          defineTokens,
+          explicitSelector,
+        ),
+      );
     const themeCss = formatStaticStylesheet(
       orderDecl,
-      [{ name: "meowtail.theme", body: scopeBlock(blocks.filter(Boolean).join("\n")) }],
+      [
+        { name: "meowtail.base", body: scopeBlock(base) },
+        { name: "meowtail.components", body: scopeBlock(uiKitComponentTexts.join("\n")) },
+        { name: "meowtail.theme", body: scopeBlock(blocks.join("\n")) },
+        { name: "meowtail.utilities", body: scopeBlock(utilityStyles.text) },
+      ],
       layer,
     );
     await writeFile(join(themesDir, `${name}.css`), themeCss);

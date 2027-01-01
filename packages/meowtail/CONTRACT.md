@@ -12,7 +12,7 @@ wherever it describes the same job, so an author or an agent who knows one can p
 other. Meowtail keeps only its own runtime (MeowJSX Signals, setup once per mount) and its
 theme; part identity uses UI SDK's `data-slot`. Where UI SDK assumes a component re-renders,
 v2 states the MeowJSX form. The reasons for each choice are in the
-[UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk),
+[UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-the-upstream-library),
 and the [challenger review](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#challenger-review)
 records what changed after review. See [the status matrix](CONTRACT-STATUS.md) for the current
 v2 static audit and the remaining findings by component.

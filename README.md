@@ -14,10 +14,9 @@ A standalone Bun / TypeScript UI toolkit repository. The original five packages 
 | [`meowpress`](packages/meowpress/README.md)   | Markdown / MDX static-site build tooling                                                                                                                                                 |
 
 The [Meowtail component catalog](packages/meowtail/COMPONENTS.md) lists the components by purpose
-and records their current status. For zero-build HTML prototypes, use the precompiled static CSS
-subpaths (`meowtail/styles.css`, `meowtail/themes/<name>.css`) with the single-file ESM entry
-(`meowtail/cdn`) or a standard `importmap`; see
-[Zero-build CDN and static CSS subpaths](packages/meowtail/README.md#zero-build-cdn-and-static-css-subpaths).
+and records their current status. For zero-build HTML, map the public MeowJSX, MeowCSS and
+Meowtail modules with an import map. Link one `meowtail/themes/<name>.css` file for a complete
+core theme, or omit CSS for headless controls. See [Zero-build static themes](packages/meowtail/README.md#zero-build-static-themes).
 
 ## Building with an agent
 

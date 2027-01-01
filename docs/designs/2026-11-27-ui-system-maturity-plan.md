@@ -96,7 +96,7 @@ Version 2 replaced the v1 sketch that used to be here. It adopts UI SDK's conven
 basis: change details with `reason`, `source` and `cancel()`; controllers; boolean presence state
 attributes instead of `data-state`; `render` on every part instead of `as` and per-component
 `href`; features as parts; one component per ARIA pattern; and a shared name table. The reasons are
-in the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk).
+in the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-the-upstream-library).
 
 A contract test walks the full component list, renders each component's stories and checks prop types
 (through the generated API data), state attributes and ARIA patterns. Violations become a tracked
@@ -133,7 +133,7 @@ Meowland already writes for agents (agent guide, skills, `llms.txt`). The next s
 | Phase                  | Scope                                                                                                                                                                                                                                                                                                          | Exit criteria                                                                                                       |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | 0. Contract and audit  | Write the contract; build the contract test and the host-CSS audit; publish the violation list and component statuses. No behavior change.                                                                                                                                                                     | The test runs in CI; every component has a status; the list is in the docs.                                         |
-| 1. Behaviors           | Run the `@ui-sdk/core` validation and record the decision; then extract listbox/active descendant (Autocomplete, ChoiceSelect, CommandPalette, ChatComposer), roving focus (Menu, Toolbar, Tabs, TreeView, SegmentedControl), typeahead and focus recovery; add the test kit with pattern, SSR and RTL checks. | No component keeps its own arrow-key loop; each migrated family passes its pattern check; browser suites unchanged. |
+| 1. Behaviors           | Run the Vercel UI Core validation and record the decision; then extract listbox/active descendant (Autocomplete, ChoiceSelect, CommandPalette, ChatComposer), roving focus (Menu, Toolbar, Tabs, TreeView, SegmentedControl), typeahead and focus recovery; add the test kit with pattern, SSR and RTL checks. | No component keeps its own arrow-key loop; each migrated family passes its pattern check; browser suites unchanged. |
 | 2. Contract migration  | Migrate families to contract v2 (change details, controllers, presence state attributes, `render`, parts, `labels`), one family per change, breaking with a changelog entry each, in the order of the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#implementation-and-acceptance).          | The violation list is empty for Stable candidates.                                                                  |
 | 3. Docs and coverage   | Fixed docs anatomy; stories for the ~29 uncovered components; status and coverage on the docs site.                                                                                                                                                                                                            | Every component page has every section; the story matrix covers every exported component.                           |
 | 4. Catalog curation    | Decided in [catalog curation](../../packages/meowtail/CATALOG-CURATION.md) and the [design corrections](2026-12-01-meowtail-ui-foundations.md#design-corrections); each decision lands in its family's v2 migration.                                                                                           | No two components share a job without a written difference.                                                         |
@@ -143,12 +143,12 @@ Meowland already writes for agents (agent guide, skills, `llms.txt`). The next s
 Phases 0 and 1 come first because every later phase depends on them: migration needs the contract
 to aim at, and docs and blocks are only as consistent as the components under them.
 
-## Validating `@ui-sdk/core`
+## Validating Vercel UI Core
 
 Before Phase 1 extracts any behavior, a time-boxed validation (about three days) answers one
-question: can Meowtail build its behavior layer on `@ui-sdk/core` instead of writing its own?
+question: can Meowtail build its behavior layer on Vercel UI Core instead of writing its own?
 
-**Setup.** A throwaway branch adds `@ui-sdk/core` at an exact beta version and rebuilds two
+**Setup.** A throwaway branch adds Vercel UI Core at an exact beta version and rebuilds two
 existing components on it, without changing their public API, parts or theme rules:
 
 - **ChoiceSelect** on `createListbox`, `createTypeahead` and `createPopup` (listbox with active
@@ -160,18 +160,18 @@ existing components on it, without changing their public API, parts or theme rul
 | Criterion            | How it is checked                                                                                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | One state model      | Behaviors read and write MeowJSX Signals through a thin adapter; no second store mirrors component state, and setup still runs once per mount.                                                   |
-| No framework runtime | `@ui-sdk/core` adds no React, Vue, Svelte or Solid code to the bundle; the added size for the two components is measured and stays under 6 KB gzip.                                              |
+| No framework runtime | Vercel UI Core adds no React, Vue, Svelte or Solid code to the bundle; the added size for the two components is measured and stays under 6 KB gzip.                                              |
 | Behavior parity      | The existing unit and browser suites for both components pass unchanged, including the popover-select and toolbar specs, IME and pointer cases.                                                  |
-| Pattern checks       | `checkPattern` from `@ui-sdk/core/testing` passes for `listbox` and `toolbar` on the rebuilt components, and the same check runs against today's implementation as a baseline.                   |
+| Pattern checks       | `checkPattern` from Vercel UI Core’s `testing` passes for `listbox` and `toolbar` on the rebuilt components, and the same check runs against today's implementation as a baseline.               |
 | Rendering targets    | Server rendering (`renderToHtml`) stays pure and RTL keyboard direction works (`checkServer`, `checkDirection`).                                                                                 |
 | Shadow roots         | Active-descendant wiring keeps working where Meowtail resolves ids inside a shadow root today.                                                                                                   |
 | Dependency risk      | License (Apache-2.0) and notices fit `THIRD_PARTY_NOTICES.md`; the beta's breaking changes since its first release are counted from its changelog; versions are pinned exactly while it is beta. |
 
 **Outcomes.**
 
-- **Adopt**: every criterion holds. Meowtail depends on `@ui-sdk/core` for behaviors through one
+- **Adopt**: every criterion holds. Meowtail depends on Vercel UI Core for behaviors through one
   internal adapter module, pins the version, and Phase 1 migrates the remaining families on it.
-- **Adopt the test kit only**: behaviors fail a criterion but `@ui-sdk/core/testing` pattern,
+- **Adopt the test kit only**: behaviors fail a criterion but Vercel UI Core’s `testing` pattern,
   server and direction checks run cleanly against Meowtail. Use it as a dev dependency for tests
   and write the behaviors in Meowtail.
 - **Write our own**: neither fits. Meowtail writes `meowtail/behaviors`, keeping the UI SDK's
@@ -182,7 +182,7 @@ next to this plan before Phase 1 continues, and the spike branch is discarded.
 
 ## Open decisions
 
-- **Use `@ui-sdk/core` or write behaviors in Meowtail?** Decided by the validation below, which
+- **Use Vercel UI Core or write behaviors in Meowtail?** Decided by the validation below, which
   opens Phase 1; no behavior is extracted before its result is recorded.
 - **How breaking can Phase 2 be?** Decided on 2026-12-01: fully breaking. Each migration replaces
   the old API, attributes and design in one change with no compatibility layer, aliases or

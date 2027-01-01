@@ -31,7 +31,7 @@ original host screenshot's bubble clipping remains unverified. [Assistant header
 · [Assistant viewport styles](../../packages/meowtail/src/theme/chat/assistant.styles.ts)
 · [TaskWorkbench source](../../packages/meowtail/registry/blocks/task-workbench.tsx)
 
-## What Meowtail takes from UI SDK
+## What Meowtail takes from the upstream library
 
 UI SDK's packages do not fit Meowtail's runtime (see
 [package reuse](#signals-and-selective-package-reuse)), but its conventions do. They make every
@@ -104,7 +104,7 @@ store in the probe notified subscribers during `set()`. A Signal-backed context 
 `createPopup`, but changing the `modal` option through the adapter's option listeners left its
 internal modal state unchanged. The same change through UI SDK's `setOptions()` applied the
 derived state. The primitive instance owns that step in its options pipeline. [Earlier Core
-validation](../records/2026-11-27-ui-sdk-core-validation.md) · [MeowJSX Signal implementation](../../packages/meowjsx/src/reactive.ts)
+validation](../records/2026-11-27-upstream-core-validation.md) · [MeowJSX Signal implementation](../../packages/meowjsx/src/reactive.ts)
 · [UI SDK primitive implementation](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/packages/core/src/foundation/kernel/primitive.ts)
 
 So Meowtail does not build a general compatibility context. It writes its engines natively, with
@@ -116,13 +116,13 @@ usual dependency review.
 
 | Core capability                        | Decision                                                                                                                                        | Evidence and remaining work                                                                                                                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matchRanges` and `matchSegments`      | Import directly where a UI needs matching and highlighting. Keep each control's ranking policy explicit.                                        | `@ui-sdk/core/text-match` bundled to about 1.1 KB gzip. A DOM-free Node probe matched `reseau` against `Réseau` and highlighted the original text.                                                      |
+| `matchRanges` and `matchSegments`      | Import directly where a UI needs matching and highlighting. Keep each control's ranking policy explicit.                                        | Vercel UI Core’s `text-match` bundled to about 1.1 KB gzip. A DOM-free Node probe matched `reseau` against `Réseau` and highlighted the original text.                                                  |
 | Scroll Area and its follow-to-end      | Write Meowtail's `ScrollArea` natively on UI SDK's model, with `stickToEnd` built in. Do not adopt `createStickToBottom` as a separate adapter. | `createStickToBottom` passed Chromium checks for following, reading, prepending and jumping back, but left `overflow-anchor: none` on the viewport after disconnect. Its cases become ScrollArea tests. |
 | `bindViewport` and `bindAvoidKeyboard` | Consider when a mobile composer needs to stay above the software keyboard.                                                                      | About 2.1 KB gzip together. Actual mobile keyboard behavior is still unknown.                                                                                                                           |
 | Popup layer                            | Write one Meowtail popup engine following UI SDK's popup architecture; every overlay migrates onto it.                                          | Isolated `createPopup` bundled to about 15.5 KB gzip and needs the primitive options pipeline. UI SDK's popup specs are the behavior reference.                                                         |
 | Listbox, roving focus, typeahead       | Extend Meowtail's existing behaviors to the shared-engine shape and add change details.                                                         | The earlier integration failed behavior parity and the bundle budget.                                                                                                                                   |
 
-[Core reference](https://ui-sdk.dev/docs/core/reference) · [Core 0.1.0-beta.20 release artifact](https://registry.npmjs.org/@ui-sdk/core/-/core-0.1.0-beta.20.tgz)
+[Upstream source](https://github.com/vercel-labs/ui) · Core 0.1.0-beta.20 release artifact
 
 ## Layout and style contracts
 
@@ -169,12 +169,12 @@ keeping a particular message at its reading offset when history is prepended or 
 re-renders. Every log and conversation in the package replaces its own scroll handling with
 `ScrollArea` in the same change. Keep headers, fixed actions and composers reachable, and preserve
 focus, drafts and reading position when a composition switches layout.
-[PageFrame contract](../../packages/meowtail/README.md) · [UI SDK Scroll Area](https://ui-sdk.dev/docs/web-components/components/scroll-area)
+[PageFrame contract](../../packages/meowtail/README.md)
 
 ### Cascade layers
 
 An unlayered rule beats every layered rule, whatever its specificity. UI SDK can ship its rules in
-`@layer ui-sdk` because it has no look to protect. Meowtail's theme is the look, so moving it into
+a named layer because it has no look to protect. Meowtail's theme is the look, so moving it into
 a layer would let an unlayered host reset win more often, and that is how the black-on-black docs
 action on 2026-11-27 happened. Layers therefore do one job: they order the theme against Tailwind
 (base, then Meowtail's rules, then utilities), so a utility on a part predictably wins over the
@@ -187,7 +187,6 @@ boundary for foreign `data-slot` subtrees. The result is written into the contra
 boundary. Structural rules needed for part visibility and scrolling stay available to static and
 mounted consumers. Default appearance and documented geometry live in the standard theme, with
 overrides through options, tokens, CSS variables and classes on application-owned elements.
-[UI SDK styling](https://ui-sdk.dev/docs/web-components/styling-and-animation)
 
 ## Agent operability
 

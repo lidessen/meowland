@@ -15,7 +15,7 @@ implemented on top of `dba4c1e`. The acceptance inputs are pinned to
   scrolling, and announcement engines. The compatibility-context experiment
   and the text-matching helper remain documented selection decisions. Current
   filters have no matched-text rendering consumer that needs the helper.
-  [Core validation](2026-11-27-ui-sdk-core-validation.md)
+  [Core validation](2026-11-27-upstream-core-validation.md)
 - Popover defaults to an anchored, non-modal surface. Opting into automatic
   presentation switches to a focus-trapping sheet at 480px in the available
   container. Dialog uses the browser's native modal behavior by default.

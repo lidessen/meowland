@@ -82,39 +82,35 @@
       "initial": 8000,
       "lazy": 90000
     },
-    "meowtail/cdn": {
-      "initial": 128000
-    },
-    "meowtail/styles.css": {
-      "initial": 45000
-    },
     "meowtail/content.css": {
       "initial": 7500
     },
     "meowtail/chat.css": {
       "initial": 14500
     },
+    "meowtail/themes/base.css": { "initial": 45000 },
     "meowtail/themes/standard.css": {
-      "initial": 3500
+      "initial": 45000
     },
     "meowtail/themes/journal.css": {
-      "initial": 3000
+      "initial": 45000
     },
     "meowtail/themes/pine.css": {
-      "initial": 2500
+      "initial": 45000
     },
     "meowtail/themes/iris.css": {
-      "initial": 2500
+      "initial": 45000
     },
     "meowtail/themes/meow.css": {
-      "initial": 2000
+      "initial": 45000
     },
     "meowtail/themes/ottr.css": {
-      "initial": 2800
+      "initial": 45000
     },
     "meowtail/themes/doodle.css": {
-      "initial": 2800
+      "initial": 45000
     },
+    "meowtail/themes/base": { "initial": 5500 },
     "meowtail/themes/standard": {
       "initial": 5000
     },

@@ -72,13 +72,9 @@
       "types": "./dist/src/tailwind/index.d.ts",
       "import": "./dist/src/tailwind/index.js"
     },
-    "./cdn": {
-      "types": "./dist/src/cdn/index.d.ts",
-      "import": "./dist/cdn.js"
-    },
-    "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css",
     "./chat.css": "./dist/chat.css",
+    "./themes/base.css": "./dist/themes/base.css",
     "./themes/standard.css": "./dist/themes/standard.css",
     "./themes/journal.css": "./dist/themes/journal.css",
     "./themes/pine.css": "./dist/themes/pine.css",
@@ -86,6 +82,10 @@
     "./themes/meow.css": "./dist/themes/meow.css",
     "./themes/ottr.css": "./dist/themes/ottr.css",
     "./themes/doodle.css": "./dist/themes/doodle.css",
+    "./themes/base": {
+      "types": "./dist/src/themes/base.d.ts",
+      "import": "./dist/src/themes/base.js"
+    },
     "./themes/standard": {
       "types": "./dist/src/themes/standard.d.ts",
       "import": "./dist/src/themes/standard.js"

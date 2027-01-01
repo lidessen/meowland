@@ -56,6 +56,15 @@ labels, fixtures or mixed-language sections.
 
 Independent work may run in parallel; align the owner of shared files first and preserve unrelated WIP. For complex tasks, clarify the goal, dependencies and observable results first. When changing mechanisms such as responsibilities, public contracts or lifecycle, reach bounded consensus with an independent challenger first; routine implementation, local fixes and copy changes do not need to repeat the design process.
 
-Check commands and coverage are in [development checks](docs/development-checks.md). For visual and interaction changes, actually open the relevant scenario; report static checks, behavior observation, installed-state acceptance and official release separately. Once the necessary checks hold, add tests only for new changes, failures or unresolved risks; do not repeat the full matrix in place of judgment.
+## Testing and verification
+
+The single source of truth is `/Users/lidessen/workspaces/standards/testing.md` (Three-Pillar Orthogonal Verification: a thin deterministic floor, expanded cross-family multi-model semantic review, and real-surface verification). Do not duplicate that standard here.
+
+- No coverage targets. Ban mirror unit tests, change-detector tests, and non-contractual UI copy, label, or CSS scraping. Verify real DOM and browser interaction in Playwright or real rendering, not headless HTML string matching, while preserving legitimate SSR/XSS HTML contract tests. Prune low-signal tests in place when touching their modules.
+- T0 iterate: run the narrowest affected package test and typecheck.
+- T1 pre-commit: run global static checks (`bun run typecheck`, `bun run lint`) plus affected package unit tests only. Docs/MDX and `@ts-expect-error` changes are executable and not exempt.
+- T2/T3: reuse valid same-tree T1 receipts without rerunning unchanged green suites.
+- T4 (CI, release, or shared export changes): run full `bun run build`, `bun run check`, size budgets, dependency-graph Playwright browser suites (`scripts/browser-suites.ts`), and pack/install consumption checks.
+- For visual and interaction changes, actually open the relevant scenario; report static checks, behavior observation, installed-state acceptance, and official release separately. Exact command scopes live in [development checks](docs/development-checks.md).
 
 The release contract is in [local releasing](docs/releasing.md). Actions on regular push/PR only run checks (build, format, lint, types, unit and browser tests); npm publishing only goes through the user-authorized manual workflow_dispatch + Trusted Publishing OIDC and does not deploy; building, packing, tagging or a draft Release does not equal a completed release. Commits, pushes and real releases still follow the authorization for this task. Keep linear history on `main`, and never commit local logs or machine-local home paths.

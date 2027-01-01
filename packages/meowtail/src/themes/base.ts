@@ -150,16 +150,7 @@ function createBaseTokens() {
         --chat-bubble-radius: 0px;
         --chat-composer-radius: 0px;
       }
-      :is(
-      ${dialog.content}:not(${drawer.content}),
-      ${command.content},
-      ${popover.content},
-      ${promptInput.suggestions},
-      ${latest},
-      ${callout.root},
-      ${toast.root},
-      :where(${hoverCard.root}[data-option-hover-card-variant="preview"]) > ${hoverCard.content}
-      ) {
+      :is(${dialog.content}:not(${drawer.content}),${command.content},${popover.content},${promptInput.suggestions},${latest},${callout.root},${toast.root},:where(${hoverCard.root}[data-option-hover-card-variant="preview"])>${hoverCard.content}) {
         border: 1px solid var(--ui-line-edge);
       }
       ${drawer.content} {
@@ -176,39 +167,24 @@ function createBaseTokens() {
       ${toast.close} {
         color: var(--ui-ink-secondary);
       }
-      :is(
       ${toast.root},
       ${toast.action},
       ${toast.close}:hover:not(:disabled),
-      ${callout.root} :is(pre, :not(pre) > code)
-      ) {
+      ${callout.root} :is(pre,:not(pre)>code) {
         color: var(--ui-ink-primary);
       }
-      :is(${toast.root}, ${toast.action}, ${toast.close}):focus-visible {
+      :is(${toast.root},${toast.action},${toast.close}):focus-visible {
         outline: 2px solid var(--ui-state-focus);
         outline-offset: 2px;
       }
-      :where(
-      ${button.root}:where([data-option-button-variant="outline"]):not(
-      [data-option-button-tone="accent"],
-      [data-option-button-tone="danger"]
-      )
-      ) {
+      :where(${button.root}:where([data-option-button-variant="outline"]):not([data-option-button-tone="accent"],[data-option-button-tone="danger"])) {
         border-color: var(--ui-line-control);
       }
-      :where(
-      ${slider.root}:not([aria-invalid="true"], [data-invalid], [data-disabled]):not(
-      :has(${slider.control}:is([aria-invalid="true"], [data-invalid], :disabled))
-      )
-      ${slider.thumb}
-      ) {
+      :where(${slider.root}:not([aria-invalid="true"],[data-invalid],[data-disabled]):not(:has(${slider.control}:is([aria-invalid="true"],[data-invalid],:disabled))) ${slider.thumb}) {
         border-color: var(--ui-ink-primary);
         background: var(--ui-surface-canvas);
       }
-      :where(
-      ${switchPart.track}:not([data-checked]) ${switchPart.thumb},
-      ${pagination.page}[aria-current="page"]
-      ) {
+      :where(${switchPart.track}:not([data-checked]) ${switchPart.thumb},${pagination.page}[aria-current="page"]) {
         border: 1px solid var(--ui-line-control);
       }
       ${toggle.root}[data-pressed] {
@@ -226,13 +202,13 @@ function createBaseTokens() {
       :where(${tokenInput.token}:not([data-invalid])) {
         box-shadow: inset 0 0 0 var(--ui-line-width) var(--ui-line-control);
       }
-      ${tokenInput.control}:has([readonly]:not(:focus-visible, [aria-invalid="true"], :disabled)) {
+      ${tokenInput.control}:has(${tokenInput.input}[readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)) {
         border-color: var(--ui-line-edge);
       }
       ${callout.root}[data-option-callout-tone="danger"] {
         border-color: color-mix(in srgb, var(--ui-status-danger) 35%, transparent);
       }
-      ${callout.root} :is(pre, :not(pre) > code) {
+      ${callout.root} :is(pre,:not(pre)>code) {
         background: var(--ui-surface-raised);
       }
       ${tooltip.content} {
@@ -240,31 +216,21 @@ function createBaseTokens() {
         color: var(--ui-action-on-primary);
       }
       @media (hover: hover) {
-        :is(
-        ${tabs.tab},
-        ${tabs.list}[data-orientation="vertical"] > ${tabs.tab},
-        ${tabs.list}[data-orientation="vertical"]:dir(rtl) > ${tabs.tab}
-        ):hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
+        ${tabs.tab}:hover:not(:disabled,[aria-disabled="true"],[aria-selected="true"]),
+        ${tabs.list}[data-orientation="vertical"]>${tabs.tab}:hover:not(:disabled,[aria-disabled="true"],[aria-selected="true"]),
+        ${tabs.list}[data-orientation="vertical"]:dir(rtl)>${tabs.tab}:hover:not(:disabled,[aria-disabled="true"],[aria-selected="true"]) {
           box-shadow: none;
         }
       }
-      :where(
-      ${menu.item}:focus-visible:not(:disabled, [aria-disabled="true"]),
-      ${command.item}[aria-selected="true"]
-      ) {
+      :where(${menu.item}:focus-visible:not(:disabled,[aria-disabled="true"]),${command.item}[aria-selected="true"]) {
         box-shadow: inset 0 0 0 1px var(--ui-ink-primary);
       }
-      ${sources.root}
-      a:is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]) {
+      ${sources.root} a:is([data-slot="sources-link"],[data-meowcss-part~="sources-link"]) {
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
       }
-      ${sources.root}
-      a:is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]):is(
-          :hover,
-          :focus-visible
-        ) {
+      ${sources.root} a:is([data-slot="sources-link"],[data-meowcss-part~="sources-link"]):is(:hover,:focus-visible) {
         text-decoration: underline dotted;
       }
       ${mermaid.canvas} .pele-slice-labels[fill] {

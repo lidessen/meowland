@@ -586,7 +586,22 @@ describe("base theme decoration", () => {
     );
     expect(compact).not.toContain('token-input-token"]):where(:scope,*){border:1px');
     expect(compact).toContain(
-      ':has([readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)){border-color:var(--ui-line-edge);}',
+      ':has(:where([data-slot="token-input-input"],[data-meowcss-part~="token-input-input"]):where(:scope,*)[readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)){border-color:var(--ui-line-edge);}',
+    );
+  });
+
+  test("grouped toast color and tabs hover rules preserve selector specificities", () => {
+    expect(compact).not.toContain(
+      ':where([data-slot="toast-close"],[data-meowcss-part~="toast-close"]):where(:scope,*):hover:not(:disabled),:where([data-slot="callout"],[data-meowcss-part~="callout"]):where(:scope,*):is(pre,:not(pre)>code)){color:var(--ui-ink-primary);}',
+    );
+    expect(compact).toContain(
+      '}:where([data-slot="toast"],[data-meowcss-part~="toast"]):where(:scope,*),:where([data-slot="toast-action"],[data-meowcss-part~="toast-action"]):where(:scope,*),:where([data-slot="toast-close"],[data-meowcss-part~="toast-close"]):where(:scope,*):hover:not(:disabled),:where([data-slot="callout"],[data-meowcss-part~="callout"]):where(:scope,*):is(pre,:not(pre)>code){color:var(--ui-ink-primary);}',
+    );
+    expect(compact).not.toContain(
+      ':is(:where([data-slot="tabs-tab"],[data-meowcss-part~="tabs-tab"]):where(:scope,*),',
+    );
+    expect(compact).toContain(
+      '@media(hover:hover){:where([data-slot="tabs-tab"],[data-meowcss-part~="tabs-tab"]):where(:scope,*):hover:not(:disabled,[aria-disabled="true"],[aria-selected="true"]),',
     );
   });
 

@@ -515,6 +515,7 @@ export const promptInputStyles = css`
       min-height: 36px;
       border: 0;
       border-radius: ${uiTokens.radius.full};
+      corner-shape: round;
       background: ${uiTokens.surface.fill};
       color: ${uiTokens.ink.primary};
     }
@@ -554,6 +555,7 @@ export const promptInputStyles = css`
       min-height: 36px;
       margin-inline-start: 0;
       border-radius: ${uiTokens.radius.full};
+      corner-shape: round;
     }
 
   }

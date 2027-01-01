@@ -96,6 +96,7 @@ export const progressStyles = css`
     width: 56px;
     height: 56px;
     border-radius: 50%;
+    corner-shape: round;
     background: transparent;
   }
   ${ring}::before {
@@ -103,6 +104,7 @@ export const progressStyles = css`
     position: absolute;
     inset: 0;
     border-radius: 50%;
+    corner-shape: round;
     background: conic-gradient(
       var(--progress-ink) calc(var(--progress-share) * 360deg),
       ${uiTokens.surface.fill} 0

@@ -62,6 +62,7 @@ export const alertStyles = css`
     height: 8px;
     flex: none;
     border-radius: ${uiTokens.radius.full};
+    corner-shape: round;
     background: ${alertTokens.accent};
   }
   ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"][${alertOptions.attribute("marker")}="none"]::before {

@@ -79,12 +79,21 @@ export const metaRowStyles = css`
     height: 14px;
     flex: none;
     border-radius: 50%;
+    corner-shape: round;
     background: conic-gradient(
       ${uiTokens.ink.tertiary} var(--meta-progress, 0%),
       ${uiTokens.surface.fill} var(--meta-progress, 0%)
     );
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
-    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 3px),
+      black calc(100% - 2.5px)
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 3px),
+      black calc(100% - 2.5px)
+    );
   }
   ${metaRowProgressPartRefs.root}[${metaRowProgressOptions.attribute("tone")}="accent"]::before {
     background: conic-gradient(

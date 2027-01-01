@@ -216,6 +216,7 @@ export const taskListStyles = css`
     width: 5px;
     height: 5px;
     border-radius: 50%;
+    corner-shape: round;
     background: ${uiTokens.status.warning};
   }
   ${row("canceled")} > ${part("itemMarker")} {

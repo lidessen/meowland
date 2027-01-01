@@ -61,6 +61,7 @@ export const imageLightboxStyles = css`
     height: ${uiTokens.control.regular};
     border: 1px solid ${uiTokens.line.divider};
     border-radius: ${uiTokens.radius.full};
+    corner-shape: round;
     background: ${uiTokens.surface.raised};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.pageTitle} / 1 ${uiTokens.type.sans};

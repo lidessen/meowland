@@ -44,6 +44,7 @@ export const composerPanelStyles = css`
   }
   ${composerPanelPartRefs.surface} ${promptInputPartRefs.submit} {
     border-radius: ${uiTokens.radius.full};
+    corner-shape: round;
   }
 
   @media (pointer: coarse) {

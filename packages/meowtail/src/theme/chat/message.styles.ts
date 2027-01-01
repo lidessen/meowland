@@ -57,6 +57,7 @@ export const messageStyles = css`
     /* Centered on the author line (or the first line of text when names are hidden). */
     margin-top: -3px;
     border-radius: ${uiTokens.radius.full};
+    corner-shape: round;
     /* A raised disc with a hairline ring: an identity mark that holds its shape on any rung. */
     box-sizing: border-box;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};

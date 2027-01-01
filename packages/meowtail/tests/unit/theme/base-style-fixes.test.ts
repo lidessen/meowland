@@ -3,12 +3,16 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Chart } from "../../../src/content";
 import { createMeowtail } from "../../../src/registry";
-import { studioMediaStyles } from "../../../src/theme/components/studio-media.styles";
-import { toastStyles } from "../../../src/theme/components/toast.styles";
-import { metaRowStyles } from "../../../src/theme/components/meta-row.styles";
-import { tableStyles } from "../../../src/theme/components/table.styles";
+import { chatStyles, defineMeowtailTheme } from "../../../src/theme";
 import { alertStyles } from "../../../src/theme/components/alert.styles";
+import { imageLightboxStyles } from "../../../src/theme/components/image-lightbox.styles";
+import { metaRowStyles } from "../../../src/theme/components/meta-row.styles";
+import { progressStyles } from "../../../src/theme/components/progress.styles";
 import { skeletonStyles } from "../../../src/theme/components/skeleton.styles";
+import { tableStyles } from "../../../src/theme/components/table.styles";
+import { taskListStyles } from "../../../src/theme/components/task-list.styles";
+import { toastStyles } from "../../../src/theme/components/toast.styles";
+import { studioMediaStyles } from "../../../src/theme/components/studio-media.styles";
 import { chartStyles } from "../../../src/theme/components/chart.styles";
 import { mermaidDiagramStyles } from "../../../src/theme/components/mermaid-diagram.styles";
 import { jsonStyles } from "../../../src/theme/components/json.styles";
@@ -118,4 +122,79 @@ test("chat composer and attachments use radius.full, selectChevron, real borders
   expect(attachmentsStyles.text).not.toMatch(
     /attachments-remove"[^}]*:hover\s*\{[^}]*var\(--ui-state-hover\)/,
   );
+});
+
+test("every border-radius: 50% rule in theme CSS declares corner-shape: round", () => {
+  const sheet = defineMeowtailTheme({ families: [chatStyles] }).cssText;
+  const blocks = [...sheet.matchAll(/([^{}]+)\{([^{}]*border-radius\s*:\s*50%[^{}]*)\}/g)];
+  expect(blocks.length).toBeGreaterThanOrEqual(10);
+  const missing = blocks
+    .filter(([, , body]) => !/corner-shape\s*:\s*round\b/.test(body))
+    .map(([, selector]) => selector.trim());
+  expect(missing).toEqual([]);
+});
+
+test("circular rings, dots, and circular buttons declare corner-shape: round and soft meta ring mask", () => {
+  const blocksMatching = (css: string, predicate: (selector: string, body: string) => boolean) =>
+    [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector, body]) =>
+      predicate(selector, body),
+    );
+
+  const metaRing = blocksMatching(
+    metaRowStyles.text,
+    (selector, body) =>
+      /meta-row-progress.*::before/.test(selector) && /border-radius\s*:\s*50%/.test(body),
+  );
+  expect(metaRing).toHaveLength(1);
+  expect(metaRing[0]![2]).toMatch(/corner-shape\s*:\s*round\b/);
+  expect(metaRing[0]![2]).toMatch(
+    /-webkit-mask:[^;]*radial-gradient\(\s*farthest-side,\s*transparent calc\(100% - 3px\),\s*black calc\(100% - 2\.5px\)\s*\)/,
+  );
+  expect(metaRing[0]![2]).toMatch(
+    /(?:^|[;\s])mask:[^;]*radial-gradient\(\s*farthest-side,\s*transparent calc\(100% - 3px\),\s*black calc\(100% - 2\.5px\)\s*\)/,
+  );
+
+  for (const [css, predicate, expectedCount] of [
+    [progressStyles.text, (_s, body) => /border-radius\s*:\s*50%/.test(body), 2],
+    [taskListStyles.text, (_s, body) => /border-radius\s*:\s*50%/.test(body), 2],
+    [
+      imageLightboxStyles.text,
+      (sel, body) =>
+        /image-lightbox-close/.test(sel) &&
+        /border-radius\s*:\s*var\(--ui-radius-full\)/.test(body),
+      1,
+    ],
+    [
+      alertStyles.text,
+      (sel, body) =>
+        /layout.*="bar".*::before/.test(sel) &&
+        /border-radius\s*:\s*var\(--ui-radius-full\)/.test(body),
+      1,
+    ],
+    [
+      messageStyles.text,
+      (sel, body) =>
+        /message-avatar/.test(sel) && /border-radius\s*:\s*var\(--ui-radius-full\)/.test(body),
+      1,
+    ],
+    [
+      composerPanelStyles.text,
+      (sel, body) =>
+        /composer-panel-surface/.test(sel) &&
+        /prompt-input-submit/.test(sel) &&
+        /border-radius\s*:\s*var\(--ui-radius-full\)/.test(body),
+      1,
+    ],
+    [
+      promptInputStyles.text,
+      (_sel, body) => /border-radius\s*:\s*var\(--ui-radius-full\)/.test(body),
+      6,
+    ],
+  ] as readonly [string, (selector: string, body: string) => boolean, number][]) {
+    const blocks = blocksMatching(css, predicate);
+    expect(blocks).toHaveLength(expectedCount);
+    for (const [, , body] of blocks) {
+      expect(body).toMatch(/corner-shape\s*:\s*round\b/);
+    }
+  }
 });

@@ -10,6 +10,7 @@ import {
   SearchInput,
 } from "../../../src";
 import { createMeowtail } from "../../../src/registry";
+import { defineMeowtailTheme } from "../../../src/theme";
 
 test("SearchInput keeps native input semantics and Field associations without a runtime visual plugin", () => {
   const runtime = createRuntime();
@@ -57,4 +58,11 @@ test("SearchInput forwards author aria-labelledby to its native control", () => 
   );
   expect(html).toContain('aria-labelledby="search-name"');
   expect(html).not.toContain("aria-label=");
+});
+
+test("SearchInput root fills its flex container with border-box sizing", () => {
+  const compact = defineMeowtailTheme().cssText.replace(/\s+/g, "");
+  expect(compact).toContain(
+    ':where([data-slot="search-input"],[data-meowcss-part~="search-input"]):where(:scope,*){box-sizing:border-box;display:flex;align-items:center;gap:var(--ui-space-group);width:100%;padding-inline:var(--ui-control-field-inset);}',
+  );
 });

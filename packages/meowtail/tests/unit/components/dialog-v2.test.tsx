@@ -9,6 +9,7 @@ import {
   DialogDescription,
 } from "../../../src/components/dialog";
 import { createMeowtail } from "../../../src/registry";
+import { defineMeowtailTheme } from "../../../src/theme";
 
 function html(node: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
@@ -54,4 +55,17 @@ test("the trigger follows content even when rendered later", () => {
   const target = /aria-controls="([^"]+)"/.exec(text)?.[1];
   expect(target).toBeDefined();
   expect(text).toContain(`id="${target}"`);
+});
+
+test("dialog theme pads plain content and resets padding only for direct DialogPanel children", () => {
+  const compact = defineMeowtailTheme().cssText.replace(/\s+/g, "");
+  expect(compact).toContain(
+    "width:min(380px,calc(100vw-48px));max-height:calc(100dvh-48px);padding:var(--ui-space-panel);",
+  );
+  expect(compact).toContain(
+    ':has(>:where([data-slot="dialog-panel"],[data-meowcss-part~="dialog-panel"]):where(:scope,*)){padding:0;}',
+  );
+  expect(compact).not.toContain(
+    ':where([data-slot="alert-dialog-content"],[data-meowcss-part~="alert-dialog-content"]):where(:scope,*){padding:var(--ui-space-panel);}',
+  );
 });

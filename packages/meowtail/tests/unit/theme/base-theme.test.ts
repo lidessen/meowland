@@ -580,6 +580,16 @@ describe("base theme decoration", () => {
     dom.close();
   });
 
+  test("token-input wireframe rules draw one inset hairline and edge readonly controls", () => {
+    expect(compact).toContain(
+      ':where(:where([data-slot="token-input-token"],[data-meowcss-part~="token-input-token"]):where(:scope,*):not([data-invalid])){box-shadow:inset000var(--ui-line-width)var(--ui-line-control);}',
+    );
+    expect(compact).not.toContain('token-input-token"]):where(:scope,*){border:1px');
+    expect(compact).toContain(
+      ':has(:where([data-slot="token-input-input"],[data-meowcss-part~="token-input-input"]):where(:scope,*)[readonly]:not(:focus-visible,[aria-invalid="true"],:disabled)){border-color:var(--ui-line-edge);}',
+    );
+  });
+
   test("sources link underline rule targets anchor elements and not plain spans", () => {
     expect(compact).toContain(
       'a:is([data-slot="sources-link"],[data-meowcss-part~="sources-link"]){text-decoration:underline;',

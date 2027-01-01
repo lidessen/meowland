@@ -10,6 +10,7 @@ export const tokenInputStyles = css`
   /* Surface, height and states come from the shared field surface; tokens sit inside its box. */
   ${tokenInput.control} {
     --token-row: calc(${uiTokens.control.regular} - 8px);
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -136,6 +137,18 @@ export const tokenInputStyles = css`
   }
   ${tokenInput.input}:disabled {
     cursor: not-allowed;
+  }
+  /* Collapse the empty draft in locked token fields so chips never get a blank trailing row. */
+  ${tokenInput.control}:has(${tokenInput.token}) ${tokenInput.input}:is([readonly], :disabled):is([data-empty], :placeholder-shown) {
+    position: absolute;
+    flex: 0 0 0;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   @media (pointer: coarse) {
     ${tokenInput.control} {

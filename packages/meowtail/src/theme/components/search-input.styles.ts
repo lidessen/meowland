@@ -8,9 +8,11 @@ const CLEAR_GLYPH = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 export const searchInputStyles = css`
   /* Surface, height and states come from the shared field surface. */
   ${searchInputPartRefs.root} {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
+    width: 100%;
     padding-inline: ${uiTokens.control.fieldInset};
   }
   ${searchInputPartRefs.icon} {

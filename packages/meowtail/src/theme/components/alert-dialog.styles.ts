@@ -9,9 +9,6 @@ const nonButton = `:where(:not(${selectorForPart(button.root)}))`;
 const enabled = ':not(:disabled, [aria-disabled="true"])';
 const disabled = ':is(:disabled, [aria-disabled="true"])';
 export const alertDialogStyles = css`
-  ${alert.content} {
-    padding: ${uiTokens.space.panel};
-  }
   ${alert.title} {
     margin: 0;
     font-family: ${uiTokens.type.display};

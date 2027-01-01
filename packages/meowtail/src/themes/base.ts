@@ -191,8 +191,11 @@ function createBaseTokens() {
         outline: 2px solid var(--ui-action-on-primary);
         outline-offset: -3px;
       }
-      :where(${tokenInput.token}) {
-        border: 1px solid var(--ui-line-control);
+      :where(${tokenInput.token}:not([data-invalid])) {
+        box-shadow: inset 0 0 0 var(--ui-line-width) var(--ui-line-control);
+      }
+      ${tokenInput.control}:has(${tokenInput.input}[readonly]:not(:focus-visible, [aria-invalid="true"], :disabled)) {
+        border-color: var(--ui-line-edge);
       }
       :where(${pagination.page}[aria-current="page"]) {
         border: 1px solid var(--ui-line-control);

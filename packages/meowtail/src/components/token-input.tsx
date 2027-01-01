@@ -461,6 +461,7 @@ export function TokenInput(
           data-readonly={readOnly}
           data-required={required}
           data-invalid={invalidAttributes.data}
+          data-empty={derived(() => draft.value.length === 0)}
           autoComplete="off"
           {...editing.bindings}
           onBeforeInput={(event: InputEvent) => {

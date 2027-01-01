@@ -429,4 +429,35 @@ test("TokenInput theme rules wrap tokens, truncate long labels and size the draf
   expect(cssText).toContain("min-width: min(96px, 100%)");
   expect(cssText).toContain("background: var(--ui-surface-fill)");
   expect(cssText).toContain(':has(:where([data-slot="token-input-input"]');
+  const compact = cssText.replace(/\s+/g, "");
+  expect(compact).toContain("position:relative;");
+  expect(compact).toContain(":is([readonly],:disabled):is([data-empty],:placeholder-shown){");
+  expect(compact).toContain("flex:000;");
+  expect(compact).toContain("min-width:0;");
+  expect(compact).toContain("min-height:0;");
+  expect(compact).toContain("clip-path:inset(50%);");
+});
+
+test("TokenInput tracks draft emptiness via data-empty for locked layout collapsing", async () => {
+  const view = mountComponent(<TokenInput defaultValue={["seed"]} />);
+  try {
+    await Promise.resolve();
+    const draft = view.host.querySelector<HTMLInputElement>('input[type="text"]')!;
+    const win = draft.ownerDocument.defaultView!;
+    expect(draft.hasAttribute("data-empty")).toBe(true);
+
+    draft.value = "draft";
+    draft.dispatchEvent(new win.InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    await Promise.resolve();
+    expect(draft.hasAttribute("data-empty")).toBe(false);
+
+    draft.dispatchEvent(
+      new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    );
+    await Promise.resolve();
+    expect(draft.value).toBe("");
+    expect(draft.hasAttribute("data-empty")).toBe(true);
+  } finally {
+    view.unmount();
+  }
 });

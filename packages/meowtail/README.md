@@ -942,6 +942,100 @@ the parts are `root/summary/icon/content`. Compose Accordion with `AccordionItem
 and a controlled or default selection. `createAccordionController()` changes the
 selection through the same cancelable event as the trigger.
 
+## Zero-build CDN and static CSS subpaths
+
+Meowtail ships precompiled CSS subpaths generated directly from the `meowcss` compiler during
+`scripts/build.ts`, lightweight per-theme JS subpaths, and a single-file browser ESM entry
+(`meowtail/cdn`). See the
+[zero-build CDN UI Kit design](../../docs/designs/2027-01-01-cdn-ui-kit.md) for the full contract.
+
+### Precompiled CSS subpaths
+
+Every static stylesheet declares
+`@layer meowtail.base, meowtail.components, meowtail.theme, meowtail.utilities;` and wraps its
+rules in `@scope (:where(:root, [data-meowcss-theme])) to (:where([data-meowcss-boundary]))`.
+
+| Subpath                      | Layer(s)                          | Contents                                                                                                                                 |
+| ---------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `meowtail/styles.css`        | `base`, `components`, `utilities` | Neutral baseline `--ui-*` tokens + core UI Kit (excluding `chat` and `content`)                                                          |
+| `meowtail/content.css`       | `base`, `components`              | Incremental tokens and rules for `CodeBlock`, `Markdown`, `Terminal`, `Chart`, `JsonTree`, `Sources`, `MermaidDiagram`, `SearchResults`  |
+| `meowtail/chat.css`          | `base`, `components`              | Incremental tokens and rules for `meowtail/chat` and `AssistantView`                                                                     |
+| `meowtail/themes/<name>.css` | `theme`                           | Pure token deltas (+ responsive type overrides for `journal`/`ottr`) for `standard`, `journal`, `pine`, `iris`, `meow`, `ottr`, `doodle` |
+
+Because `meowtail.theme` always sits above `meowtail.base` and `meowtail.components`, a theme
+overlay overrides `styles.css` regardless of `<link>` load order. Unlayered host CSS overrides all
+Meowtail layers without conflict, and `[data-meowcss-boundary]` isolates embedded foreign subtrees.
+
+### Single-file CDN ESM (`meowtail/cdn`)
+
+`meowtail/cdn` bundles one shared module graph of `meowjsx`, `meowjsx/tags`, `meowjsx/web`, and core
+`meowtail` (excluding `chat`, `content`, `icons/lucide`, `registry`, and `tailwind`) into a single
+self-contained ESM file with zero external imports and one shared realm sentinel:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="https://esm.sh/meowtail/styles.css" />
+    <link rel="stylesheet" href="https://esm.sh/meowtail/themes/pine.css" />
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { render, tag, signal, derived, Button, Stack } from "https://esm.sh/meowtail/cdn";
+      const stack = tag(Stack);
+      const button = tag(Button);
+      const count = signal(0);
+      render(
+        stack(
+          button(
+            { onClick: () => (count.value += 1) },
+            derived(() => `Count: ${count.value}`),
+          ),
+        ),
+        document.getElementById("app"),
+      );
+    </script>
+  </body>
+</html>
+```
+
+Do not mix `meowtail/cdn` with separate `meowjsx` or `meowcss` URLs in the same JS realm; the realm
+sentinels intentionally reject split module graphs.
+
+### Standard `importmap` usage
+
+When composing optional subpaths (`meowtail/content`, `meowtail/chat`, `meowtail/themes/<name>`),
+map `meowjsx`, `meowcss`, and `meowtail` to one shared URL per package so every module shares a
+single realm:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "meowjsx": "https://esm.sh/meowjsx@0.3.0-alpha.10",
+      "meowjsx/runtime": "https://esm.sh/meowjsx@0.3.0-alpha.10/runtime",
+      "meowjsx/signal": "https://esm.sh/meowjsx@0.3.0-alpha.10/signal",
+      "meowjsx/tags": "https://esm.sh/meowjsx@0.3.0-alpha.10/tags",
+      "meowjsx/web": "https://esm.sh/meowjsx@0.3.0-alpha.10/web",
+      "meowcss": "https://esm.sh/meowcss@0.3.0-alpha.6",
+      "meowcss/meowjsx": "https://esm.sh/meowcss@0.3.0-alpha.6/meowjsx",
+      "meowcss/web": "https://esm.sh/meowcss@0.3.0-alpha.6/web",
+      "meowtail": "https://esm.sh/meowtail@0.4.0-alpha.21",
+      "meowtail/themes/pine": "https://esm.sh/meowtail@0.4.0-alpha.21/themes/pine"
+    }
+  }
+</script>
+```
+
+### Lightweight JS theme subpaths
+
+Import an individual preset without pulling in `coreComponentStyles` or other presets via
+`meowtail/themes/standard`, `meowtail/themes/journal`, `meowtail/themes/pine`,
+`meowtail/themes/iris`, `meowtail/themes/meow`, `meowtail/themes/ottr`, or
+`meowtail/themes/doodle`. Each subpath exports the exact same preset object identity re-exported by
+`meowtail/theme`.
+
 ## Themes (meowtail/theme)
 
 A theme is a preset plus optional style families, assembled by `defineMeowtailTheme({ preset,

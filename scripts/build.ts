@@ -114,6 +114,27 @@ for (const name of packages) {
     );
     await hoistSharedUiTokenRefs(themeDir, themeJsFiles);
     await hoistSharedPartRefs(themeDir, themeJsFiles);
+    const staticCssChild = Bun.spawn([process.execPath, join(root, "scripts/static-css.ts")], {
+      cwd: root,
+      stdout: "inherit",
+      stderr: "inherit",
+    });
+    if ((await staticCssChild.exited) !== 0)
+      throw new Error("meowtail static CSS generation failed");
+    const cdnBuild = await Bun.build({
+      entrypoints: [join(directory, "dist/src/cdn/index.js")],
+      outdir: join(directory, "dist"),
+      naming: "cdn.js",
+      target: "browser",
+      format: "esm",
+      minify: true,
+      splitting: false,
+    });
+    if (!cdnBuild.success) {
+      throw new Error(
+        `meowtail CDN bundle build failed:\n${cdnBuild.logs.map((log) => log.message).join("\n")}`,
+      );
+    }
   }
   const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8")) as {
     bin?: Record<string, string>;

@@ -6,34 +6,17 @@ import {
   foundationStyles,
   responsiveTypeStyles,
 } from "./base.styles";
-import type { ThemeDecoration } from "./compose";
 import type { ThemeFamily, ThemeFamilyName } from "./families";
+import { standardPreset, type MeowtailPreset } from "./preset";
 import {
   getPresetDecorationStyles,
   getPresetResponsiveType,
   standardOptions,
   standardResponsiveType,
-  uiTokens,
-  type UiTokenValues,
 } from "./tokens";
 import { utilityStyles } from "./utilities";
 
-/** The ui token values and the default selection a theme starts from. */
-export interface MeowtailPreset {
-  readonly ui: TokenSet;
-  readonly values?: UiTokenValues;
-  readonly decoration?: ThemeDecoration;
-  readonly defaults: {
-    readonly scheme: "light" | "dark" | "auto";
-    readonly density: "comfortable" | "compact";
-  };
-}
-
-/** The standard values: neutral surfaces, one blue accent, comfortable density. */
-export const standardPreset: MeowtailPreset = {
-  ui: uiTokens,
-  defaults: { scheme: "auto", density: "comfortable" },
-};
+export { standardPreset, type MeowtailPreset };
 
 /** A Meowtail theme: the assembled CSS and the families it carries. */
 export interface MeowtailTheme extends ThemeDefinition {

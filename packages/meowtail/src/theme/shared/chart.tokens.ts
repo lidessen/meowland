@@ -8,7 +8,7 @@ import { defineTokens } from "meowcss";
  * scheme aqua, yellow and magenta fall below it, so a chart that uses them labels its marks or
  * draws a legend rather than relying on color alone.
  */
-export const chartTokens = defineTokens("chart", {
+export const chartTokenValues = {
   series1: ["#2a78d6", "#3987e5"],
   series2: ["#eb6834", "#d95926"],
   series3: ["#1baf7a", "#199e70"],
@@ -17,4 +17,6 @@ export const chartTokens = defineTokens("chart", {
   series6: ["#008300", "#008300"],
   series7: ["#6250d6", "#9085e9"],
   series8: ["#e34948", "#e66767"],
-});
+} as const;
+
+export const chartTokens = defineTokens("chart", chartTokenValues);

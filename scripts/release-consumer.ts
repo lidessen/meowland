@@ -167,6 +167,7 @@ for(const name of names){
   if(name==="meowcss"&&(path==="./meowjsx"||path==="./web")&&!hasJsx)continue;
   const entry=path==="."?name:name+path.slice(1);
   if(!process.versions.bun&&bunTools.has(entry))continue;
+  if(path.endsWith(".css")){await access("node_modules/"+name+"/"+pkg.exports[path]);continue;}
   if(path.endsWith(".json")) await import(entry,{with:{type:"json"}});
   else await import(entry);
   imported.push(entry);

@@ -216,7 +216,7 @@ const consumerFixtures: Record<string, string> = {
   ),
 };
 type TargetInput =
-  | { kind: "json" }
+  | { kind: "asset" }
   | { kind: "inline"; source: string }
   | { kind: "file"; path: string };
 export type SizeTarget = [name: string, input: TargetInput];
@@ -238,8 +238,8 @@ function buildTargets(): SizeTarget[] {
       const name = entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`;
       return [
         name,
-        name.endsWith(".json")
-          ? { kind: "json" }
+        name.endsWith(".json") || name.endsWith(".css")
+          ? { kind: "asset" }
           : { kind: "inline", source: `export * from ${resolveFrom(name)};` },
       ];
     }),
@@ -403,12 +403,12 @@ async function main(): Promise<void> {
   const selectedTargets = selectTargets(targets, options);
   const outcomes: CheckOutcome[] = [];
   for (const [name, input] of selectedTargets) {
-    let rawJsonBytes: number | undefined;
+    let rawAssetBytes: number | undefined;
     const sizes: { initial: number; lazy: number; attribution?: BundleAttribution } =
-      input.kind === "json"
+      input.kind === "asset"
         ? await (async () => {
             const bytes = await Bun.file(Bun.resolveSync(name, root)).arrayBuffer();
-            rawJsonBytes = bytes.byteLength;
+            rawAssetBytes = bytes.byteLength;
             return { initial: gzip(bytes), lazy: 0 };
           })()
         : await bundleSizes(input, attribute);
@@ -428,9 +428,9 @@ async function main(): Promise<void> {
         );
         printBucket("initial", sizes.attribution.initial, options.top);
         printBucket("lazy", sizes.attribution.lazy, options.top);
-      } else if (rawJsonBytes !== undefined) {
+      } else if (rawAssetBytes !== undefined) {
         console.log(
-          `  attribution: single JSON asset (${rawJsonBytes} raw un-gzipped bytes; no module graph; entry total above is gzipped bytes)`,
+          `  attribution: single static asset (${rawAssetBytes} raw un-gzipped bytes; no module graph; entry total above is gzipped bytes)`,
         );
       }
     }

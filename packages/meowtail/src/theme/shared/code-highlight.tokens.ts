@@ -1,7 +1,7 @@
 import { defineTokens } from "meowcss";
 
 /** DeepSeek ui-theme/shiki.css palette; emitted through the standard scheme mechanism. */
-export const codeHighlightTokens = defineTokens("code-highlight", {
+export const codeHighlightTokenValues = {
   constant: ["#1b64a8", "#4dabf7"],
   string: ["#1e6b30", "#69db7c"],
   comment: ["#656a71", "#adb5bd"],
@@ -11,4 +11,6 @@ export const codeHighlightTokens = defineTokens("code-highlight", {
   stringExpression: ["#1e6b30", "#8ce99a"],
   punctuation: ["#495057", "#ced4da"],
   link: ["#1971c2", "#74c0fc"],
-});
+} as const;
+
+export const codeHighlightTokens = defineTokens("code-highlight", codeHighlightTokenValues);

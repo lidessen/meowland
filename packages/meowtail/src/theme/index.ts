@@ -13,121 +13,18 @@ import {
 } from "./tokens";
 import { chatTokens } from "./chat/tokens";
 import { alertTokens } from "./shared/alert.tokens";
-import { journalUiTokens } from "./journal.tokens";
-import { ottrUiTokens } from "./ottr.tokens";
-import { doodleUiTokens } from "./doodle.tokens";
-import { pineUiTokens } from "./pine.tokens";
-import { irisUiTokens } from "./iris.tokens";
-import { meowUiTokens } from "./meow.tokens";
+import { journalPreset } from "../themes/journal";
+import { meowPreset } from "../themes/meow";
+import { ottrPreset } from "../themes/ottr";
+import { doodlePreset } from "../themes/doodle";
+import { pinePreset } from "../themes/pine";
+import { irisPreset } from "../themes/iris";
 import { codeHighlightTokens } from "./shared/code-highlight.tokens";
 import { chartTokens } from "./shared/chart.tokens";
 import { standardPreset, type MeowtailPreset, type MeowtailTheme } from "./assemble";
-import {
-  baseStyles,
-  foundationStyles,
-  cornerShapeStyles,
-  responsiveTypeStyles,
-} from "./base.styles";
+import { baseStyles, responsiveTypeStyles } from "./base.styles";
 import { utilityStyles } from "./utilities";
-
-import { scrollAreaStyles } from "./components/scroll-area.styles";
-import { fieldSurfaceStyles } from "./shared/field-surface.styles";
-import { statusDotStyles } from "./components/status-dot.styles";
-import { statusStyles } from "./components/status.styles";
-import { processGroupStyles } from "./components/process-group.styles";
-import { workCardStyles } from "./components/work-card.styles";
-import { detailSectionStyles } from "./components/detail-section.styles";
-import { timelineStyles } from "./components/timeline.styles";
-import { entryStyles } from "./components/entry.styles";
-import { resourceLinkStyles } from "./components/resource-link.styles";
-import { pageHeaderStyles } from "./components/page-header.styles";
-import { pageStyles } from "./components/page.styles";
-import { sectionStyles } from "./components/section.styles";
-import { sidebarContentStyles } from "./components/sidebar-content.styles";
-import { sidebarStyles } from "./components/sidebar.styles";
-import { sidebarProviderStyles } from "./components/sidebar-provider.styles";
-import { resourceCardStyles } from "./components/resource-card.styles";
-import { windowTitleBarStyles } from "./components/window-title-bar.styles";
-import { deltaBarStyles } from "./components/delta-bar.styles";
-import { progressStyles } from "./components/progress.styles";
-import { avatarStyles } from "./components/avatar.styles";
-import { linkStyles } from "./components/link.styles";
-import { textStyles } from "./components/text.styles";
-import { taskListStyles } from "./components/task-list.styles";
-import { tableStyles } from "./components/table.styles";
-import { numberInputStyles } from "./components/number-input.styles";
-import { contextMenuStyles } from "./components/context-menu.styles";
-import { toggleStyles } from "./components/toggle.styles";
-import { segmentedControlStyles } from "./components/segmented-control.styles";
-import { shimmerStyles } from "./components/shimmer.styles";
-import { riskConfirmationStyles } from "./components/risk-confirmation.styles";
-import { codeHighlightStyles } from "./shared/code-highlight.styles";
-import { sourcesStyles } from "./components/sources.styles";
-import { jsonStyles } from "./components/json.styles";
-import { popoverStyles } from "./components/popover.styles";
-import { kbdStyles } from "./components/kbd.styles";
-import { pathLabelStyles } from "./components/path-label.styles";
-import { hoverCardStyles } from "./components/hover-card.styles";
-import { menuStyles } from "./components/menu.styles";
-import { terminalStyles } from "./components/terminal.styles";
-import { buttonStyles } from "./components/button.styles";
-import { toastStyles } from "./components/toast.styles";
-import { actionRailStyles } from "./components/action-rail.styles";
-import { metaRowStyles } from "./components/meta-row.styles";
-import { dialogStyles } from "./components/dialog.styles";
-import { drawerStyles } from "./components/drawer.styles";
-import { imageLightboxStyles } from "./components/image-lightbox.styles";
-import { alertDialogStyles } from "./components/alert-dialog.styles";
-import { nativeInputStyles } from "./components/native-input.styles";
-import { fieldStyles } from "./components/field.styles";
-import { badgeStyles } from "./components/badge.styles";
-import { separatorStyles } from "./components/separator.styles";
-import { emptyStyles } from "./components/empty.styles";
-import { sidebarMenuButtonStyles } from "./components/sidebar-menu-button.styles";
-import { checkboxSwitchStyles } from "./components/checkbox-switch.styles";
-import { sliderStyles } from "./components/slider.styles";
-import { codeBlockStyles } from "./components/code-block.styles";
-import { mermaidDiagramStyles } from "./components/mermaid-diagram.styles";
-import { itemStyles } from "./components/item.styles";
-import { itemGroupStyles } from "./components/item-group.styles";
-import { statStyles } from "./components/stat.styles";
-import { statGroupStyles } from "./components/stat-group.styles";
-import { toolbarStyles } from "./components/toolbar.styles";
-import { tabsStyles } from "./components/tabs.styles";
-import { breadcrumbStyles } from "./components/breadcrumb.styles";
-import { paginationStyles } from "./components/pagination.styles";
-import { calendarStyles } from "./components/calendar.styles";
-import { markdownStyles } from "./components/markdown.styles";
-import { chartStyles } from "./components/chart.styles";
-import { formStyles } from "./components/form.styles";
-import { commandStyles } from "./components/command.styles";
-import { commandTriggerStyles } from "./components/command-trigger.styles";
-import { treeStyles } from "./components/tree.styles";
-import { tokenInputStyles } from "./components/token-input.styles";
-import { autocompleteStyles } from "./components/autocomplete.styles";
-import { comboboxStyles } from "./components/combobox.styles";
-import { alertStyles } from "./components/alert.styles";
-import { skeletonStyles } from "./components/skeleton.styles";
-import { spinnerStyles } from "./components/spinner.styles";
-import { layoutStyles } from "./components/layout.styles";
-import { descriptionListStyles } from "./components/description-list.styles";
-import { pageFrameStyles } from "./components/page-frame.styles";
-import { appBarStyles } from "./components/app-bar.styles";
-import { regionLayoutStyles } from "./components/region-layout.styles";
-import { cardStyles } from "./components/card.styles";
-import { fieldsetStyles } from "./components/fieldset.styles";
-import { radioGroupStyles } from "./components/radio-group.styles";
-import { tooltipStyles } from "./components/tooltip.styles";
-import { selectStyles } from "./components/select.styles";
-import { proseStyles } from "./shared/prose.styles";
-import { calloutStyles } from "./components/callout.styles";
-import { imagePreviewStyles } from "./components/image-preview.styles";
-import { studioMediaStyles } from "./components/studio-media.styles";
-import { iconsStyles } from "./icons/icons.styles";
-import { searchInputStyles } from "./components/search-input.styles";
-import { pathPickerStyles } from "./components/path-picker.styles";
-import { collapsibleStyles } from "./components/collapsible.styles";
-import { accordionStyles } from "./components/accordion.styles";
+import { coreComponentStyles } from "./core-styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
 import { actionRowStyles } from "./shared/action-row.styles";
 
@@ -194,133 +91,7 @@ export {
   tableStyleGroup,
 } from "./groups";
 
-const comfortable = { scheme: "auto", density: "comfortable" } as const;
-
-/** Journal, for blogs and long-form reading. */
-export const journalPreset: MeowtailPreset = { ui: journalUiTokens, defaults: comfortable };
-/** Meow, after the Meowland mark: black with one red accent. Only the colors differ. */
-export const meowPreset: MeowtailPreset = { ui: meowUiTokens, defaults: comfortable };
-/** Ottr, a compact workbench look with warm surfaces and mint interaction states. */
-export const ottrPreset: MeowtailPreset = { ui: ottrUiTokens, defaults: comfortable };
-/** Doodle, an editorial paper-and-ink treatment of the same structure. */
-export const doodlePreset: MeowtailPreset = { ui: doodleUiTokens, defaults: comfortable };
-/** Pine, a pine-green interface with a fixed-dark developer terminal. */
-export const pinePreset: MeowtailPreset = { ui: pineUiTokens, defaults: comfortable };
-/**
- * Iris, a dense workbench for supervising agents: cool neutral surfaces, one iris accent, pill
- * controls and Geist, Inter and Geist Mono type. It opens at compact density.
- */
-export const irisPreset: MeowtailPreset = {
-  ui: irisUiTokens,
-  defaults: { scheme: "auto", density: "compact" },
-};
-
-/** Every core component's rules, in cascade order. Families and host styles follow them. */
-const coreComponentStyles = [
-  // Shared foundations first: each family below overrides them.
-  foundationStyles,
-  // A global default: every family that rounds a circle overrides it.
-  cornerShapeStyles,
-  scrollAreaStyles,
-  fieldSurfaceStyles,
-  statusDotStyles,
-  statusStyles,
-  processGroupStyles,
-  workCardStyles,
-  detailSectionStyles,
-  timelineStyles,
-  entryStyles,
-  resourceLinkStyles,
-  pageHeaderStyles,
-  pageStyles,
-  sectionStyles,
-  sidebarContentStyles,
-  sidebarStyles,
-  sidebarProviderStyles,
-  resourceCardStyles,
-  windowTitleBarStyles,
-  deltaBarStyles,
-  progressStyles,
-  avatarStyles,
-  linkStyles,
-  textStyles,
-  taskListStyles,
-  tableStyles,
-  numberInputStyles,
-  contextMenuStyles,
-  toggleStyles,
-  segmentedControlStyles,
-  shimmerStyles,
-  riskConfirmationStyles,
-  codeHighlightStyles,
-  sourcesStyles,
-  jsonStyles,
-  popoverStyles,
-  kbdStyles,
-  pathLabelStyles,
-  hoverCardStyles,
-  menuStyles,
-  terminalStyles,
-  buttonStyles,
-  toastStyles,
-  actionRailStyles,
-  metaRowStyles,
-  dialogStyles,
-  drawerStyles,
-  imageLightboxStyles,
-  alertDialogStyles,
-  nativeInputStyles,
-  fieldStyles,
-  badgeStyles,
-  separatorStyles,
-  emptyStyles,
-  sidebarMenuButtonStyles,
-  checkboxSwitchStyles,
-  sliderStyles,
-  codeBlockStyles,
-  mermaidDiagramStyles,
-  itemStyles,
-  // Part selectors have zero specificity. The group owns the shared edges of its rows.
-  itemGroupStyles,
-  statStyles,
-  statGroupStyles,
-  toolbarStyles,
-  tabsStyles,
-  breadcrumbStyles,
-  paginationStyles,
-  calendarStyles,
-  markdownStyles,
-  chartStyles,
-  formStyles,
-  commandStyles,
-  commandTriggerStyles,
-  treeStyles,
-  tokenInputStyles,
-  autocompleteStyles,
-  comboboxStyles,
-  alertStyles,
-  skeletonStyles,
-  spinnerStyles,
-  layoutStyles,
-  descriptionListStyles,
-  pageFrameStyles,
-  appBarStyles,
-  regionLayoutStyles,
-  cardStyles,
-  fieldsetStyles,
-  radioGroupStyles,
-  tooltipStyles,
-  selectStyles,
-  proseStyles,
-  calloutStyles,
-  imagePreviewStyles,
-  studioMediaStyles,
-  iconsStyles,
-  searchInputStyles,
-  pathPickerStyles,
-  collapsibleStyles,
-  accordionStyles,
-] as const;
+export { journalPreset, meowPreset, ottrPreset, doodlePreset, pinePreset, irisPreset };
 
 /**
  * Assembles a Meowtail theme: a preset's values, the core component rules, the families an app

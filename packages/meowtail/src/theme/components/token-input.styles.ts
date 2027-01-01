@@ -43,13 +43,22 @@ export const tokenInputStyles = css`
     gap: 2px;
     min-width: 0;
     max-width: 100%;
-    min-height: ${uiTokens.control.small};
+    min-height: calc(${uiTokens.control.regular} - 8px);
     padding: 0 2px 0 8px;
     border-radius: ${uiTokens.radius.md};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
     cursor: default;
+  }
+  /* Keep tokens distinct when the surrounding control steps back onto surface.fill. */
+  ${tokenInput.control}:has(${tokenInput.input}:is([readonly], :disabled)) ${tokenInput.token}:not([data-invalid]) {
+    background: ${uiTokens.surface.raised};
+    box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.control};
+  }
+  ${tokenInput.control}:has(${tokenInput.input}:disabled) ${tokenInput.token}:not([data-invalid]) {
+    color: ${uiTokens.ink.tertiary};
+    box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.divider};
   }
   /* An unresolved token takes the danger edge; its name carries the reason. */
   ${tokenInput.token}[data-invalid] {
@@ -97,6 +106,10 @@ export const tokenInputStyles = css`
       color: ${uiTokens.ink.primary};
     }
   }
+  ${tokenInput.remove}:active:not(:disabled) {
+    background: ${uiTokens.state.active};
+    color: ${uiTokens.ink.primary};
+  }
   ${tokenInput.remove}:disabled {
     cursor: not-allowed;
   }
@@ -108,7 +121,7 @@ export const tokenInputStyles = css`
     flex: 1 1 96px;
     /* Keep the draft comfortable at normal widths without overflowing a narrow field. */
     min-width: min(96px, 100%);
-    min-height: ${uiTokens.control.small};
+    min-height: calc(${uiTokens.control.regular} - 8px);
     padding: 0 6px;
     border: 0;
     outline: none;
@@ -121,5 +134,21 @@ export const tokenInputStyles = css`
   }
   ${tokenInput.input}:disabled {
     cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    ${tokenInput.token},
+    ${tokenInput.input} {
+      min-height: calc(${uiTokens.control.large} - 8px);
+    }
+    ${tokenInput.remove} {
+      position: relative;
+      width: calc(${uiTokens.control.large} - 8px);
+      height: calc(${uiTokens.control.large} - 8px);
+    }
+    ${tokenInput.remove}::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
   }
 `;

@@ -93,6 +93,10 @@ export const checkboxSwitchStyles = css`
         opacity: 1;
       }
     }
+    &:is([aria-invalid="true"], [data-invalid])::before,
+    &:has(${checkboxInput}:is([aria-invalid="true"], [data-invalid]))::before {
+      border-color: ${uiTokens.status.danger};
+    }
     &[data-checked]::after {
       mask: ${uiTokens.glyph.check} center / 11px 11px no-repeat;
     }
@@ -106,11 +110,11 @@ export const checkboxSwitchStyles = css`
           background-color: ${uiTokens.state.hover};
         }
         &:is([data-checked], [data-indeterminate])::before {
-          border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
+          border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
           background-color: color-mix(
             in srgb,
-            ${uiTokens.accent.base} 94%,
-            ${uiTokens.ink.primary}
+            ${uiTokens.accent.base} 88%,
+            ${uiTokens.surface.canvas}
           );
         }
       }
@@ -121,8 +125,8 @@ export const checkboxSwitchStyles = css`
         outline-offset: -1px;
       }
       &:is([data-checked], [data-indeterminate])::before {
-        outline-color: ${uiTokens.ink.primary};
-        outline-offset: 0;
+        outline-color: ${uiTokens.state.focus};
+        outline-offset: 2px;
       }
     }
     &:has(${checkboxInput}:disabled)::before {
@@ -174,7 +178,7 @@ export const checkboxSwitchStyles = css`
     display: block;
     width: 16px;
     height: 16px;
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.control.knob};
     box-shadow: ${uiTokens.shadow.knob};
@@ -193,14 +197,18 @@ export const checkboxSwitchStyles = css`
   ${switchPartRefs.track}[data-checked]:dir(rtl) ${switchPartRefs.thumb} {
     transform: translateX(-16px);
   }
+  ${switchPartRefs.root}:is([aria-invalid="true"], [data-invalid]) ${switchPartRefs.track},
+  ${switchPartRefs.root}:has(${switchPartRefs.input}:is([aria-invalid="true"], [data-invalid])) ${switchPartRefs.track} {
+    border-color: ${uiTokens.status.danger};
+  }
   @media (hover: hover) {
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}:not([data-checked]) {
       border-color: ${uiTokens.line.controlHover};
       background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
     }
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}[data-checked] {
-      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
-      background: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});
+      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
+      background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
     }
   }
   ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
@@ -210,8 +218,8 @@ export const checkboxSwitchStyles = css`
     outline: 2px solid ${uiTokens.state.focus};
     outline-offset: -1px;
     &[data-checked] {
-      outline-color: ${uiTokens.ink.primary};
-      outline-offset: 0;
+      outline-color: ${uiTokens.state.focus};
+      outline-offset: 2px;
     }
   }
   /* Keep disabled label text at full opacity in ink.tertiary (WCAG AA) while dimming only the control graphic. */

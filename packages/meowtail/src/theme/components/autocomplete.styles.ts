@@ -40,17 +40,28 @@ export const autocompleteStyles = css`
     margin: 1px;
     padding: 0;
     border: 0;
+    border-radius: max(0px, calc(${uiTokens.radius.field} - 1px));
     background: transparent;
     color: ${uiTokens.ink.secondary};
     cursor: pointer;
-  }
-  ${paired} > ${trigger}:disabled {
-    color: ${uiTokens.ink.tertiary};
-    cursor: not-allowed;
-  }
-  ${paired} > ${trigger} > svg {
-    width: ${uiTokens.icon.small};
-    height: ${uiTokens.icon.small};
+    @media (hover: hover) {
+      &:hover:not(:disabled, [aria-disabled="true"]) {
+        color: ${uiTokens.ink.primary};
+        background: ${uiTokens.state.hover};
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid ${uiTokens.state.focus};
+      outline-offset: 0;
+    }
+    &:is(:disabled, [aria-disabled="true"]) {
+      color: ${uiTokens.ink.tertiary};
+      cursor: not-allowed;
+    }
+    & > svg {
+      width: ${uiTokens.icon.small};
+      height: ${uiTokens.icon.small};
+    }
   }
   ${autocomplete.input}::placeholder {
     color: ${uiTokens.ink.secondary};
@@ -121,9 +132,12 @@ export const autocompleteStyles = css`
     color: ${uiTokens.ink.secondary};
   }
   @media (pointer: coarse) {
+    ${paired} {
+      --suggestion-trigger-width: ${uiTokens.control.large};
+    }
     ${autocomplete.input},
     ${autocomplete.item} {
-      min-height: 44px;
+      min-height: ${uiTokens.control.large};
       font-size: ${uiTokens.type.touchField};
     }
   }

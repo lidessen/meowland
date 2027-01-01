@@ -23,7 +23,10 @@ export const segmentedControlStyles = css`
     display: flex;
     gap: 2px;
     padding: ${uiTokens.control.trackInset};
-    border-radius: calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset});
+    border-radius: min(
+      calc(${uiTokens.radius.controlSmall} * 999),
+      calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset})
+    );
     background: ${uiTokens.surface.fill};
     box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.divider};
     /* Pills that cannot fit their host scroll inside the track instead of overlapping it. */
@@ -89,7 +92,7 @@ export const segmentedControlStyles = css`
   ${part.item}[data-checked]:not([data-disabled], [data-readonly]):active > ${part.itemContent} {
     box-shadow: ${uiTokens.shadow.pressed};
   }
-  ${part.item}:has(> input:focus-visible) > ${part.itemContent} {
+  ${part.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(> input:focus-visible) > ${part.itemContent} {
     ${ui.focus.inset}
   }
   ${part.item}[data-disabled] {
@@ -109,7 +112,7 @@ export const segmentedControlStyles = css`
      pill carries the full height as its touch target rather than sitting inside the inset. */
   @media (pointer: coarse) {
     ${part.itemContent} {
-      min-width: 44px;
+      min-width: ${uiTokens.control.large};
       min-height: calc(${uiTokens.control.large} - 2 * ${uiTokens.control.trackInset});
       padding-block: calc(
         (

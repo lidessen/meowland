@@ -23,7 +23,7 @@ export const selectStyles = css`
     text-align: start;
     cursor: pointer;
   }
-  ${selectPartRefs.trigger}[aria-expanded="true"]:not([aria-invalid="true"]) {
+  ${selectPartRefs.trigger}[aria-expanded="true"]:not([aria-invalid="true"]):not(:focus-visible) {
     border-color: ${uiTokens.state.focus};
     box-shadow: ${uiTokens.shadow.field};
   }
@@ -214,7 +214,7 @@ export const selectStyles = css`
     ${selectPartRefs.trigger},
     ${selectPartRefs.search},
     ${selectPartRefs.item} {
-      min-height: 44px;
+      min-height: ${uiTokens.control.large};
       font-size: ${uiTokens.type.touchField};
     }
   }

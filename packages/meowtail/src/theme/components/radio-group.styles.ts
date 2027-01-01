@@ -114,9 +114,15 @@ export const radioGroupStyles = css`
     :where(
     ${radioGroupPartRefs.item}:hover:not([data-readonly], :has(input:disabled)):has(input:checked)
     )::before {
-      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
-      background-color: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});
+      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.surface.canvas});
+      background-color: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
     }
+  }
+  :where(
+  ${radioGroupPartRefs.root}:is([aria-invalid="true"], [data-invalid]) ${radioGroupPartRefs.item}:not(:has(input:disabled)),
+  ${radioGroupPartRefs.item}:is([aria-invalid="true"], [data-invalid]):not(:has(input:disabled))
+  )::before {
+    border-color: ${uiTokens.status.danger};
   }
   :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) {
     z-index: 1;

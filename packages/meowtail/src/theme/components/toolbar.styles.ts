@@ -136,9 +136,9 @@ export const toolbarStyles = css`
     }
   }
   @media (pointer: coarse) {
-    ${toolbarPartRefs.root}[data-slot] button {
-      min-width: 44px;
-      min-height: 44px;
+    ${toolbarFocusSelectors(toolbarControls)} {
+      min-width: ${uiTokens.control.large};
+      min-height: ${uiTokens.control.large};
     }
   }
 `;

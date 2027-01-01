@@ -32,7 +32,7 @@ export const toggleStyles = css`
     background: ${uiTokens.accent.selected};
     border-color: ${uiTokens.accent.line};
   }
-  ${togglePartRefs.root}[aria-pressed]:not(:disabled, [aria-disabled="true"]) {
+  ${togglePartRefs.root}[aria-pressed]:not(:disabled, [aria-disabled="true"], [data-disabled]) {
     @media (hover: hover) {
       &:hover {
         background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
@@ -45,8 +45,15 @@ export const toggleStyles = css`
   ${togglePartRefs.root}[aria-pressed]:focus-visible {
     ${ui.focus.ring}
   }
-  ${togglePartRefs.root}[aria-pressed]:is(:disabled, [aria-disabled="true"]) {
+  ${togglePartRefs.root}[aria-pressed]:is(:disabled, [aria-disabled="true"], [data-disabled]) {
     opacity: 0.4;
-    cursor: default;
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    ${togglePartRefs.root}[aria-pressed] {
+      min-width: ${uiTokens.control.large};
+      min-height: ${uiTokens.control.large};
+      justify-content: center;
+    }
   }
 `;

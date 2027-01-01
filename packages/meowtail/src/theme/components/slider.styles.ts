@@ -1,4 +1,5 @@
 import { css, parts } from "meowcss/meowjsx";
+import { selectorForPart } from "../selectors";
 import { uiTokens } from "../tokens";
 
 import type { Slider } from "../../components/slider";
@@ -8,8 +9,9 @@ const control = sliderPartRefs.control;
 const track = sliderPartRefs.track;
 const thumb = sliderPartRefs.thumb;
 const value = sliderPartRefs.value;
-const fill = `linear-gradient(to right, ${uiTokens.accent.base} 0%, ${uiTokens.accent.base} var(--slider-fill, 0%), ${uiTokens.surface.fill} var(--slider-fill, 0%), ${uiTokens.surface.fill} 100%)`;
-const mutedFill = `linear-gradient(to right, ${uiTokens.ink.secondary} 0%, ${uiTokens.ink.secondary} var(--slider-fill, 0%), ${uiTokens.surface.fill} var(--slider-fill, 0%), ${uiTokens.surface.fill} 100%)`;
+const invalid = `:is(${selectorForPart(root)}:is([aria-invalid="true"], [data-invalid]), ${selectorForPart(root)}:has(${selectorForPart(control)}:is([aria-invalid="true"], [data-invalid])))`;
+const rangeFill = (dir: string) =>
+  `linear-gradient(${dir}, var(--slider-color, ${uiTokens.accent.base}) 0%, var(--slider-color, ${uiTokens.accent.base}) var(--slider-fill, 0%), ${uiTokens.surface.fill} var(--slider-fill, 0%), ${uiTokens.surface.fill} 100%)`;
 
 export const sliderStyles = css`
   ${root} {
@@ -45,7 +47,7 @@ export const sliderStyles = css`
     overflow: visible;
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;
-    background: ${fill};
+    background: ${rangeFill("to right")};
     pointer-events: none;
   }
   ${thumb} {
@@ -57,20 +59,14 @@ export const sliderStyles = css`
     height: 16px;
     margin-top: -8px;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: 50%;
+    border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: ${uiTokens.control.knob};
     box-shadow: ${uiTokens.shadow.knob};
     transition: box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${root}:dir(rtl) ${track} {
-    background: linear-gradient(
-      to left,
-      ${uiTokens.accent.base} 0%,
-      ${uiTokens.accent.base} var(--slider-fill, 0%),
-      ${uiTokens.surface.fill} var(--slider-fill, 0%),
-      ${uiTokens.surface.fill} 100%
-    );
+    background: ${rangeFill("to left")};
   }
   ${root}:dir(rtl) ${thumb} {
     left: auto;
@@ -108,22 +104,19 @@ export const sliderStyles = css`
   :where([data-meowtail-focus-modality="pointer"]) ${root}:has(${control}:focus-visible) ${thumb} {
     box-shadow: ${uiTokens.shadow.knob};
   }
+  ${invalid} {
+    --slider-color: ${uiTokens.status.danger};
+  }
+  ${invalid} ${thumb} {
+    border-color: ${uiTokens.status.danger};
+  }
   ${root}:has(${control}:disabled) {
+    --slider-color: ${uiTokens.ink.secondary};
     color: ${uiTokens.ink.tertiary};
   }
-  ${root}:has(${control}:disabled) ${track} {
-    background: ${mutedFill};
-  }
-  ${root}:dir(rtl):has(${control}:disabled) ${track} {
-    background: linear-gradient(
-      to left,
-      ${uiTokens.ink.secondary} 0%,
-      ${uiTokens.ink.secondary} var(--slider-fill, 0%),
-      ${uiTokens.surface.fill} var(--slider-fill, 0%),
-      ${uiTokens.surface.fill} 100%
-    );
-  }
   ${root}:has(${control}:disabled) ${thumb} {
+    border-color: ${uiTokens.line.control};
+    background: ${uiTokens.surface.fill};
     box-shadow: none;
   }
   ${control}:disabled {

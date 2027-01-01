@@ -73,8 +73,10 @@ export const calendarStyles = css`
     text-align: center;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    &:hover:not([data-disabled]) {
-      background: ${uiTokens.state.hover};
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: ${uiTokens.state.hover};
+      }
     }
     &[data-selected] {
       background: ${uiTokens.accent.selected};
@@ -87,7 +89,7 @@ export const calendarStyles = css`
       cursor: default;
     }
     &:focus-visible {
-      outline: 2px solid ${uiTokens.state.focusRing};
+      outline: 2px solid ${uiTokens.state.focus};
       outline-offset: -2px;
     }
   }
@@ -102,5 +104,14 @@ export const calendarStyles = css`
   }
   ${calendar.grid} + * {
     margin-block-start: ${uiTokens.space.section};
+  }
+  @media (pointer: coarse) {
+    ${calendar.previous}, ${calendar.today}, ${calendar.next} {
+      min-inline-size: ${uiTokens.control.large};
+      min-block-size: ${uiTokens.control.large};
+    }
+    ${calendar.day} {
+      height: ${uiTokens.control.large};
+    }
   }
 `;

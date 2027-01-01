@@ -42,9 +42,9 @@ export const actionRailStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${actionRailPartRefs.root} button {
-      min-width: 44px;
-      min-height: 44px;
+    :is(${actionRailPartRefs.leading}, ${actionRailPartRefs.trailing}, ${actionRailPartRefs.submit}) > :is(${buttonPartRefs.root}, button) {
+      min-width: ${uiTokens.control.large};
+      min-height: ${uiTokens.control.large};
     }
   }
 `;

@@ -69,7 +69,7 @@ export const nativeInputStyles = css`
   }
   :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) option {
     padding: ${uiTokens.space.group} ${uiTokens.control.inset};
-    border-radius: max(2px, calc(${uiTokens.radius.lg} - 3px));
+    border-radius: max(0px, calc(${uiTokens.radius.lg} - 3px));
     font: inherit;
   }
   :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) option:checked {

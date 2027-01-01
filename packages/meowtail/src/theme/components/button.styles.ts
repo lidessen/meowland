@@ -29,7 +29,7 @@ export const buttonStyles = css`
     transform ${uiTokens.motion.response} ${uiTokens.motion.ease};
 }
 /* A press settles the action; themes can coordinate its offset with the resting lift. */
-:where(${buttonPartRefs.root}):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   transform: translateY(${uiTokens.button.pressOffset});
 }
 /* The icon sizes are square and quiet by default ink: the label is the accessible name only. */
@@ -56,7 +56,7 @@ ${buttonPartRefs.root} {
     color: ${uiTokens.action.onPrimary};
     border: ${uiTokens.button.filledStroke} solid ${uiTokens.line.edge};
     box-shadow: ${uiTokens.shadow.filled};
-    &:active:not(:disabled, [aria-disabled="true"]) {
+    &:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       box-shadow: ${uiTokens.button.filledPressed};
     }
   }
@@ -82,7 +82,7 @@ ${buttonPartRefs.root} {
     border: ${uiTokens.button.outlineStroke} solid ${uiTokens.line.edge};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.action};
-    &:active:not(:disabled, [aria-disabled="true"]) {
+    &:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       box-shadow: ${uiTokens.button.outlinePressed};
     }
   }
@@ -100,80 +100,80 @@ ${buttonPartRefs.root} {
   }
 }
 @media (hover: hover) {
-  ${buttonPartRefs.root}:is(${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-small" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-large" })}):hover:not(:disabled, [aria-disabled="true"]) {
+  ${buttonPartRefs.root}:is(${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-small" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-large" })}):hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
     color: ${uiTokens.ink.primary};
   }
   ${buttonPartRefs.root} {
-    ${buttonOptions.when({ variant: "solid", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "solid", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: ${uiTokens.action.primaryHover};
     }
-    ${buttonOptions.when({ variant: "solid", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
-      background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.ink.primary});
+    ${buttonOptions.when({ variant: "solid", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+      background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.surface.canvas});
     }
-    ${buttonOptions.when({ variant: "solid", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "solid", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: color-mix(in srgb, ${uiTokens.action.danger} 88%, ${uiTokens.ink.primary});
     }
-    ${buttonOptions.when({ variant: "soft", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "soft", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: color-mix(in srgb, ${uiTokens.action.soft} 92%, ${uiTokens.ink.primary});
     }
-    ${buttonOptions.when({ variant: "soft", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "soft", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: color-mix(in srgb, ${uiTokens.accent.base} 14%, ${uiTokens.accent.soft});
     }
-    ${buttonOptions.when({ variant: "soft", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "soft", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: color-mix(in srgb, ${uiTokens.status.danger} 10%, ${uiTokens.status.dangerSoft});
     }
-    ${buttonOptions.when({ variant: "quiet" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "quiet" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: ${uiTokens.state.hover};
     }
-    ${buttonOptions.when({ variant: "outline" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "outline" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
     }
-    ${buttonOptions.when({ variant: "outline", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "outline", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       border-color: ${uiTokens.line.controlHover};
     }
-    ${buttonOptions.when({ variant: "outline", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "outline", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       border-color: color-mix(in srgb, ${uiTokens.accent.base} 52%, transparent);
     }
-    ${buttonOptions.when({ variant: "outline", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "outline", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       border-color: color-mix(in srgb, ${uiTokens.status.danger} 56%, transparent);
     }
-    ${buttonOptions.when({ variant: "quiet", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "quiet", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       background: color-mix(in srgb, ${uiTokens.status.danger} 8%, transparent);
     }
   }
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background: ${uiTokens.state.active};
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
 }
 /* A momentary press adds a translucent fill step over the hover color, so filled and tinted
    actions stay distinguishable even without a label or a resting shadow. Colored tones tint
    in their hover direction so labels keep contrast and mouse down never reverses hover. */
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(
     color-mix(in srgb, ${uiTokens.accent.base} 8%, transparent),
     color-mix(in srgb, ${uiTokens.accent.base} 8%, transparent)
   );
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(
     color-mix(in srgb, ${uiTokens.status.danger} 6%, transparent),
     color-mix(in srgb, ${uiTokens.status.danger} 6%, transparent)
   );
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(
     color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent),
     color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent)
   );
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"]),
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]),
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
   background-image: linear-gradient(
     color-mix(in srgb, ${uiTokens.ink.primary} 12%, transparent),
     color-mix(in srgb, ${uiTokens.ink.primary} 12%, transparent)
@@ -182,11 +182,11 @@ ${buttonPartRefs.root} {
 :where(${buttonPartRefs.root}):focus-visible {
   ${ui.focus.ring}
 }
-:where(${buttonPartRefs.root}):is(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}):is(:disabled, [aria-disabled="true"], [data-disabled]) {
   cursor: not-allowed;
   opacity: 0.48;
 }
-${buttonPartRefs.root}:is(:disabled, [aria-disabled="true"]) {
+${buttonPartRefs.root}:is(:disabled, [aria-disabled="true"], [data-disabled]) {
   box-shadow: none;
 }
 ${buttonPartRefs.root} {

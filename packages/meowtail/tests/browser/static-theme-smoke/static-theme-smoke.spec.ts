@@ -250,8 +250,8 @@ test("one link switches from wireframe to standard to pine and accepts host rule
   expect(await token("--ui-line-control")).toBe("#8e8e8e");
   expect(await token("--ui-line-control-hover")).toBe("#000000");
   expect(await token("--ui-state-focus")).toBe("#000000");
-  expect(await token("--ui-action-danger")).toBe("#dc2626");
-  expect(await token("--ui-status-danger")).toBe("#dc2626");
+  expect(await token("--ui-action-danger")).toBe("#c81e1e");
+  expect(await token("--ui-status-danger")).toBe("#c81e1e");
   expect(await token("--ui-type-body")).toBe("13px");
   expect(await token("--ui-control-regular")).toBe("32px");
   expect(await token("--ui-shadow-float")).not.toBe("none");

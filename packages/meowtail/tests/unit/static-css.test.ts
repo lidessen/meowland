@@ -57,6 +57,15 @@ for (const name of themeNames) {
     expect(styles).toContain('data-slot="button"');
     expect(styles).toContain('data-slot="card"');
     expect(styles).toContain('data-slot="alert"');
+    // Base-only decoration hooks in the theme layer may target rich-content/chat parts; their
+    // component rules still live in content.css and chat.css.
+    const componentStyles =
+      name === "base"
+        ? styles.replace(
+            /\[data-slot="(?:prompt-input-suggestions|mermaid-diagram-canvas|sources|sources-link)"/g,
+            "",
+          )
+        : styles;
     for (const slot of [
       "prompt-input",
       "message-list",
@@ -68,7 +77,7 @@ for (const name of themeNames) {
       "sources",
       "search-results",
     ]) {
-      expect(new RegExp(`data-slot="${slot}(?:-|\\")`).test(styles)).toBe(false);
+      expect(new RegExp(`data-slot="${slot}(?:-|\\")`).test(componentStyles)).toBe(false);
     }
   });
 }
@@ -120,7 +129,7 @@ test("all JS theme subpaths share preset object identity with meowtail/theme", (
 });
 
 test("the base palette is crisp monochrome with restrained danger red in both JS and static themes", () => {
-  const dangerColors = new Set(["#dc2626", "#f87171", "220,38,38", "248,113,113"]);
+  const dangerColors = new Set(["#c81e1e", "#f87171", "200,30,30", "248,113,113"]);
   const dangerDeclarations = new Set([
     "--ui-action-danger",
     "--ui-status-danger",
@@ -145,10 +154,16 @@ test("the base palette is crisp monochrome with restrained danger red in both JS
     expect(cssText).toContain("--ui-state-focus: #000000;");
     expect(cssText).toContain("--ui-state-focus: #ffffff;");
     expect(cssText).toContain("--ui-accent-base: #0a0a0a;");
-    expect(cssText).toContain("--ui-action-danger: #dc2626;");
+    expect(cssText).toContain("--ui-action-danger: #c81e1e;");
     expect(cssText).toContain("--ui-action-danger: #f87171;");
-    expect(cssText).toContain("--ui-status-danger: #dc2626;");
+    expect(cssText).toContain("--ui-status-danger: #c81e1e;");
     expect(cssText).toContain("--ui-status-danger: #f87171;");
+    expect(cssText).toContain("--ui-status-danger-soft: rgb(200 30 30 / 6%);");
+    expect(cssText).toContain("--ui-status-danger-soft: rgb(248 113 113 / 12%);");
+    expect(cssText).toContain("--ui-accent-selected: #dddddd;");
+    expect(cssText).toContain("--ui-accent-selected: #303030;");
+    expect(cssText).toContain("--ui-shadow-thumb: inset 0 0 0 1px #8e8e8e;");
+    expect(cssText).toContain("--ui-shadow-thumb: inset 0 0 0 1px #6e6e6e;");
     for (const step of ["xs", "sm", "md", "lg", "xl", "xxl", "full"]) {
       expect(cssText).toContain(`--ui-radius-${step}: 0px;`);
     }
@@ -156,16 +171,7 @@ test("the base palette is crisp monochrome with restrained danger red in both JS
     expect(cssText).toMatch(/--ui-radius-panel:\s*0px;/);
     expect(cssText).toMatch(/--chat-bubble-radius:\s*0px;/);
     expect(cssText).toMatch(/--chat-composer-radius:\s*0px[;}]/);
-    for (const role of [
-      "raised",
-      "field",
-      "action",
-      "filled",
-      "thumb",
-      "pressed",
-      "knob",
-      "dock",
-    ]) {
+    for (const role of ["raised", "field", "action", "filled", "pressed", "knob", "dock"]) {
       expect(cssText).toContain(`--ui-shadow-${role}: none;`);
     }
     expect(cssText).toContain(

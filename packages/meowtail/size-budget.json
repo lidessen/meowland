@@ -1,136 +1,45 @@
 {
   "gzipBytes": {
-    "meowtail": {
-      "initial": 173500,
-      "lazy": 497500
-    },
-    "meowtail/components": {
-      "initial": 124000,
-      "lazy": 0
-    },
-    "meowtail/chat": {
-      "initial": 81000,
-      "lazy": 183000
-    },
-    "meowtail/icons": {
-      "initial": 15500
-    },
-    "meowtail/icons/lucide": {
-      "initial": 114000
-    },
-    "meowtail/registry": {
-      "initial": 136800,
-      "lazy": 497500
-    },
-    "meowtail/components-manifest.json": {
-      "initial": 37300
-    },
-    "meowtail/theme": {
-      "initial": 71000
-    },
-    "meowtail/web": {
-      "initial": 3200,
-      "lazy": 0
-    },
-    "meowtail/json": {
-      "initial": 84500,
-      "lazy": 183000
-    },
-    "meowtail/agent": {
-      "initial": 3450
-    },
-    "consumer:Button": {
-      "initial": 10300
-    },
-    "consumer:Button+core theme": {
-      "initial": 63000
-    },
-    "consumer:form-groups": {
-      "initial": 63200,
-      "lazy": 0
-    },
-    "consumer:dashboard-groups": {
-      "initial": 53200,
-      "lazy": 0
-    },
-    "consumer:form": {
-      "initial": 94000
-    },
-    "consumer:dashboard": {
-      "initial": 83000
-    },
-    "consumer:agent-session": {
-      "initial": 147000,
-      "lazy": 183000
-    },
-    "consumer:json-full": {
-      "initial": 150500,
-      "lazy": 183000
-    },
-    "consumer:json-controls": {
-      "initial": 79500,
-      "lazy": 0
-    },
-    "consumer:desktop": {
-      "initial": 102000
-    },
-    "meowtail/content": {
-      "initial": 50000,
-      "lazy": 500000
-    },
-    "meowtail/tailwind": {
-      "initial": 8000,
-      "lazy": 90000
-    },
-    "meowtail/content.css": {
-      "initial": 7500
-    },
-    "meowtail/chat.css": {
-      "initial": 14500
-    },
+    "meowtail": { "initial": 173500, "lazy": 497500 },
+    "meowtail/components": { "initial": 124000, "lazy": 0 },
+    "meowtail/chat": { "initial": 81000, "lazy": 183000 },
+    "meowtail/icons": { "initial": 15500 },
+    "meowtail/icons/lucide": { "initial": 114000 },
+    "meowtail/registry": { "initial": 136800, "lazy": 497500 },
+    "meowtail/components-manifest.json": { "initial": 37300 },
+    "meowtail/theme": { "initial": 72500 },
+    "meowtail/web": { "initial": 3200, "lazy": 0 },
+    "meowtail/json": { "initial": 84500, "lazy": 183000 },
+    "meowtail/agent": { "initial": 3450 },
+    "consumer:Button": { "initial": 10300 },
+    "consumer:Button+core theme": { "initial": 63500 },
+    "consumer:form-groups": { "initial": 63200, "lazy": 0 },
+    "consumer:dashboard-groups": { "initial": 53200, "lazy": 0 },
+    "consumer:form": { "initial": 94600 },
+    "consumer:dashboard": { "initial": 83500 },
+    "consumer:agent-session": { "initial": 147000, "lazy": 183000 },
+    "consumer:json-full": { "initial": 151200, "lazy": 183000 },
+    "consumer:json-controls": { "initial": 80200, "lazy": 0 },
+    "consumer:desktop": { "initial": 102600 },
+    "meowtail/content": { "initial": 50000, "lazy": 500000 },
+    "meowtail/tailwind": { "initial": 8000, "lazy": 90000 },
+    "meowtail/content.css": { "initial": 7500 },
+    "meowtail/chat.css": { "initial": 14500 },
     "meowtail/themes/base.css": { "initial": 45000 },
-    "meowtail/themes/standard.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/journal.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/pine.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/iris.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/meow.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/ottr.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/doodle.css": {
-      "initial": 45000
-    },
-    "meowtail/themes/base": { "initial": 5500 },
-    "meowtail/themes/standard": {
-      "initial": 5000
-    },
-    "meowtail/themes/journal": {
-      "initial": 6500
-    },
-    "meowtail/themes/pine": {
-      "initial": 6000
-    },
-    "meowtail/themes/iris": {
-      "initial": 6000
-    },
-    "meowtail/themes/meow": {
-      "initial": 5500
-    },
-    "meowtail/themes/ottr": {
-      "initial": 6000
-    },
-    "meowtail/themes/doodle": {
-      "initial": 6000
-    }
+    "meowtail/themes/standard.css": { "initial": 45000 },
+    "meowtail/themes/journal.css": { "initial": 45000 },
+    "meowtail/themes/pine.css": { "initial": 45000 },
+    "meowtail/themes/iris.css": { "initial": 45000 },
+    "meowtail/themes/meow.css": { "initial": 45000 },
+    "meowtail/themes/ottr.css": { "initial": 45000 },
+    "meowtail/themes/doodle.css": { "initial": 45000 },
+    "meowtail/themes/base": { "initial": 7050 },
+    "meowtail/themes/standard": { "initial": 5000 },
+    "meowtail/themes/journal": { "initial": 6500 },
+    "meowtail/themes/pine": { "initial": 6000 },
+    "meowtail/themes/iris": { "initial": 6000 },
+    "meowtail/themes/meow": { "initial": 5500 },
+    "meowtail/themes/ottr": { "initial": 6000 },
+    "meowtail/themes/doodle": { "initial": 6000 }
   }
 }

@@ -35,7 +35,7 @@ export const treeStyles = css`
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   @media (hover: hover) {
-    ${tree.item}:not([data-disabled]) > ${tree.row}:hover {
+    ${tree.item}:where(:not([data-disabled])) > ${tree.row}:hover {
       background: ${uiTokens.state.hover};
     }
   }

@@ -49,7 +49,6 @@ export const scrollAreaStyles = css`
   ${part.scrollbar} {
     position: absolute;
     display: flex;
-    direction: ltr;
     padding: 2px;
     touch-action: none;
     user-select: none;
@@ -68,6 +67,7 @@ export const scrollAreaStyles = css`
     width: 10px;
   }
   ${part.scrollbar}[data-orientation="horizontal"] {
+    direction: ltr;
     left: 0;
     right: 0;
     bottom: 0;

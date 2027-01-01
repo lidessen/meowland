@@ -1,7 +1,13 @@
 import { css, parts } from "meowcss/meowjsx";
+import { selectorForPart } from "../selectors";
 import { uiTokens } from "../tokens";
 import type { AlertDialog } from "../../components/alert-dialog";
+import type { Button } from "../../components/button";
 const alert = parts<typeof AlertDialog>("alert-dialog");
+const button = parts<typeof Button>("button");
+const nonButton = `:where(:not(${selectorForPart(button.root)}))`;
+const enabled = ':not(:disabled, [aria-disabled="true"])';
+const disabled = ':is(:disabled, [aria-disabled="true"])';
 export const alertDialogStyles = css`
   ${alert.content} {
     padding: ${uiTokens.space.panel};
@@ -19,7 +25,7 @@ export const alertDialogStyles = css`
     margin: ${uiTokens.space.group} 0 ${uiTokens.space.section};
     color: ${uiTokens.ink.secondary};
   }
-  :where(${alert.action}, ${alert.cancel}) {
+  :where(${alert.action}${nonButton}, ${alert.cancel}${nonButton}) {
     min-height: ${uiTokens.control.regular};
     padding: 0 14px;
     border: 0;
@@ -28,39 +34,38 @@ export const alertDialogStyles = css`
       ${uiTokens.type.sans};
     cursor: pointer;
   }
-  ${alert.cancel} {
+  ${alert.cancel}${nonButton} {
     border: ${uiTokens.line.width} solid ${uiTokens.line.control};
     background: transparent;
     color: ${uiTokens.ink.primary};
   }
   @media (hover: hover) {
-    ${alert.cancel}:hover:not(:disabled) {
+    ${alert.cancel}${nonButton}:hover${enabled} {
       border-color: ${uiTokens.line.controlHover};
       background: ${uiTokens.state.hover};
     }
   }
-  ${alert.cancel}:active:not(:disabled) {
+  ${alert.cancel}${nonButton}:active${enabled} {
     background: ${uiTokens.state.active};
   }
-  ${alert.cancel}:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
   ${alert.action} {
-    background: ${uiTokens.action.primary};
-    color: ${uiTokens.action.onPrimary};
     margin-inline-start: ${uiTokens.space.group};
   }
+  ${alert.action}${nonButton} {
+    background: ${uiTokens.action.primary};
+    color: ${uiTokens.action.onPrimary};
+  }
   @media (hover: hover) {
-    ${alert.action}:hover:not(:disabled) {
+    ${alert.action}${nonButton}:hover${enabled} {
       background: ${uiTokens.action.primaryHover};
     }
   }
-  ${alert.action}:active:not(:disabled) {
+  ${alert.action}${nonButton}:active${enabled} {
     background: ${uiTokens.action.primaryHover};
     box-shadow: ${uiTokens.shadow.pressed};
   }
-  ${alert.action}:disabled {
+  ${alert.cancel}${nonButton}${disabled},
+  ${alert.action}${nonButton}${disabled} {
     opacity: 0.5;
     cursor: not-allowed;
   }

@@ -65,7 +65,6 @@ export const imageLightboxStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.pageTitle} / 1 ${uiTokens.type.sans};
     cursor: pointer;
-    transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   @media (hover: hover) {
     ${imageLightboxPartRefs.close}:hover {
@@ -79,11 +78,6 @@ export const imageLightboxStyles = css`
     ${imageLightboxPartRefs.close} {
       width: ${uiTokens.control.large};
       height: ${uiTokens.control.large};
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    ${imageLightboxPartRefs.close} {
-      transition: none;
     }
   }
   ${imageLightboxPartRefs.close}:focus-visible, ${imageLightboxPartRefs.trigger}:focus-visible {

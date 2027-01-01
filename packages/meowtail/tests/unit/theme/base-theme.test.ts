@@ -431,4 +431,179 @@ describe("base theme decoration", () => {
       'data-slot="mermaid-diagram"',
     );
   });
+
+  test("selected calendar days keep a high-contrast inset focus ring in light and dark schemes", () => {
+    for (const scheme of [0, 1] as const) {
+      expect(
+        contrast(
+          rgb(baseUiTokenValues.action.onPrimary[scheme]),
+          rgb(baseUiTokenValues.action.primary[scheme]),
+        ),
+        `scheme ${scheme}`,
+      ).toBeGreaterThanOrEqual(10);
+      expect(
+        contrast(
+          rgb(baseUiTokenValues.action.primary[scheme]),
+          rgb(baseUiTokenValues.surface.canvas[scheme]),
+        ),
+        `border separation scheme ${scheme}`,
+      ).toBeGreaterThanOrEqual(10);
+    }
+    expect(compact).toContain(
+      ':where([data-slot="calendar-day"],[data-meowcss-part~="calendar-day"]):where(:scope,*)[data-selected]:not([data-disabled]):focus-visible{outline:2pxsolidvar(--ui-action-on-primary);outline-offset:-3px;}',
+    );
+  });
+
+  test("slider thumb wireframe override excludes invalid and disabled sliders", () => {
+    expect(compact).toContain(':not([aria-invalid="true"],[data-invalid],[data-disabled])');
+    expect(compact).toContain(':not(:has(:where([data-slot="slider-control"],');
+    expect(compact).toContain(':is([aria-invalid="true"],[data-invalid],:disabled)))');
+
+    const sliderSelectorMatch = decoration.match(
+      /:where\(\s*(:where\(\[data-slot="slider"\][\s\S]*?\[data-slot="slider-thumb"\][\s\S]*?)\)\s*\{/,
+    );
+    expect(sliderSelectorMatch, "slider thumb decoration selector").not.toBeNull();
+    const matchSelector = sliderSelectorMatch![1]!
+      .replaceAll(":where(:scope,*)", "")
+      .replaceAll(":scope", "*")
+      .replace(/\s+/g, " ")
+      .replace(/\(\s+/g, "(")
+      .replace(/\s+\)/g, ")")
+      .trim();
+
+    const dom = inDom(
+      render(
+        h("div", null, [
+          h(
+            "div",
+            { id: "enabled" },
+            h(
+              Slider,
+              { defaultValue: 30, "aria-label": "Enabled" },
+              h(SliderControl, null),
+              h(SliderTrack, null),
+              h(SliderThumb, null),
+              h(SliderValue, null),
+            ),
+          ),
+          h(
+            "div",
+            { id: "disabled" },
+            h(
+              Slider,
+              { disabled: true, defaultValue: 30, "aria-label": "Disabled" },
+              h(SliderControl, null),
+              h(SliderTrack, null),
+              h(SliderThumb, null),
+              h(SliderValue, null),
+            ),
+          ),
+          h(
+            "div",
+            { id: "aria-invalid-control" },
+            h(
+              Slider,
+              { defaultValue: 30, "aria-label": "Invalid control", "aria-invalid": true },
+              h(SliderControl, null),
+              h(SliderTrack, null),
+              h(SliderThumb, null),
+              h(SliderValue, null),
+            ),
+          ),
+          h(
+            "div",
+            { id: "root-data-invalid" },
+            h(
+              Slider,
+              { defaultValue: 30, "aria-label": "Root data-invalid" },
+              h(SliderControl, null),
+              h(SliderTrack, null),
+              h(SliderThumb, null),
+              h(SliderValue, null),
+            ),
+          ),
+          h(
+            "div",
+            { id: "root-aria-invalid" },
+            h(
+              Slider,
+              { defaultValue: 30, "aria-label": "Root aria-invalid" },
+              h(SliderControl, null),
+              h(SliderTrack, null),
+              h(SliderThumb, null),
+              h(SliderValue, null),
+            ),
+          ),
+        ]),
+      ),
+    );
+    dom.document
+      .querySelector('#root-data-invalid [data-slot="slider"]')!
+      .setAttribute("data-invalid", "");
+    dom.document
+      .querySelector('#root-aria-invalid [data-slot="slider"]')!
+      .setAttribute("aria-invalid", "true");
+    const thumbFor = (id: string) =>
+      dom.document.querySelector(`#${id} [data-slot="slider-thumb"]`)!;
+    expect(thumbFor("enabled").matches(matchSelector)).toBe(true);
+    expect(thumbFor("disabled").matches(matchSelector)).toBe(false);
+    expect(thumbFor("aria-invalid-control").matches(matchSelector)).toBe(false);
+    expect(thumbFor("root-data-invalid").matches(matchSelector)).toBe(false);
+    expect(thumbFor("root-aria-invalid").matches(matchSelector)).toBe(false);
+    dom.close();
+  });
+
+  test("drawer content is excluded from the 4-sided dialog border rule", () => {
+    const borderRuleMatch = decoration.match(/:is\(([\s\S]*?)\)\s*\{\s*border:\s*1px solid/);
+    expect(borderRuleMatch, "4-sided overlay border rule").not.toBeNull();
+    const matchSelector = borderRuleMatch![0]
+      .replace(/\s*\{\s*border:\s*1px solid$/, "")
+      .replaceAll(":where(:scope,*)", "")
+      .replace(/\s+/g, " ")
+      .replace(/\(\s+/g, "(")
+      .replace(/\s+\)/g, ")")
+      .trim();
+
+    const dom = inDom(
+      render(
+        h("div", null, [
+          h(Dialog, { defaultOpen: true }, h(DialogContent, null, "Dialog")),
+          h(Drawer, { defaultOpen: true }, h(DrawerContent, null, "Drawer")),
+        ]),
+      ),
+    );
+    const dialogEl = dom.document.querySelector('[data-slot="dialog-content"]')!;
+    const drawerEl = dom.document.querySelector('[data-slot="drawer-content"]')!;
+    expect(drawerEl.getAttribute("data-meowcss-part")).toContain("dialog-content");
+    expect(dialogEl.matches(matchSelector)).toBe(true);
+    expect(drawerEl.matches(matchSelector)).toBe(false);
+    dom.close();
+  });
+
+  test("sources link underline rule targets anchor elements and not plain spans", () => {
+    expect(compact).toContain(
+      'a:is([data-slot="sources-link"],[data-meowcss-part~="sources-link"]){text-decoration:underline;',
+    );
+    expect(compact).toContain(
+      'a:is([data-slot="sources-link"],[data-meowcss-part~="sources-link"]):is(:hover,:focus-visible){text-decoration:underline',
+    );
+    const dom = inDom(
+      render(
+        h(Sources, {
+          variant: "list",
+          items: [
+            { url: "https://example.test", title: "Link" },
+            { url: "urn:example:1", title: "Plain" },
+          ],
+        }),
+      ),
+    );
+    const selector =
+      '[data-slot="sources"] a:is([data-slot="sources-link"], [data-meowcss-part~="sources-link"])';
+    const matched = dom.document.querySelectorAll(selector);
+    expect(matched.length).toBe(1);
+    expect(matched[0]!.tagName).toBe("A");
+    expect(dom.document.querySelector('span[data-slot="sources-link"]')).not.toBeNull();
+    dom.close();
+  });
 });

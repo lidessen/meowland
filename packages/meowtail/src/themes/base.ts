@@ -124,7 +124,7 @@ function createBaseTokens() {
         --chat-composer-radius: 0px;
       }
       :is(
-      ${dialog.content},
+      ${dialog.content}:not(${drawer.content}),
       ${command.content},
       ${popover.content},
       ${promptInput.suggestions},
@@ -167,7 +167,12 @@ function createBaseTokens() {
       ) {
         border-color: var(--ui-line-control);
       }
-      :where(${slider.thumb}) {
+      :where(
+      ${slider.root}:not([aria-invalid="true"], [data-invalid], [data-disabled]):not(
+      :has(${slider.control}:is([aria-invalid="true"], [data-invalid], :disabled))
+      )
+      ${slider.thumb}
+      ) {
         border-color: var(--ui-ink-primary);
         background: var(--ui-surface-canvas);
       }
@@ -181,6 +186,10 @@ function createBaseTokens() {
         background: var(--ui-action-primary);
         border-color: var(--ui-action-primary);
         color: var(--ui-action-on-primary);
+      }
+      ${calendar.day}[data-selected]:not([data-disabled]):focus-visible {
+        outline: 2px solid var(--ui-action-on-primary);
+        outline-offset: -3px;
       }
       :where(${tokenInput.token}) {
         border: 1px solid var(--ui-line-control);
@@ -222,16 +231,16 @@ function createBaseTokens() {
         box-shadow: inset 0 0 0 1px var(--ui-ink-primary);
       }
       ${sources.root}
-      :is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]) {
+      a:is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]) {
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
       }
       ${sources.root}
-      :is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]):is(
-        :hover,
-        :focus-visible
-      ) {
+      a:is([data-slot="sources-link"], [data-meowcss-part~="sources-link"]):is(
+          :hover,
+          :focus-visible
+        ) {
         text-decoration: underline dotted;
         text-underline-offset: 3px;
       }

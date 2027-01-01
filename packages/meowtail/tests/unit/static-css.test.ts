@@ -29,6 +29,41 @@ const themeNames = [
 
 const readDist = (path: string) => readFileSync(resolve(distDir, path), "utf8");
 
+function extractLayerBlock(css: string, layer: string): string {
+  const header = `@layer meowtail.${layer} {`;
+  const start = css.indexOf(header);
+  if (start === -1) throw new Error(`Missing layer ${layer}`);
+  let depth = 0;
+  for (let i = start + header.length - 1; i < css.length; i += 1) {
+    const ch = css[i];
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return css.slice(start + header.length, i);
+    }
+  }
+  throw new Error(`Unclosed layer ${layer}`);
+}
+
+const optionalSlots = [
+  "prompt-input",
+  "message-list",
+  "assistant-view",
+  "code-block",
+  "mermaid-diagram",
+  "chart",
+  "json-tree",
+  "sources",
+  "search-results",
+] as const;
+
+const baseThemeHooks = [
+  "prompt-input-suggestions",
+  "mermaid-diagram-canvas",
+  "sources",
+  "sources-link",
+] as const;
+
 test("static CSS subpaths declare cascade layers and generalized boundary-isolated scope", () => {
   const files = ["content.css", "chat.css", ...themeNames.map((name) => `themes/${name}.css`)];
   for (const file of files) {
@@ -57,27 +92,43 @@ for (const name of themeNames) {
     expect(styles).toContain('data-slot="button"');
     expect(styles).toContain('data-slot="card"');
     expect(styles).toContain('data-slot="alert"');
-    // Base-only decoration hooks in the theme layer may target rich-content/chat parts; their
-    // component rules still live in content.css and chat.css.
-    const componentStyles =
-      name === "base"
-        ? styles.replace(
-            /\[data-slot="(?:prompt-input-suggestions|mermaid-diagram-canvas|sources|sources-link)"/g,
-            "",
-          )
-        : styles;
-    for (const slot of [
-      "prompt-input",
-      "message-list",
-      "assistant-view",
-      "code-block",
-      "mermaid-diagram",
-      "chart",
-      "json-tree",
-      "sources",
-      "search-results",
-    ]) {
-      expect(new RegExp(`data-slot="${slot}(?:-|\\")`).test(componentStyles)).toBe(false);
+
+    // Optional-family rules must never enter base, components, or utilities for any theme.
+    for (const layer of ["base", "components", "utilities"] as const) {
+      const layerBody = extractLayerBlock(styles, layer);
+      for (const slot of optionalSlots) {
+        expect(
+          new RegExp(`data-slot="${slot}(?:-|\\")`).test(layerBody),
+          `${name} @layer meowtail.${layer} unexpectedly includes ${slot}`,
+        ).toBe(false);
+      }
+    }
+
+    // In the theme layer, only base's explicit decoration hooks may reference optional-family parts.
+    const themeBody = extractLayerBlock(styles, "theme");
+    if (name === "base") {
+      for (const hook of baseThemeHooks) {
+        expect(themeBody, `base theme layer missing hook ${hook}`).toContain(
+          `[data-slot="${hook}"]`,
+        );
+      }
+      const themeWithoutHooks = themeBody.replace(
+        new RegExp(`\\[data-slot="(?:${baseThemeHooks.join("|")})"`, "g"),
+        "",
+      );
+      for (const slot of optionalSlots) {
+        expect(
+          new RegExp(`data-slot="${slot}(?:-|\\")`).test(themeWithoutHooks),
+          `base @layer meowtail.theme unexpectedly includes ${slot}`,
+        ).toBe(false);
+      }
+    } else {
+      for (const slot of optionalSlots) {
+        expect(
+          new RegExp(`data-slot="${slot}(?:-|\\")`).test(themeBody),
+          `${name} @layer meowtail.theme unexpectedly includes ${slot}`,
+        ).toBe(false);
+      }
     }
   });
 }

@@ -3,6 +3,8 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
+import { segmentedControlStyles } from "../../../src/theme/components/segmented-control.styles";
+import { uiTokens } from "../../../src/theme";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -204,4 +206,26 @@ test("segmented control arrow navigation fires native input/change once, honors 
   } finally {
     view.unmount();
   }
+});
+
+test("coarse pointer keeps the track inset and stretches the native input to the full control height", () => {
+  const css = segmentedControlStyles.text
+    .replace(/\s+/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .replace(/\s*\/\s*/g, "/");
+  const coarse = css.slice(
+    css.indexOf("@media (pointer: coarse)"),
+    css.indexOf("@media (forced-colors: active)"),
+  );
+  expect(coarse).not.toContain("padding-block: 0");
+  expect(coarse).toContain(
+    `min-height: calc(${uiTokens.control.large} - 2 * ${uiTokens.control.trackInset});`,
+  );
+  expect(coarse).toContain(
+    `padding-block: calc((${uiTokens.control.large} - 2 * ${uiTokens.control.trackInset} - ${uiTokens.type.line.body})/2);`,
+  );
+  expect(coarse).toContain(
+    `top: calc(-1 * ${uiTokens.control.trackInset}); bottom: calc(-1 * ${uiTokens.control.trackInset}); height: auto;`,
+  );
 });

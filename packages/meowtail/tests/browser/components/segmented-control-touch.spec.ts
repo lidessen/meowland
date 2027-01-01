@@ -28,13 +28,24 @@ test("a coarse pointer reports touch media and raises the track to the large con
     const content = list.querySelector<HTMLElement>(
       '[data-slot="segmented-control-item-content"]',
     )!;
+    const listStyle = getComputedStyle(list);
     return {
       track: height(list),
       contentMinHeight: parseFloat(getComputedStyle(content).minHeight),
-      items: [...list.querySelectorAll('[data-slot="segmented-control-item"]')].map((item) => ({
-        width: width(item),
-        height: height(item),
-      })),
+      padding: {
+        top: parseFloat(listStyle.paddingTop),
+        right: parseFloat(listStyle.paddingRight),
+        bottom: parseFloat(listStyle.paddingBottom),
+        left: parseFloat(listStyle.paddingLeft),
+      },
+      items: [...list.querySelectorAll('[data-slot="segmented-control-item"]')].map((item) => {
+        const input = item.querySelector("input")!;
+        return {
+          width: width(item),
+          inputWidth: width(input),
+          inputHeight: height(input),
+        };
+      }),
       input: height(row.querySelector("[data-segmented-height-field]")),
       button: height(row.querySelector("[data-segmented-height-button]")),
     };
@@ -45,11 +56,24 @@ test("a coarse pointer reports touch media and raises the track to the large con
     Math.abs(heights.track - heights.input),
     "coarse track matches the adjacent field height",
   ).toBeLessThan(0.5);
-  expect(heights.contentMinHeight, "coarse pill fills the track").toBeCloseTo(heights.track, 0);
-  // Every pill carries the native radio across the full 44px target: its touch hit area.
+  // The track keeps the same track inset on all four sides so the active pill is not clipped.
+  expect(heights.padding.top, "coarse track top inset").toBeCloseTo(3, 0);
+  expect(heights.padding.right, "coarse track right inset").toBeCloseTo(3, 0);
+  expect(heights.padding.bottom, "coarse track bottom inset").toBeCloseTo(3, 0);
+  expect(heights.padding.left, "coarse track left inset").toBeCloseTo(3, 0);
+  expect(heights.contentMinHeight, "coarse pill fits inside the track inset").toBeCloseTo(
+    heights.track - heights.padding.top - heights.padding.bottom,
+    0,
+  );
+  // Every pill stretches its native radio across the full 44px target: its touch hit area.
   for (const item of heights.items) {
     expect(item.width, "coarse pill touch width").toBeGreaterThanOrEqual(44);
-    expect(item.height, "coarse pill touch height").toBeGreaterThanOrEqual(44);
+    expect(item.inputWidth, "coarse radio touch width").toBeGreaterThanOrEqual(44);
+    expect(item.inputHeight, "coarse radio touch height").toBeGreaterThanOrEqual(44);
+    expect(
+      Math.abs(item.inputHeight - heights.track),
+      "coarse radio covers the full track height",
+    ).toBeLessThan(0.5);
   }
 });
 

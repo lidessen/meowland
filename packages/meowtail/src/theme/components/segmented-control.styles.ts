@@ -108,13 +108,21 @@ export const segmentedControlStyles = css`
   /* A finger gets the large control height on the same ladder as fields and tabs, and every
      pill carries the full height as its touch target rather than sitting inside the inset. */
   @media (pointer: coarse) {
-    ${part.list} {
-      padding-block: 0;
-    }
     ${part.itemContent} {
       min-width: 44px;
-      min-height: ${uiTokens.control.large};
-      padding-block: calc(((${uiTokens.control.large}) - ${uiTokens.type.line.body}) / 2);
+      min-height: calc(${uiTokens.control.large} - 2 * ${uiTokens.control.trackInset});
+      padding-block: calc(
+        (
+            ${uiTokens.control.large} - 2 * ${uiTokens.control.trackInset} -
+              ${uiTokens.type.line.body}
+          ) /
+          2
+      );
+    }
+    ${part.item} > input {
+      top: calc(-1 * ${uiTokens.control.trackInset});
+      bottom: calc(-1 * ${uiTokens.control.trackInset});
+      height: auto;
     }
   }
   @media (forced-colors: active) {
